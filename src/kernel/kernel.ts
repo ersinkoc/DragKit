@@ -97,7 +97,7 @@ export class DragKitKernel implements Kernel {
     ]
 
     for (const plugin of corePlugins) {
-      await this.pluginRegistry.register(plugin)
+      await this.pluginRegistry.register({ ...plugin })
     }
   }
 

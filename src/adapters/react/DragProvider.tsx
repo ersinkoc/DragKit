@@ -4,6 +4,7 @@
 import React, { useEffect, useState, useMemo } from 'react'
 import { DragKitContext, type DragKitContextValue } from './context'
 import { DragKitKernel, createDragKit } from '../../kernel'
+import { keyboardSensor } from '../../plugins/optional/keyboard-sensor'
 import type {
   KernelOptions,
   DragStartEvent,
@@ -67,13 +68,16 @@ export function DragProvider({
         collision: collisionDetection,
         autoScroll,
         accessibility,
-        animation
+        animation,
+        plugins: accessibility ? [keyboardSensor({ directionalTargets: true })] : []
       }
 
       kernelInstance = await createDragKit(options)
 
       if (mounted) {
         setKernel(kernelInstance)
+      } else {
+        await kernelInstance.destroy()
       }
     }
 

@@ -1,6 +1,6 @@
 {
   "name": "@oxog/dragkit",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Zero-dependency drag & drop toolkit with micro-kernel plugin architecture",
   "keywords": [
     "drag",
@@ -123,11 +123,15 @@
   },
   "peerDependencies": {
     "react": ">=17.0.0",
+    "react-dom": ">=17.0.0",
     "svelte": ">=3.0.0",
     "vue": ">=3.0.0"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "react-dom": {
       "optional": true
     },
     "vue": {

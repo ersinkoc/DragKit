@@ -2,7 +2,7 @@
  * useSortable Hook
  * Makes an element both draggable and droppable for sortable lists
  */
-import { useCallback, useEffect, useRef, useState, useMemo } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react'
 import { useDragKitContext } from './context'
 import { useSortableContext } from './SortableContext'
 import type {
@@ -72,8 +72,10 @@ export interface UseSortableReturn {
   isSorting: boolean
 }
 
+const emptyData: DragData = {}
+
 export function useSortable(options: UseSortableOptions): UseSortableReturn {
-  const { id, data = {}, handle, disabled = false } = options
+  const { id, data = emptyData, handle, disabled = false } = options
 
   const { kernel, activeDraggableId, activeDroppableId } = useDragKitContext()
   const { items, containerId, strategy, activeId, overId } = useSortableContext()
@@ -95,6 +97,16 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
     () => (overId ? items.indexOf(overId) : -1),
     [items, overId]
   )
+  const inputs = useRef({ data, containerId, index, handle, disabled })
+  const registration = useRef<{ draggable: DraggableOptions; droppable: DroppableOptions } | null>(null)
+  useLayoutEffect(() => {
+    inputs.current = { data, containerId, index, handle, disabled }
+    if (registration.current) {
+      const sortableData = { ...data, sortable: { containerId, index } }
+      Object.assign(registration.current.draggable, { data: sortableData, handle })
+      registration.current.droppable.data = sortableData
+    }
+  }, [data, containerId, index, handle, disabled])
 
   // Track states
   const isDragging = activeDraggableId === id
@@ -139,6 +151,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
   // Set node ref and register with kernel
   const setNodeRef = useCallback(
     (node: HTMLElement | null) => {
+      registration.current = null
       // Cleanup previous instances
       if (draggableRef.current) {
         draggableRef.current.destroy()
@@ -153,6 +166,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
 
       // Register as both draggable and droppable
       if (node && kernel) {
+        const { data, containerId, index, handle, disabled } = inputs.current
         const sortableData = { ...data, sortable: { containerId, index } }
 
         // Register as draggable
@@ -190,9 +204,10 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
         }
 
         droppableRef.current = kernel.droppable(node, droppableOptions)
+        registration.current = { draggable: draggableOptions, droppable: droppableOptions }
       }
     },
-    [kernel, id, data, handle, disabled, containerId, index]
+    [kernel, id]
   )
 
   // Update instances when disabled changes
@@ -230,7 +245,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
   // Keyboard handler for accessibility
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (disabled) return
+      if (disabled || e.target !== e.currentTarget) return
 
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()

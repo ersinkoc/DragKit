@@ -2,7 +2,7 @@
  * useDraggable Hook
  * Makes an element draggable
  */
-import { useCallback, useEffect, useRef, useState, useMemo } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react'
 import { useDragKitContext } from './context'
 import type {
   DraggableInstance,
@@ -59,12 +59,20 @@ export interface UseDraggableReturn {
   position: Position | null
 }
 
+const emptyData: DragData = {}
+
 export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
-  const { id, data = {}, handle, disabled = false, axis = 'both' } = options
+  const { id, data = emptyData, handle, disabled = false, axis = 'both' } = options
 
   const { kernel, activeDraggableId } = useDragKitContext()
   const nodeRef = useRef<HTMLElement | null>(null)
   const instanceRef = useRef<DraggableInstance | null>(null)
+  const inputs = useRef({ data, handle, disabled, axis })
+  const registration = useRef<DraggableOptions | null>(null)
+  useLayoutEffect(() => {
+    inputs.current = { data, handle, disabled, axis }
+    if (registration.current) Object.assign(registration.current, { data, handle, axis })
+  }, [data, handle, disabled, axis])
 
   const [isDragging, setIsDragging] = useState(false)
   const [transform, setTransform] = useState<Transform | null>(null)
@@ -80,6 +88,7 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
   // Set node ref and register with kernel
   const setNodeRef = useCallback(
     (node: HTMLElement | null) => {
+      registration.current = null
       // Cleanup previous instance
       if (instanceRef.current) {
         instanceRef.current.destroy()
@@ -92,10 +101,7 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
       if (node && kernel) {
         const draggableOptions: DraggableOptions = {
           id,
-          data,
-          handle,
-          disabled,
-          axis,
+          ...inputs.current,
           onDragStart: () => {
             setIsDragging(true)
           },
@@ -119,9 +125,10 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
         }
 
         instanceRef.current = kernel.draggable(node, draggableOptions)
+        registration.current = draggableOptions
       }
     },
-    [kernel, id, data, handle, disabled, axis]
+    [kernel, id]
   )
 
   // Update instance when options change
@@ -148,7 +155,7 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
   // Keyboard handler for accessibility
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (disabled) return
+      if (disabled || e.target !== e.currentTarget) return
 
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()

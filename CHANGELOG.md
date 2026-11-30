@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2]
+
+### Fixed
+- Enable keyboard drag in the React provider with directional navigation among visible drop targets.
+- Preserve registrations through React renders and isolate item IDs between drag providers.
+
 ## [1.0.1] - 2025-12-29
 
 ### Added

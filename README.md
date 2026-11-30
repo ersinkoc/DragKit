@@ -104,6 +104,8 @@ const grid = dnd.sortableGrid(document.querySelector('.grid'), {
 
 ## React
 
+Install both React peer packages, `react` and `react-dom`, for the React adapter.
+
 ```tsx
 import { DragProvider, useDraggable, useDroppable } from '@oxog/dragkit/react'
 
@@ -144,6 +146,12 @@ function App() {
   )
 }
 ```
+
+With the default `accessibility` setting, focus a draggable item or its configured
+handle. Press Space or Enter to pick it up, use the arrows to choose a visible
+drop target, then press Space or Enter again to drop. Escape cancels the gesture.
+The arrow keys use element positions, including targets in nested lists and grids.
+The item retains focus during the gesture.
 
 ## Vue
 
