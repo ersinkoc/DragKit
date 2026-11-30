@@ -82,3 +82,18 @@ export function getCorners(rect: DOMRect): Position[] {
     { x: rect.left, y: rect.bottom } // bottom-left
   ]
 }
+
+/** Grid preview translations do not move the underlying drop slot. */
+export function sortableSlot(element: HTMLElement, rect = element.getBoundingClientRect()): DOMRect {
+  let { x, y } = rect
+  for (let item = element.closest('[data-sortable-id]'); item; item = item.parentElement?.closest('[data-sortable-id]') ?? null) {
+    const transform = getComputedStyle(item).transform
+    if (transform && transform !== 'none') {
+      const matrix = new DOMMatrixReadOnly(transform)
+      if (matrix.a !== 1 || matrix.b || matrix.c || matrix.d !== 1) continue
+      x -= matrix.m41
+      y -= matrix.m42
+    }
+  }
+  return x === rect.x && y === rect.y ? rect : new DOMRect(x, y, rect.width, rect.height)
+}

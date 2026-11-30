@@ -22,6 +22,7 @@ import type {
   CollisionFn,
   Plugin,
   PluginInfo,
+  Position,
   EventType,
   EventHandler,
   Unsubscribe,
@@ -72,6 +73,8 @@ export class DragKitKernel implements Kernel {
 
     // Load core plugins (always loaded)
     await this.loadCorePlugins()
+
+    this.setCollisionAlgorithm(this.options.collision ?? 'rectangle')
 
     // Load user plugins
     if (this.options.plugins) {
@@ -214,12 +217,15 @@ export class DragKitKernel implements Kernel {
     }
   }
 
-  detectCollision(draggable: DraggableInstance): DroppableInstance | null {
+  detectCollision(draggable: DraggableInstance, position?: Position): DroppableInstance | null {
     const collisionDetector = this.getPlugin<typeof collisionDetectorPlugin>('collision-detector')
     if (!collisionDetector?.api) return null
 
     const droppables = Array.from(this.getDroppables().values())
-    return collisionDetector.api.detect(draggable, droppables)
+    const targets = position ? droppables.filter(target =>
+      target.element.isConnected && !draggable.element.contains(target.element) && target.canAccept(draggable)
+    ) : droppables
+    return collisionDetector.api.detect(draggable, targets, position)
   }
 
   /* ============================

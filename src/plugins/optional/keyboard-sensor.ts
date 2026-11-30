@@ -3,6 +3,7 @@
  * Keyboard navigation for accessibility
  */
 
+import { changeDropTarget } from '../core/drop-target'
 import type { Plugin, Kernel, Sensor, DraggableInstance, DroppableInstance, Position, DragCancelEvent, DragEndEvent, DragStartEvent } from '../../types'
 import { getCenter } from '../../utils/geometry'
 import { directionalTarget } from './keyboard-targets'
@@ -222,22 +223,8 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
     const move = { type: 'drag:move' as const, draggable, position: center, delta, timestamp, originalEvent }
     this.kernel.emit(move)
     draggable.options.onDragMove?.(move)
-    if (this.over && this.over !== target) {
-      this.over.setOver(false)
-      const leave = { type: 'drag:leave' as const, draggable, droppable: this.over, timestamp, originalEvent }
-      this.kernel.emit(leave)
-      this.over.options.onDragLeave?.(leave)
-    }
-    if (this.over !== target) {
-      target.setOver(true)
-      const enter = { type: 'drag:enter' as const, draggable, droppable: target, timestamp, originalEvent }
-      this.kernel.emit(enter)
-      target.options.onDragEnter?.(enter)
-    }
+    changeDropTarget(this.kernel, move, this.over, target)
     this.over = target
-    const over = { type: 'drag:over' as const, draggable, droppable: target, position: center, timestamp, originalEvent }
-    this.kernel.emit(over)
-    target.options.onDragOver?.(over)
     this.announce('onDragOver', target)
   }
 

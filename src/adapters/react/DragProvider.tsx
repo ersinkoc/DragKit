@@ -45,7 +45,7 @@ export interface DragProviderProps {
 
 export function DragProvider({
   children,
-  collisionDetection = 'rectangle',
+  collisionDetection = 'pointer',
   autoScroll = false,
   accessibility = true,
   animation = { duration: 200, easing: 'ease-out' },

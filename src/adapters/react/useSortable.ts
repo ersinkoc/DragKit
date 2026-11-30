@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react'
 import { useDragKitContext } from './context'
 import { useSortableContext } from './SortableContext'
+import { sortableSlot } from '../../utils/geometry'
 import type {
   DraggableInstance,
   DroppableInstance,
@@ -132,12 +133,22 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
       const shouldMoveDown = activeIndex > overIndex && isAfterOver && isBeforeActive
 
       if (shouldMoveUp || shouldMoveDown) {
-        const displacement = strategy === 'horizontal' ? 'x' : 'y'
-        const amount = shouldMoveUp ? -100 : 100 // Percentage of item height/width
-        setTransform({
-          x: displacement === 'x' ? amount : 0,
-          y: displacement === 'y' ? amount : 0
-        })
+        const direction = shouldMoveUp ? -1 : 1
+        if (strategy === 'grid') {
+          const slot = items[index + direction]
+          const destination = slot === undefined ? undefined : kernel?.getDroppable(slot)?.element
+          const current = nodeRef.current
+          if (!destination || !current) {
+            setTransform(null)
+            return
+          }
+          const from = sortableSlot(current)
+          const to = sortableSlot(destination)
+          setTransform({ x: to.x - from.x, y: to.y - from.y })
+        } else {
+          const horizontal = strategy === 'horizontal'
+          setTransform({ x: horizontal ? direction * 100 : 0, y: horizontal ? 0 : direction * 100 })
+        }
         setTransition('transform 200ms ease')
       } else {
         setTransform(null)
@@ -146,7 +157,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
     } else {
       setTransform(null)
     }
-  }, [isSorting, isDragging, activeIndex, overIndex, index, strategy])
+  }, [isSorting, isDragging, activeIndex, overIndex, index, strategy, items, kernel])
 
   // Set node ref and register with kernel
   const setNodeRef = useCallback(

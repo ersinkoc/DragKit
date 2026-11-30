@@ -491,7 +491,7 @@ export interface Kernel {
 
   // Collision
   setCollisionAlgorithm(algorithm: CollisionAlgorithm | CollisionFn): void
-  detectCollision(draggable: DraggableInstance): DroppableInstance | null
+  detectCollision(draggable: DraggableInstance, position?: Position): DroppableInstance | null
 
   // Plugin management
   register(plugin: Plugin): void

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3]
+
+### Fixed
+- Resolve pointer drops from the release coordinates, with priority for nested targets in the same provider.
+- Move React grid previews to each adjacent slot's measured position while keeping the drop slots stable.
+
+### Changed
+- The React bundle budget is 9 KiB gzip to accommodate keyboard and pointer support. The core budget remains 5 KiB gzip.
+
 ## [1.0.2]
 
 ### Fixed

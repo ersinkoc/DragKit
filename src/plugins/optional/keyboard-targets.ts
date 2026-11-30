@@ -1,5 +1,5 @@
 import type { DraggableInstance, DroppableInstance, Position } from '../../types'
-import { getCenter } from '../../utils/geometry'
+import { getCenter, sortableSlot } from '../../utils/geometry'
 
 export function directionalTarget(
   draggable: DraggableInstance,
@@ -14,7 +14,7 @@ export function directionalTarget(
   for (const target of droppables) {
     const element = target.element
     if (!element.isConnected || draggable.element.contains(element) || !target.canAccept(draggable)) continue
-    const bounds = target.getRect()
+    const bounds = sortableSlot(element, target.getRect())
     if (!bounds.width || !bounds.height) continue
     const visibility = element.ownerDocument.defaultView?.getComputedStyle(element).visibility
     if (visibility === 'hidden' || visibility === 'collapse') continue
