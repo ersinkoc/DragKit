@@ -1,17 +1,19 @@
 /**
  * Svelte Sortable Store
+ *
+ * `createSortableStore` holds the order of a list; `sortableItem` makes each
+ * element draggable and a drop target. Dropping one item on another item of the
+ * same store moves it to that item's index.
  */
 
-import { writable } from 'svelte/store'
-import { getDragKitStore } from './store'
+import { get, writable } from 'svelte/store'
+import { getDragKitStore, whenKernel } from './store'
 import { arrayMove } from '../../utils/array'
 import type { SortableStore, SortableState, SortableStoreOptions, SortableItemOptions, ActionReturn } from './types'
-import type { SortableInstance, DraggableInstance } from '../../types'
+import type { DraggableInstance, DroppableInstance } from '../../types'
 
 export function createSortableStore(options: SortableStoreOptions): SortableStore {
-  let sortableInstance: SortableInstance | null = null
   const unsubscribers: (() => void)[] = []
-  const dragKitStore = getDragKitStore()
 
   const initialState: SortableState = {
     items: [...options.items],
@@ -20,54 +22,73 @@ export function createSortableStore(options: SortableStoreOptions): SortableStor
     isDragging: false
   }
 
-  const { subscribe, update } = writable<SortableState>(initialState)
+  const state = writable<SortableState>(initialState)
+  const { subscribe, update } = state
+  const idle = (current: SortableState): SortableState => ({ ...current, activeId: null, overIndex: null, isDragging: false })
 
-  // Note: These are used when sortable is initialized with a container
-  void sortableInstance
-  void dragKitStore
+  const cancel = whenKernel(getDragKitStore(), kernel => {
+    unsubscribers.push(
+      kernel.on('drag:start', event => {
+        const id = event.draggable.getId()
+        if (get(state).items.includes(id)) update(current => ({ ...current, activeId: id, isDragging: true }))
+      }),
+      kernel.on('drag:over', event => {
+        const current = get(state)
+        if (current.activeId === null) return
+        const index = event.droppable ? current.items.indexOf(event.droppable.getId()) : -1
+        update(value => ({ ...value, overIndex: index === -1 ? null : index }))
+      }),
+      kernel.on('drag:end', event => {
+        const current = get(state)
+        const from = current.items.indexOf(event.draggable.getId())
+        const to = event.droppable ? current.items.indexOf(event.droppable.getId()) : -1
+        if (current.activeId === null || from === -1 || to === -1 || from === to) {
+          update(idle)
+          return
+        }
+        update(value => idle({ ...value, items: arrayMove(value.items, from, to) }))
+      }),
+      kernel.on('drag:cancel', () => update(idle))
+    )
+  })
 
   const store: SortableStore = {
     subscribe,
 
     setItems(items: string[]) {
-      update((state: SortableState) => ({ ...state, items }))
-      if (sortableInstance) {
-        sortableInstance.setItems(items)
-      }
+      update((current: SortableState) => ({ ...current, items: [...items] }))
     },
 
     moveItem(fromIndex: number, toIndex: number) {
-      update((state: SortableState) => ({
-        ...state,
-        items: arrayMove(state.items, fromIndex, toIndex)
+      update((current: SortableState) => ({
+        ...current,
+        items: arrayMove(current.items, fromIndex, toIndex)
       }))
     },
 
     addItem(id: string, index?: number) {
-      update((state: SortableState) => {
-        const newItems = [...state.items]
+      update((current: SortableState) => {
+        const newItems = [...current.items]
         if (index !== undefined) {
           newItems.splice(index, 0, id)
         } else {
           newItems.push(id)
         }
-        return { ...state, items: newItems }
+        return { ...current, items: newItems }
       })
     },
 
     removeItem(id: string) {
-      update((state: SortableState) => ({
-        ...state,
-        items: state.items.filter((item: string) => item !== id)
+      update((current: SortableState) => ({
+        ...current,
+        items: current.items.filter((item: string) => item !== id)
       }))
     },
 
     destroy() {
+      cancel()
       unsubscribers.forEach(unsub => unsub())
-      if (sortableInstance) {
-        sortableInstance.destroy()
-        sortableInstance = null
-      }
+      unsubscribers.length = 0
     }
   }
 
@@ -75,31 +96,38 @@ export function createSortableStore(options: SortableStoreOptions): SortableStor
 }
 
 export function sortableItem(node: HTMLElement, options: SortableItemOptions): ActionReturn {
-  let instance: DraggableInstance | null = null
+  let draggable: DraggableInstance | null = null
+  let droppable: DroppableInstance | null = null
+  let cancel = () => {}
   const dragKitStore = getDragKitStore()
 
   const register = () => {
-    const kernel = dragKitStore?.getKernel()
-    if (!kernel) return
-
-    try {
-      instance = kernel.draggable(node, {
-        id: options.id,
-        data: { sortable: true },
-        disabled: options.disabled
-      })
-
-      node.setAttribute('data-sortable-id', options.id)
-    } catch (e) {
-      // Already registered
-    }
+    cancel = whenKernel(dragKitStore, kernel => {
+      try {
+        draggable = kernel.draggable(node, {
+          id: options.id,
+          data: { sortable: true },
+          disabled: options.disabled
+        })
+        droppable = kernel.droppable(node, {
+          id: options.id,
+          data: { sortable: true },
+          disabled: options.disabled
+        })
+        node.setAttribute('data-sortable-id', options.id)
+      } catch (e) {
+        console.warn('Failed to register sortable item:', e)
+        unregister()
+      }
+    })
   }
 
   const unregister = () => {
-    if (instance) {
-      instance.destroy()
-      instance = null
-    }
+    cancel()
+    draggable?.destroy()
+    droppable?.destroy()
+    draggable = null
+    droppable = null
     node.removeAttribute('data-sortable-id')
   }
 
@@ -111,11 +139,12 @@ export function sortableItem(node: HTMLElement, options: SortableItemOptions): A
         unregister()
         options = newOptions
         register()
-      } else if (instance && newOptions.disabled !== options.disabled) {
-        if (newOptions.disabled) {
-          instance.disable()
-        } else {
-          instance.enable()
+      } else {
+        if (newOptions.disabled !== options.disabled) {
+          for (const instance of [draggable, droppable]) {
+            if (newOptions.disabled) instance?.disable()
+            else instance?.enable()
+          }
         }
         options = newOptions
       }

@@ -1,6 +1,9 @@
 /**
  * Touch Sensor Plugin
- * Touch event handling for mobile devices
+ *
+ * Kept for compatibility. Touch input is handled by the pointer sensor through
+ * Pointer Events (draggables get `touch-action: none` so the browser does not
+ * pan instead); this plugin does not listen to anything itself.
  */
 
 import type { Plugin, Kernel, Sensor } from '../../types'

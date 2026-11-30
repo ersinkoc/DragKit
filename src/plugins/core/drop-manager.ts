@@ -177,10 +177,29 @@ export const dropManagerPlugin: Plugin & { api?: DropManagerAPI } = {
   type: 'core',
 
   install(kernel: Kernel) {
-    this.api = new DropManager(kernel) as any
+    const manager = new DropManager(kernel)
+    this.api = manager as any
+    let highlighted: DroppableInstance[] = []
+
+    // activeClass marks every zone that accepts the item being dragged.
+    kernel.on('drag:start', event => {
+      highlighted = manager.getAccepting(event.draggable).filter(droppable => droppable.options.activeClass)
+      for (const droppable of highlighted) droppable.element.classList.add(droppable.options.activeClass!)
+    })
+    const clear = () => {
+      for (const droppable of highlighted) {
+        if (droppable.options.activeClass) droppable.element.classList.remove(droppable.options.activeClass)
+      }
+      highlighted = []
+    }
+    kernel.on('drag:end', clear)
+    kernel.on('drag:cancel', clear)
+    kernel.on('drag:over', event => manager.setActive(event.droppable?.id ?? null))
+    kernel.on('drag:end', () => manager.setActive(null))
+    kernel.on('drag:cancel', () => manager.setActive(null))
   },
 
   uninstall() {
-    // Cleanup
+    for (const droppable of this.api?.getAll().values() ?? []) droppable.destroy()
   }
 }

@@ -39,6 +39,8 @@ describe('Keyboard Sensor Plugin', () => {
     }
 
     mockKernel = {
+      isDragging: vi.fn().mockReturnValue(false),
+      getOptions: vi.fn().mockReturnValue({}),
       emit: vi.fn(),
       on: vi.fn().mockReturnValue(vi.fn()),
       getDraggable: vi.fn().mockReturnValue(mockDraggable),
@@ -291,7 +293,10 @@ describe('Keyboard Sensor Plugin', () => {
       draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }))
       expect(onDragStart).toHaveBeenCalled()
 
-      // Move (triggers collision detection and onDragOver)
+      // Move over a droppable (triggers collision detection and onDragOver)
+      ;(mockKernel.detectCollision as ReturnType<typeof vi.fn>).mockReturnValue({
+        id: 'drop-1', element: document.createElement('div'), setOver: vi.fn(), options: {}
+      })
       draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true }))
       expect(onDragOver).toHaveBeenCalled()
 
@@ -313,8 +318,9 @@ describe('Keyboard Sensor Plugin', () => {
       draggableElement.focus()
       draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }))
 
-      const announcer = document.querySelector('[role="status"]')
-      expect(announcer?.textContent).toBe('Picked up test-drag')
+      const announcers = document.querySelectorAll('[role="status"]')
+      expect(announcers).toHaveLength(1)
+      expect(announcers[0]?.textContent).toBe('Picked up test-drag')
 
       customPlugin.uninstall()
     })
@@ -349,7 +355,7 @@ describe('Keyboard Sensor Plugin', () => {
     })
 
     it('should not start drag if draggable not found in kernel', () => {
-      ;(mockKernel.getDraggable as ReturnType<typeof vi.fn>).mockReturnValue(undefined)
+      (mockKernel.getDraggable as ReturnType<typeof vi.fn>).mockReturnValue(undefined)
 
       draggableElement.focus()
       draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }))
@@ -370,7 +376,9 @@ describe('Keyboard Sensor Plugin', () => {
     it('should handle drop with a valid droppable', () => {
       const mockDroppable = {
         id: 'drop-1',
-        element: document.createElement('div')
+        element: document.createElement('div'),
+        setOver: vi.fn(),
+        options: {}
       }
       ;(mockKernel.detectCollision as ReturnType<typeof vi.fn>).mockReturnValue(mockDroppable)
 

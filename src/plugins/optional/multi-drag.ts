@@ -72,16 +72,16 @@ class MultiDragImpl implements MultiDragAPI {
       }
     })
 
-    const unsubEnd = this.kernel.on('drag:end', () => {
-      if (this.dragAllSelected) {
-        this.originalDraggables.forEach(draggable => {
-          draggable.resetTransform()
-        })
-        this.originalDraggables = []
-      }
-    })
+    const reset = (event: { draggable: DraggableInstance }) => {
+      this.originalDraggables.forEach(draggable => {
+        if (draggable !== event.draggable) draggable.resetTransform()
+      })
+      this.originalDraggables = []
+    }
+    const unsubEnd = this.kernel.on('drag:end', reset)
+    const unsubCancel = this.kernel.on('drag:cancel', reset)
 
-    this.unsubscribers = [unsubStart, unsubMove, unsubEnd]
+    this.unsubscribers = [unsubStart, unsubMove, unsubEnd, unsubCancel]
   }
 
   detach(): void {

@@ -2,8 +2,6 @@
  * React useSortable Hook Tests
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import React from 'react'
-import { render, screen } from '@testing-library/react'
 import { renderHook, act } from '@testing-library/react'
 import { useSortable } from '../../src/adapters/react/useSortable'
 
@@ -31,9 +29,33 @@ vi.mock('../../src/adapters/react/SortableContext', () => ({
 import { useDragKitContext } from '../../src/adapters/react/context'
 import { useSortableContext } from '../../src/adapters/react/SortableContext'
 
+/** A kernel whose items are 30px boxes stacked with a 10px gap. */
+function layoutKernel(horizontal = false) {
+  const elements = new Map<string, HTMLElement>()
+  ;['item-1', 'item-2', 'item-3'].forEach((id, index) => {
+    const element = document.createElement('div')
+    const offset = index * 40
+    element.getBoundingClientRect = () => new DOMRect(horizontal ? offset : 0, horizontal ? 0 : offset, 30, 30)
+    elements.set(id, element)
+  })
+  return {
+    getDraggable: (id: string) => elements.has(id) ? { element: elements.get(id) } : undefined,
+    getDroppable: (id: string) => elements.has(id) ? { element: elements.get(id) } : undefined
+  }
+}
+
+function withKernel(kernel: unknown) {
+  (useDragKitContext as any).mockReturnValue({
+    kernel,
+    activeDraggableId: null,
+    activeDroppableId: null
+  })
+}
+
 describe('useSortable', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    withKernel(null)
   })
 
   it('should return sortable interface', () => {
@@ -87,7 +109,7 @@ describe('useSortable', () => {
   })
 
   it('should detect isDragging when activeDraggableId matches', () => {
-    ;(useDragKitContext as any).mockReturnValue({
+    (useDragKitContext as any).mockReturnValue({
       kernel: null,
       activeDraggableId: 'item-1',
       activeDroppableId: null,
@@ -100,7 +122,7 @@ describe('useSortable', () => {
   })
 
   it('should detect isOver when activeDroppableId matches', () => {
-    ;(useDragKitContext as any).mockReturnValue({
+    (useDragKitContext as any).mockReturnValue({
       kernel: null,
       activeDraggableId: 'item-2',
       activeDroppableId: 'item-1',
@@ -113,7 +135,7 @@ describe('useSortable', () => {
   })
 
   it('should detect isSorting when activeId is set', () => {
-    ;(useSortableContext as any).mockReturnValue({
+    (useSortableContext as any).mockReturnValue({
       items: ['item-1', 'item-2', 'item-3'],
       containerId: 'container-1',
       strategy: 'vertical',
@@ -128,7 +150,7 @@ describe('useSortable', () => {
   })
 
   it('should compute activeIndex and overIndex', () => {
-    ;(useSortableContext as any).mockReturnValue({
+    (useSortableContext as any).mockReturnValue({
       items: ['item-1', 'item-2', 'item-3'],
       containerId: 'container-1',
       strategy: 'vertical',
@@ -252,14 +274,14 @@ describe('useSortable', () => {
       result.current.setNodeRef(element)
     })
 
-    const draggableCall = mockDraggable.mock.calls[0]
+    const draggableCall = mockDraggable.mock.calls[0]!
     expect(draggableCall[1].data.type).toBe('custom')
     expect(draggableCall[1].data.value).toBe(42)
     expect(draggableCall[1].data.sortable).toBeDefined()
   })
 
   it('should handle horizontal strategy', () => {
-    ;(useSortableContext as any).mockReturnValue({
+    (useSortableContext as any).mockReturnValue({
       items: ['item-1', 'item-2', 'item-3'],
       containerId: 'container-1',
       strategy: 'horizontal',
@@ -410,7 +432,7 @@ describe('useSortable', () => {
   describe('drag callbacks', () => {
     it('should call onDragStart callback', () => {
       let capturedOptions: any = null
-      const mockDraggable = vi.fn().mockImplementation((el, opts) => {
+      const mockDraggable = vi.fn().mockImplementation((_el, opts) => {
         capturedOptions = opts
         return {
           destroy: vi.fn(),
@@ -455,7 +477,7 @@ describe('useSortable', () => {
 
     it('should call onDragMove callback and update transform', () => {
       let capturedOptions: any = null
-      const mockDraggable = vi.fn().mockImplementation((el, opts) => {
+      const mockDraggable = vi.fn().mockImplementation((_el, opts) => {
         capturedOptions = opts
         return {
           destroy: vi.fn(),
@@ -496,7 +518,7 @@ describe('useSortable', () => {
 
     it('should call onDragEnd callback and reset transform', () => {
       let capturedOptions: any = null
-      const mockDraggable = vi.fn().mockImplementation((el, opts) => {
+      const mockDraggable = vi.fn().mockImplementation((_el, opts) => {
         capturedOptions = opts
         return {
           destroy: vi.fn(),
@@ -545,7 +567,7 @@ describe('useSortable', () => {
 
     it('should call onDragCancel callback and reset transform', () => {
       let capturedOptions: any = null
-      const mockDraggable = vi.fn().mockImplementation((el, opts) => {
+      const mockDraggable = vi.fn().mockImplementation((_el, opts) => {
         capturedOptions = opts
         return {
           destroy: vi.fn(),
@@ -593,7 +615,7 @@ describe('useSortable', () => {
 
   describe('transform calculations during sorting', () => {
     it('should apply transform when item should move up', () => {
-      ;(useSortableContext as any).mockReturnValue({
+      (useSortableContext as any).mockReturnValue({
         items: ['item-1', 'item-2', 'item-3'],
         containerId: 'container-1',
         strategy: 'vertical',
@@ -606,19 +628,20 @@ describe('useSortable', () => {
       // isAfterActive: 1 > 0 = true
       // isBeforeOver: 1 <= 2 = true
       // shouldMoveUp: true
+      withKernel(layoutKernel())
       const { result } = renderHook(() => useSortable({ id: 'item-2' }))
 
       // isSorting is true, not isDragging
       expect(result.current.isSorting).toBe(true)
       expect(result.current.isDragging).toBe(false)
 
-      // Should have negative Y transform for vertical strategy
-      expect(result.current.transform).toEqual({ x: 0, y: -100 })
+      // Moves up by the dragged item's height plus the gap
+      expect(result.current.transform).toEqual({ x: 0, y: -40 })
       expect(result.current.transition).toBe('transform 200ms ease')
     })
 
     it('should apply transform when item should move down', () => {
-      ;(useSortableContext as any).mockReturnValue({
+      (useSortableContext as any).mockReturnValue({
         items: ['item-1', 'item-2', 'item-3'],
         containerId: 'container-1',
         strategy: 'vertical',
@@ -631,15 +654,16 @@ describe('useSortable', () => {
       // isAfterOver: 1 >= 0 = true
       // isBeforeActive: 1 < 2 = true
       // shouldMoveDown: true
+      withKernel(layoutKernel())
       const { result } = renderHook(() => useSortable({ id: 'item-2' }))
 
       // Should have positive Y transform for vertical strategy
-      expect(result.current.transform).toEqual({ x: 0, y: 100 })
+      expect(result.current.transform).toEqual({ x: 0, y: 40 })
       expect(result.current.transition).toBe('transform 200ms ease')
     })
 
     it('should apply horizontal transform for horizontal strategy', () => {
-      ;(useSortableContext as any).mockReturnValue({
+      (useSortableContext as any).mockReturnValue({
         items: ['item-1', 'item-2', 'item-3'],
         containerId: 'container-1',
         strategy: 'horizontal',
@@ -647,14 +671,15 @@ describe('useSortable', () => {
         overId: 'item-3' // over item at index 2
       })
 
+      withKernel(layoutKernel(true))
       const { result } = renderHook(() => useSortable({ id: 'item-2' }))
 
       // Should have X transform for horizontal strategy
-      expect(result.current.transform).toEqual({ x: -100, y: 0 })
+      expect(result.current.transform).toEqual({ x: -40, y: 0 })
     })
 
     it('should not apply transform when not in sorting area', () => {
-      ;(useSortableContext as any).mockReturnValue({
+      (useSortableContext as any).mockReturnValue({
         items: ['item-1', 'item-2', 'item-3'],
         containerId: 'container-1',
         strategy: 'vertical',
@@ -675,7 +700,7 @@ describe('useSortable', () => {
     })
 
     it('should not apply transform when isDragging', () => {
-      ;(useDragKitContext as any).mockReturnValue({
+      (useDragKitContext as any).mockReturnValue({
         kernel: null,
         activeDraggableId: 'item-1',
         activeDroppableId: null,
@@ -698,7 +723,7 @@ describe('useSortable', () => {
     })
 
     it('should clear transform when activeIndex equals overIndex', () => {
-      ;(useSortableContext as any).mockReturnValue({
+      (useSortableContext as any).mockReturnValue({
         items: ['item-1', 'item-2', 'item-3'],
         containerId: 'container-1',
         strategy: 'vertical',

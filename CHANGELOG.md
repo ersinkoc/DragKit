@@ -7,7 +7,93 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.3]
+## [1.1.0] - 2026-11-30
+
+First release since 1.0.1. It also contains the changes listed under 1.0.2 and
+1.0.3, which were never published to npm.
+
+### Fixed
+- `sortable()` and `sortableGrid()` now sort. Previously they only stored the
+  `items` array: dragging did nothing and `onSortEnd` never fired. Items are the
+  container's elements with a matching `data-item-id`; neighbours move aside while
+  dragging, and on drop `items` and the DOM order are updated and `sort:start`,
+  `sort:move`, `sort:end` (plus `sort:add`/`sort:remove` between lists of the same
+  `group`) are emitted. `onMove` can veto a position; nested lists sort independently;
+  an item removed mid-drag aborts the sort.
+- Vue: `app.use(createDragKitPlugin())` followed by `app.mount()` left every
+  composable without a kernel (the plugin provided it only after an async step).
+  Composables now register once the kernel is ready, and the kernel is destroyed
+  on `app.unmount()`.
+- Vue: `isDragging`, `isOver` and `canDrop` stayed set after a cancelled drag;
+  `useSortable` items were not drop targets for each other.
+- Svelte: actions used right after `createDragKitStore()` were never registered
+  (the kernel was not ready yet). They now wait for it. `sortableItem` items are
+  drop targets and `createSortableStore` reorders its items on drop and reports
+  `activeId`, `overIndex` and `isDragging`.
+- React: `useDroppable` re-registered its zone on every render when `data` or
+  `accept` were inline objects, which fired spurious `drag:leave`/`drag:enter`.
+- React: `DragOverlay` moved at twice the pointer speed (pointer position plus
+  delta); it now follows the dragged element. A pending drop animation no longer
+  clears the overlay of the next drag, and its timer is cleared on unmount.
+- React: list items in `useSortable` made room by a fixed 100px; they now move by
+  the dragged item's size plus the gap.
+- React: `aria-describedby` pointed to an element that did not exist; the provider
+  now renders the keyboard instructions.
+- React: the `autoScroll` prop and the kernel `autoScroll` option were ignored.
+- Keyboard sensor (default fixed-step mode): the element moved only one step when
+  the browser reported its transformed position; Space/Enter typed into an input or
+  button inside a draggable started a drag; drops ignored `accept`; per-item
+  callbacks (`onDragStart`, `onDragEnd`, `onDrop`, ...) were not called.
+- `constraints()` bounds were computed from the already translated element and
+  pushed items far outside the bounds.
+- `snapGrid()` left its grid overlay and `multiDrag()` left the other selected items
+  translated after a cancelled drag.
+- `nestedSortable()`: a destroyed tree could not be created again with the same id;
+  ids containing quotes broke the element lookup.
+- `kernel.detectCollision(draggable)` without a position returned the draggable's
+  own drop zone or zones that reject it.
+- `kernel.destroy()` left `data-draggable-id`/`data-droppable-id` on elements and
+  cancels an active pointer drag properly.
+- `removeSensor()` logged to the console instead of detaching; `getSensors()`
+  always returned `[]`.
+- `getActiveDroppable()` always returned `null`.
+- Subpath entry points bundled separate copies of the kernel, so e.g. a kernel
+  created by the Svelte adapter was not `instanceof DragKitKernel` from the main entry.
+
+### Added
+- Pointer drags: `distance` and `delay` activation (so clicks are not drags),
+  `bounds`, `cursorGrabbing`, Escape to cancel, and suppression of the click that
+  follows a drag. A second drag cannot start while one is active.
+- `sensors` is honoured: `'pointer'` (mouse, pen), `'touch'` (touch pointers) and
+  `'keyboard'` (loads the keyboard sensor). `autoScroll: true | options` loads
+  auto-scroll. Both load on demand.
+- `activeClass` on droppables is applied while an accepted item is dragged.
+- Keyboard sensor announces pick up, hover, drop and cancel by default (override
+  via `announcements`, or pass `false`); focus leaving the item cancels the drag.
+- Svelte `store.ready` (a promise for the kernel).
+- `SortEndEvent.to` (destination list).
+- `./package.json` export; CI workflow; manual npm publish workflow; package check
+  (`npm run test:package`) that installs the packed archive and loads every entry
+  with ESM, CommonJS and NodeNext types.
+
+### Changed
+- `dragClass` is added only while the item is dragged (it was added permanently on
+  registration).
+- Draggables (or their handles) get `touch-action: none` so touch drags are not
+  cancelled by browser panning; the previous value is restored on destroy.
+- The keyboard sensor starts only from the focused item itself or its handle, and
+  its positions are the item centre in both modes.
+- `sortable.isDragging()` is true only while one of its own items is dragged.
+- Shared code is split into chunks (`dist/chunk-*.js`). The core entry is about
+  9 KB gzipped now that sortable lists work; the README no longer claims 5 KB.
+
+### Deprecated
+- `preview`/`previewClass` (draggable), `dropIndicator` (sortable),
+  `onNestChange` (nestedSortable), `PointerSensorOptions`, `TouchSensorOptions`:
+  accepted but not implemented. The `touch-sensor` plugin is a no-op; touch input is
+  handled by the pointer sensor.
+
+## [1.0.3] - unpublished
 
 ### Fixed
 - Resolve pointer drops from the release coordinates, with priority for nested targets in the same provider.
@@ -16,7 +102,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The React bundle budget is 9 KiB gzip to accommodate keyboard and pointer support. The core budget remains 5 KiB gzip.
 
-## [1.0.2]
+## [1.0.2] - unpublished
 
 ### Fixed
 - Enable keyboard drag in the React provider with directional navigation among visible drop targets.
@@ -162,5 +248,6 @@ This is the initial release of DragKit. The package provides a solid foundation 
 - Production-ready core functionality
 - Extensible plugin architecture
 
-[1.0.1]: https://github.com/ersinkoc/dragkit/releases/tag/v1.0.1
-[1.0.0]: https://github.com/ersinkoc/dragkit/releases/tag/v1.0.0
+[1.1.0]: https://github.com/ersinkoc/DragKit/releases/tag/v1.1.0
+[1.0.1]: https://github.com/ersinkoc/DragKit/releases/tag/v1.0.1
+[1.0.0]: https://github.com/ersinkoc/DragKit/releases/tag/v1.0.0

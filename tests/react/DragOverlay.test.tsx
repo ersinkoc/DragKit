@@ -2,7 +2,6 @@
  * DragOverlay Component Tests
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import React from 'react'
 import { render, screen, cleanup } from '@testing-library/react'
 import { DragOverlay } from '../../src/adapters/react/DragOverlay'
 
@@ -32,7 +31,7 @@ describe('DragOverlay', () => {
   })
 
   it('should render nothing when not dragging', () => {
-    ;(useDragKitContext as any).mockReturnValue({
+    (useDragKitContext as any).mockReturnValue({
       kernel: null,
       activeDraggableId: null,
       activeDroppableId: null,
@@ -45,7 +44,7 @@ describe('DragOverlay', () => {
   })
 
   it('should render overlay when dragging', () => {
-    ;(useDragKitContext as any).mockReturnValue({
+    (useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
@@ -59,7 +58,7 @@ describe('DragOverlay', () => {
   })
 
   it('should accept custom className', () => {
-    ;(useDragKitContext as any).mockReturnValue({
+    (useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
@@ -73,7 +72,7 @@ describe('DragOverlay', () => {
   })
 
   it('should apply default transition style', () => {
-    ;(useDragKitContext as any).mockReturnValue({
+    (useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
@@ -87,7 +86,7 @@ describe('DragOverlay', () => {
   })
 
   it('should use custom dropAnimation', () => {
-    ;(useDragKitContext as any).mockReturnValue({
+    (useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
@@ -104,7 +103,7 @@ describe('DragOverlay', () => {
   })
 
   it('should render nothing when no children provided', () => {
-    ;(useDragKitContext as any).mockReturnValue({
+    (useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
@@ -117,7 +116,7 @@ describe('DragOverlay', () => {
   })
 
   it('should apply custom zIndex', () => {
-    ;(useDragKitContext as any).mockReturnValue({
+    (useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
@@ -133,7 +132,7 @@ describe('DragOverlay', () => {
   })
 
   it('should apply custom style', () => {
-    ;(useDragKitContext as any).mockReturnValue({
+    (useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
@@ -148,7 +147,7 @@ describe('DragOverlay', () => {
   })
 
   it('should have correct accessibility attributes', () => {
-    ;(useDragKitContext as any).mockReturnValue({
+    (useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,

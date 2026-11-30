@@ -53,6 +53,7 @@ export interface UseSortableReturn {
     role: string
     tabIndex: number
     'aria-roledescription': string
+    'aria-describedby': string | undefined
     'aria-disabled': boolean
     'data-sortable-id': string
   }
@@ -78,7 +79,7 @@ const emptyData: DragData = {}
 export function useSortable(options: UseSortableOptions): UseSortableReturn {
   const { id, data = emptyData, handle, disabled = false } = options
 
-  const { kernel, activeDraggableId, activeDroppableId } = useDragKitContext()
+  const { kernel, activeDraggableId, activeDroppableId, instructionsId } = useDragKitContext()
   const { items, containerId, strategy, activeId, overId } = useSortableContext()
 
   const nodeRef = useRef<HTMLElement | null>(null)
@@ -146,8 +147,24 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
           const to = sortableSlot(destination)
           setTransform({ x: to.x - from.x, y: to.y - from.y })
         } else {
+          // Make room for the dragged item: its size plus the gap to its neighbour.
           const horizontal = strategy === 'horizontal'
-          setTransform({ x: horizontal ? direction * 100 : 0, y: horizontal ? 0 : direction * 100 })
+          const active = activeId === null ? undefined : kernel?.getDraggable(activeId)?.element
+          if (!active) {
+            setTransform(null)
+            return
+          }
+          const own = sortableSlot(active)
+          const neighbourId = items[activeIndex + 1] ?? items[activeIndex - 1]
+          const neighbour = neighbourId === undefined ? undefined : kernel?.getDroppable(neighbourId)?.element
+          let gap = 0
+          if (neighbour) {
+            const other = sortableSlot(neighbour)
+            const [first, second] = items[activeIndex + 1] === neighbourId ? [own, other] : [other, own]
+            gap = Math.max(0, horizontal ? second.left - first.right : second.top - first.bottom)
+          }
+          const size = (horizontal ? own.width : own.height) + gap
+          setTransform({ x: horizontal ? direction * size : 0, y: horizontal ? 0 : direction * size })
         }
         setTransition('transform 200ms ease')
       } else {
@@ -157,7 +174,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
     } else {
       setTransform(null)
     }
-  }, [isSorting, isDragging, activeIndex, overIndex, index, strategy, items, kernel])
+  }, [isSorting, isDragging, activeId, activeIndex, overIndex, index, strategy, items, kernel])
 
   // Set node ref and register with kernel
   const setNodeRef = useCallback(
@@ -279,10 +296,11 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
       role: 'listitem',
       tabIndex: disabled ? -1 : 0,
       'aria-roledescription': 'sortable',
+      'aria-describedby': instructionsId,
       'aria-disabled': disabled,
       'data-sortable-id': id
     }),
-    [id, disabled]
+    [id, disabled, instructionsId]
   )
 
   const listeners = useMemo(

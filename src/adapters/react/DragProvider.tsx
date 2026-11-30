@@ -12,7 +12,8 @@ import type {
   DragMoveEvent,
   DragCancelEvent,
   CollisionAlgorithm,
-  CollisionFn
+  CollisionFn,
+  AutoScrollOptions
 } from '../../types'
 
 export interface DragProviderProps {
@@ -21,10 +22,10 @@ export interface DragProviderProps {
   /** Collision detection algorithm */
   collisionDetection?: CollisionAlgorithm | CollisionFn
 
-  /** Enable auto-scroll during drag */
-  autoScroll?: boolean
+  /** Scroll the window and scrollable drop zones when dragging near their edges */
+  autoScroll?: boolean | AutoScrollOptions
 
-  /** Enable accessibility features */
+  /** Keyboard dragging, screen reader instructions and live announcements (default true) */
   accessibility?: boolean
 
   /** Animation options */
@@ -43,6 +44,14 @@ export interface DragProviderProps {
   onDragCancel?: (event: DragCancelEvent) => void
 }
 
+let providers = 0
+
+/** Read by screen readers through `aria-describedby` on every draggable. */
+const INSTRUCTIONS =
+  'To pick up a draggable item, press space or enter. ' +
+  'While dragging, use the arrow keys to move the item. ' +
+  'Press space or enter again to drop the item, or press escape to cancel.'
+
 export function DragProvider({
   children,
   collisionDetection = 'pointer',
@@ -55,6 +64,7 @@ export function DragProvider({
   onDragCancel
 }: DragProviderProps) {
   const [kernel, setKernel] = useState<DragKitKernel | null>(null)
+  const [instructionsId] = useState(() => `dragkit-instructions-${++providers}`)
   const [activeDraggableId, setActiveDraggableId] = useState<string | null>(null)
   const [activeDroppableId, setActiveDroppableId] = useState<string | null>(null)
 
@@ -153,9 +163,10 @@ export function DragProvider({
     () => ({
       kernel,
       activeDraggableId,
-      activeDroppableId
+      activeDroppableId,
+      instructionsId: accessibility ? instructionsId : undefined
     }),
-    [kernel, activeDraggableId, activeDroppableId]
+    [kernel, activeDraggableId, activeDroppableId, accessibility, instructionsId]
   )
 
   if (!kernel) {
@@ -165,6 +176,7 @@ export function DragProvider({
   return (
     <DragKitContext.Provider value={contextValue}>
       {children}
+      {accessibility && <div id={instructionsId} style={{ display: 'none' }}>{INSTRUCTIONS}</div>}
     </DragKitContext.Provider>
   )
 }

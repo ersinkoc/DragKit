@@ -1,23 +1,28 @@
 /**
  * Vue useSortable Hook
+ *
+ * Registers the element as both a draggable and a droppable with the same id,
+ * so dropping one sortable item on another reports the target in `drag:end`
+ * (`event.droppable.id`). Reorder your array there, e.g. with `arrayMove`.
  */
 
-import { ref, computed, onMounted, onUnmounted, watch, type Ref } from 'vue'
+import { ref, computed, watch, type Ref } from 'vue'
 import { injectDragKit } from './plugin'
+import { bindToKernel } from './binding'
 import type { UseSortableOptions, UseSortableReturn } from './types'
-import type { DraggableInstance, Transform } from '../../types'
+import type { DraggableInstance, DroppableInstance, Transform } from '../../types'
 
 export function useSortable(options: UseSortableOptions): UseSortableReturn {
   const kernelRef = injectDragKit()
   const node: Ref<HTMLElement | null> = ref(null)
   const handleNode: Ref<HTMLElement | null> = ref(null)
-  const instance: Ref<DraggableInstance | null> = ref(null)
   const isDragging = ref(false)
   const isSorting = ref(false)
   const isDisabled = ref(options.disabled ?? false)
   const transform: Ref<Transform | null> = ref(null)
   const index = ref(-1)
   const transition: Ref<string | undefined> = ref(undefined)
+  let settle: ReturnType<typeof setTimeout> | null = null
 
   const setNodeRef = (el: HTMLElement | null) => {
     node.value = el
@@ -39,32 +44,6 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
     // Listeners are handled by the kernel
   }))
 
-  const register = () => {
-    const kernel = kernelRef.value
-    if (!kernel || !node.value) return
-
-    try {
-      instance.value = kernel.draggable(node.value, {
-        id: options.id,
-        data: { ...options.data, sortable: true },
-        disabled: options.disabled,
-        handle: handleNode.value ? handleNode.value : undefined
-      })
-
-      // Calculate initial index
-      updateIndex()
-    } catch (e) {
-      // Already registered
-    }
-  }
-
-  const unregister = () => {
-    if (instance.value) {
-      instance.value.destroy()
-      instance.value = null
-    }
-  }
-
   const updateIndex = () => {
     if (!node.value) return
     const parent = node.value.parentElement
@@ -74,81 +53,87 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
     index.value = siblings.indexOf(node.value)
   }
 
-  const setupEventListeners = () => {
-    const kernel = kernelRef.value
-    if (!kernel) return
-
-    const unsubStart = kernel.on('drag:start', (event) => {
-      if (event.draggable.getId() === options.id) {
-        isDragging.value = true
-        isSorting.value = true
-      }
-    })
-
-    const unsubMove = kernel.on('drag:move', (event) => {
-      if (event.draggable.getId() === options.id) {
-        transform.value = event.draggable.getTransform()
-      }
-    })
-
-    const unsubEnd = kernel.on('drag:end', (event) => {
-      if (event.draggable.getId() === options.id) {
-        isDragging.value = false
-        transform.value = null
-
-        // Apply transition for smooth animation
-        transition.value = 'transform 200ms ease'
-        setTimeout(() => {
-          transition.value = undefined
-          isSorting.value = false
-          updateIndex()
-        }, 200)
-      }
-    })
-
-    const unsubSort = kernel.on('sort:end', () => {
-      updateIndex()
-    })
-
-    return () => {
-      unsubStart()
-      unsubMove()
-      unsubEnd()
-      unsubSort()
-    }
+  const stopSettle = () => {
+    if (settle !== null) clearTimeout(settle)
+    settle = null
   }
 
-  let cleanupListeners: (() => void) | undefined
+  const finish = () => {
+    isDragging.value = false
+    transform.value = null
+    // Apply transition for smooth animation
+    transition.value = 'transform 200ms ease'
+    stopSettle()
+    settle = setTimeout(() => {
+      settle = null
+      transition.value = undefined
+      isSorting.value = false
+      updateIndex()
+    }, 200)
+  }
 
-  onMounted(() => {
-    register()
-    cleanupListeners = setupEventListeners()
-  })
-
-  onUnmounted(() => {
-    unregister()
-    cleanupListeners?.()
-  })
-
-  // Watch for node changes
-  watch(node, (newNode: HTMLElement | null, oldNode: HTMLElement | null) => {
-    if (oldNode && instance.value) {
-      unregister()
-    }
-    if (newNode) {
-      register()
-    }
-  })
+  const instance = bindToKernel<{ element: HTMLElement; draggable: DraggableInstance; droppable: DroppableInstance; destroy(): void }>(
+    kernelRef,
+    node,
+    (kernel, element) => {
+      const data = { ...options.data, sortable: true }
+      const draggable = kernel.draggable(element, {
+        id: options.id,
+        data,
+        disabled: options.disabled,
+        handle: handleNode.value ?? undefined
+      })
+      let droppable: DroppableInstance
+      try {
+        droppable = kernel.droppable(element, { id: options.id, data, disabled: options.disabled })
+      } catch (error) {
+        draggable.destroy()
+        throw error
+      }
+      updateIndex()
+      return {
+        element,
+        draggable,
+        droppable,
+        destroy() {
+          draggable.destroy()
+          droppable.destroy()
+        }
+      }
+    },
+    kernel => [
+      kernel.on('drag:start', event => {
+        if (event.draggable.getId() === options.id) {
+          stopSettle()
+          isDragging.value = true
+          isSorting.value = true
+        }
+      }),
+      kernel.on('drag:move', event => {
+        if (event.draggable.getId() === options.id) transform.value = event.draggable.getTransform()
+      }),
+      kernel.on('drag:end', event => {
+        if (event.draggable.getId() === options.id) finish()
+      }),
+      kernel.on('drag:cancel', event => {
+        if (event.draggable.getId() === options.id) finish()
+      }),
+      kernel.on('sort:end', updateIndex),
+      stopSettle
+    ]
+  )
 
   // Watch for disabled changes
   watch(() => options.disabled, (newDisabled: boolean | undefined) => {
     isDisabled.value = newDisabled ?? false
-    if (instance.value) {
-      if (newDisabled) {
-        instance.value.disable()
-      } else {
-        instance.value.enable()
-      }
+    const current = instance.value
+    if (!current) return
+    if (newDisabled) {
+      current.draggable.disable()
+      current.droppable.disable()
+    } else {
+      current.draggable.enable()
+      current.droppable.enable()
     }
   })
 

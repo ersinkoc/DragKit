@@ -2,8 +2,7 @@
  * React Context Tests
  */
 import { describe, it, expect, vi } from 'vitest'
-import { renderHook } from '@testing-library/react'
-import React from 'react'
+import { render, renderHook, screen } from '@testing-library/react'
 import { DragKitContext, useDragKitContext, useDragKit } from '../../src/adapters/react/context'
 
 describe('React Context', () => {
@@ -75,7 +74,8 @@ describe('React Context', () => {
 
   describe('DragKitContext', () => {
     it('should have default values', () => {
-      const wrapper = ({ children }: { children: React.ReactNode }) => (
+      // Read the context without a provider, as a consumer would.
+      render(
         <DragKitContext.Consumer>
           {(value) => (
             <div>
@@ -87,16 +87,9 @@ describe('React Context', () => {
         </DragKitContext.Consumer>
       )
 
-      // Default context without provider
-      const defaultValue = {
-        kernel: null,
-        activeDraggableId: null,
-        activeDroppableId: null
-      }
-
-      expect(defaultValue.kernel).toBeNull()
-      expect(defaultValue.activeDraggableId).toBeNull()
-      expect(defaultValue.activeDroppableId).toBeNull()
+      expect(screen.getByTestId('kernel').textContent).toBe('none')
+      expect(screen.getByTestId('drag').textContent).toBe('none')
+      expect(screen.getByTestId('drop').textContent).toBe('none')
     })
   })
 })

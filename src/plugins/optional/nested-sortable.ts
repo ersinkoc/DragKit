@@ -28,6 +28,10 @@ export interface NestedSortableOptions {
   childrenKey?: string
   expandOnHover?: boolean
   expandDelay?: number
+  /**
+   * @deprecated Not emitted. This plugin manages depth, indentation and
+   * collapsing; reorder nested lists with one `kernel.sortable()` per level.
+   */
   onNestChange?: (event: NestChangeEvent) => void
   onCollapse?: (id: string) => void
   onExpand?: (id: string) => void
@@ -108,12 +112,10 @@ class NestedSortableInstanceImpl implements NestedSortableInstance {
       }
     })
 
-    const unsubEnd = this.kernel.on('drag:end', (event) => {
-      this.clearHoverTimeout()
-      this.handleNestChange(event)
-    })
+    const unsubEnd = this.kernel.on('drag:end', () => this.clearHoverTimeout())
+    const unsubCancel = this.kernel.on('drag:cancel', () => this.clearHoverTimeout())
 
-    this.unsubscribers = [unsubMove, unsubEnd]
+    this.unsubscribers = [unsubMove, unsubEnd, unsubCancel]
 
     // Add collapse toggle listeners
     this.container.addEventListener('click', this.handleCollapseClick)
@@ -162,19 +164,16 @@ class NestedSortableInstanceImpl implements NestedSortableInstance {
     }
   }
 
-  private handleNestChange(_event: any): void {
-    // This would be called when an item is dropped into a new location
-    // The actual implementation would need to track the new parent
-    if (this.options.onNestChange) {
-      // Implementation depends on how the sortable engine reports changes
-    }
+  private itemElement(id: string): HTMLElement | undefined {
+    return Array.from(this.container.querySelectorAll<HTMLElement>('[data-draggable-id]'))
+      .find(element => element.getAttribute('data-draggable-id') === id)
   }
 
   private applyIndentation(): void {
     const indentSize = this.options.indentSize ?? 20
 
     this.depthMap.forEach((depth, id) => {
-      const element = this.container.querySelector(`[data-draggable-id="${id}"]`) as HTMLElement
+      const element = this.itemElement(id)
       if (element) {
         element.style.paddingLeft = `${depth * indentSize}px`
       }
@@ -254,7 +253,7 @@ class NestedSortableInstanceImpl implements NestedSortableInstance {
     const children = this.getChildren(parentId)
 
     children.forEach(childId => {
-      const element = this.container.querySelector(`[data-draggable-id="${childId}"]`) as HTMLElement
+      const element = this.itemElement(childId)
       if (element) {
         element.style.display = visible ? '' : 'none'
       }
@@ -268,11 +267,15 @@ class NestedSortableInstanceImpl implements NestedSortableInstance {
     })
   }
 
+  onDestroy: (() => void) | null = null
+
   destroy(): void {
     this.container.removeEventListener('click', this.handleCollapseClick)
     this.unsubscribers.forEach(unsub => unsub())
     this.unsubscribers = []
     this.clearHoverTimeout()
+    this.onDestroy?.()
+    this.onDestroy = null
   }
 }
 
@@ -293,6 +296,9 @@ class NestedSortableManager implements NestedSortableAPI {
       this.kernel
     )
 
+    instance.onDestroy = () => {
+      if (this.instances.get(options.id) === instance) this.instances.delete(options.id)
+    }
     this.instances.set(options.id, instance)
     return instance
   }
@@ -370,7 +376,7 @@ class NestedSortableManager implements NestedSortableAPI {
   }
 
   destroy(): void {
-    this.instances.forEach(instance => instance.destroy())
+    Array.from(this.instances.values()).forEach(instance => instance.destroy())
     this.instances.clear()
   }
 }

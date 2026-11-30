@@ -2,16 +2,16 @@
  * Vue useDraggable Hook
  */
 
-import { ref, computed, onMounted, onUnmounted, watch, type Ref } from 'vue'
+import { ref, computed, watch, type Ref } from 'vue'
 import { injectDragKit } from './plugin'
+import { bindToKernel } from './binding'
 import type { UseDraggableOptions, UseDraggableReturn } from './types'
-import type { DraggableInstance, Transform } from '../../types'
+import type { Transform } from '../../types'
 
 export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
   const kernelRef = injectDragKit()
   const node: Ref<HTMLElement | null> = ref(null)
   const handleNode: Ref<HTMLElement | null> = ref(null)
-  const instance: Ref<DraggableInstance | null> = ref(null)
   const isDragging = ref(false)
   const isDisabled = ref(options.disabled ?? false)
   const transform: Ref<Transform | null> = ref(null)
@@ -35,91 +35,41 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
     // Listeners are handled by the kernel via pointer events
   }))
 
-  const register = () => {
-    const kernel = kernelRef.value
-    if (!kernel || !node.value) return
+  const reset = () => {
+    isDragging.value = false
+    transform.value = null
+  }
 
-    try {
-      instance.value = kernel.draggable(node.value, {
-        id: options.id,
-        data: options.data,
-        disabled: options.disabled,
-        handle: handleNode.value ? handleNode.value : undefined
+  const instance = bindToKernel(
+    kernelRef,
+    node,
+    (kernel, element) => kernel.draggable(element, {
+      id: options.id,
+      data: options.data,
+      disabled: options.disabled,
+      handle: handleNode.value ?? undefined
+    }),
+    kernel => [
+      kernel.on('drag:start', event => {
+        if (event.draggable.getId() === options.id) isDragging.value = true
+      }),
+      kernel.on('drag:move', event => {
+        if (event.draggable.getId() === options.id) transform.value = event.draggable.getTransform()
+      }),
+      kernel.on('drag:end', event => {
+        if (event.draggable.getId() === options.id) reset()
+      }),
+      kernel.on('drag:cancel', event => {
+        if (event.draggable.getId() === options.id) reset()
       })
-    } catch (e) {
-      // Already registered
-    }
-  }
-
-  const unregister = () => {
-    if (instance.value) {
-      instance.value.destroy()
-      instance.value = null
-    }
-  }
-
-  const setupEventListeners = () => {
-    const kernel = kernelRef.value
-    if (!kernel) return
-
-    const unsubStart = kernel.on('drag:start', (event) => {
-      if (event.draggable.getId() === options.id) {
-        isDragging.value = true
-      }
-    })
-
-    const unsubMove = kernel.on('drag:move', (event) => {
-      if (event.draggable.getId() === options.id) {
-        transform.value = event.draggable.getTransform()
-      }
-    })
-
-    const unsubEnd = kernel.on('drag:end', (event) => {
-      if (event.draggable.getId() === options.id) {
-        isDragging.value = false
-        transform.value = null
-      }
-    })
-
-    return () => {
-      unsubStart()
-      unsubMove()
-      unsubEnd()
-    }
-  }
-
-  let cleanupListeners: (() => void) | undefined
-
-  onMounted(() => {
-    register()
-    cleanupListeners = setupEventListeners()
-  })
-
-  onUnmounted(() => {
-    unregister()
-    cleanupListeners?.()
-  })
-
-  // Watch for node changes
-  watch(node, (newNode: HTMLElement | null, oldNode: HTMLElement | null) => {
-    if (oldNode && instance.value) {
-      unregister()
-    }
-    if (newNode) {
-      register()
-    }
-  })
+    ]
+  )
 
   // Watch for disabled changes
   watch(() => options.disabled, (newDisabled: boolean | undefined) => {
     isDisabled.value = newDisabled ?? false
-    if (instance.value) {
-      if (newDisabled) {
-        instance.value.disable()
-      } else {
-        instance.value.enable()
-      }
-    }
+    if (newDisabled) instance.value?.disable()
+    else instance.value?.enable()
   })
 
   return {

@@ -55,17 +55,12 @@ describe('Constraints Plugin', () => {
     element = document.createElement('div')
     parentElement.appendChild(element)
 
-    // Mock getBoundingClientRect
-    element.getBoundingClientRect = vi.fn().mockReturnValue({
-      left: 100,
-      top: 100,
-      right: 200,
-      bottom: 200,
-      width: 100,
-      height: 100,
-      x: 100,
-      y: 100,
-      toJSON: () => ({})
+    // Like a browser, the reported rect includes the current drag translation.
+    element.getBoundingClientRect = vi.fn().mockImplementation(() => {
+      const shift = mockDraggable.getTransform() ?? { x: 0, y: 0 }
+      const left = 100 + shift.x
+      const top = 100 + shift.y
+      return { left, top, right: left + 100, bottom: top + 100, width: 100, height: 100, x: left, y: top, toJSON: () => ({}) }
     })
 
     parentElement.getBoundingClientRect = vi.fn().mockReturnValue({
@@ -265,7 +260,8 @@ describe('Constraints Plugin', () => {
         })
       }
 
-      expect(mockDraggable.setTransform).toHaveBeenCalled()
+      // The 100px box laid out at (100, 100) fits up to (400, 400) in the 500px parent.
+      expect(mockDraggable.setTransform).toHaveBeenCalledWith({ x: 300, y: 300 })
     })
 
     it('should constrain to body bounds', () => {

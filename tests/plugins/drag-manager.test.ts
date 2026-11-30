@@ -3,7 +3,8 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest'
 import { createDragKit } from '../../src/kernel/kernel'
-import type { DragKitKernel, DraggableInstance } from '../../src/types'
+import type { DragKitKernel } from '../../src/kernel/kernel'
+import type { DraggableInstance } from '../../src/types'
 
 describe('Drag Manager Plugin', () => {
   let kernel: DragKitKernel
@@ -121,15 +122,19 @@ describe('Drag Manager Plugin', () => {
       expect(instance.isDisabled()).toBe(true)
     })
 
-    it('should add drag class if specified', () => {
+    it('should add the drag class only while dragging', () => {
       const element = document.createElement('div')
 
-      kernel.draggable(element, {
+      const draggable = kernel.draggable(element, {
         id: 'class-drag',
         dragClass: 'custom-drag-class'
       })
 
+      expect(element.classList.contains('custom-drag-class')).toBe(false)
+      kernel.emit({ type: 'drag:start', draggable, position: { x: 0, y: 0 }, timestamp: Date.now(), originalEvent: null })
       expect(element.classList.contains('custom-drag-class')).toBe(true)
+      kernel.emit({ type: 'drag:cancel', draggable, reason: 'escape', timestamp: Date.now(), originalEvent: null })
+      expect(element.classList.contains('custom-drag-class')).toBe(false)
     })
   })
 
@@ -206,6 +211,7 @@ describe('Drag Manager Plugin', () => {
         dragClass: 'my-drag-class'
       })
 
+      kernel.emit({ type: 'drag:start', draggable: instance, position: { x: 0, y: 0 }, timestamp: Date.now(), originalEvent: null })
       expect(element.classList.contains('my-drag-class')).toBe(true)
 
       instance.destroy()
@@ -294,7 +300,7 @@ describe('Drag Manager Plugin', () => {
         timestamp: Date.now(),
         originalEvent: null,
         draggable: instance,
-        position: { x: 50, y: 50 }
+        reason: 'escape'
       })
 
       expect(kernel.getActiveDraggable()).toBeNull()

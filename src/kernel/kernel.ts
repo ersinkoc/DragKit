@@ -57,6 +57,7 @@ export class DragKitKernel implements Kernel {
   private pluginRegistry: PluginRegistry
   private options: KernelOptions
   private initialized = false
+  private sensors: Sensor[] = []
 
   constructor(options: Partial<KernelOptions> = {}) {
     this.options = { ...defaultOptions, ...options }
@@ -81,6 +82,18 @@ export class DragKitKernel implements Kernel {
       for (const plugin of this.options.plugins) {
         await this.register(plugin)
       }
+    }
+
+    // Plugins requested through options, unless the user registered them already.
+    // Loaded on demand so the core bundle stays small.
+    const { sensors, autoScroll } = this.options
+    if (sensors?.includes('keyboard') && !this.pluginRegistry.has('keyboard-sensor')) {
+      const { keyboardSensor } = await import('../plugins/optional/keyboard-sensor')
+      await this.register(keyboardSensor())
+    }
+    if (autoScroll && !this.pluginRegistry.has('auto-scroll')) {
+      const { autoScroll: autoScrollPlugin } = await import('../plugins/optional/auto-scroll')
+      await this.register(autoScrollPlugin(typeof autoScroll === 'object' ? autoScroll : {}))
     }
 
     this.initialized = true
@@ -192,18 +205,22 @@ export class DragKitKernel implements Kernel {
      ============================ */
 
   addSensor(sensor: Sensor): void {
+    if (this.sensors.includes(sensor)) return
     sensor.attach(this)
+    this.sensors.push(sensor)
   }
 
-  removeSensor(_sensorType: SensorType): void {
-    // Sensors will handle their own cleanup
-    // eslint-disable-next-line no-console
-    console.log('Removing sensor:', _sensorType)
+  /** Detach and forget the sensors of this type that were added with `addSensor`. */
+  removeSensor(sensorType: SensorType): void {
+    for (const sensor of this.sensors.filter(sensor => sensor.type === sensorType)) {
+      sensor.detach()
+    }
+    this.sensors = this.sensors.filter(sensor => sensor.type !== sensorType)
   }
 
+  /** Sensors added with `addSensor` (built-in sensors are plugins; see `listPlugins`). */
   getSensors(): Sensor[] {
-    // Return active sensors
-    return []
+    return [...this.sensors]
   }
 
   /* ============================
@@ -221,10 +238,10 @@ export class DragKitKernel implements Kernel {
     const collisionDetector = this.getPlugin<typeof collisionDetectorPlugin>('collision-detector')
     if (!collisionDetector?.api) return null
 
-    const droppables = Array.from(this.getDroppables().values())
-    const targets = position ? droppables.filter(target =>
+    // A draggable never collides with itself, its descendants, or zones that reject it.
+    const targets = Array.from(this.getDroppables().values()).filter(target =>
       target.element.isConnected && !draggable.element.contains(target.element) && target.canAccept(draggable)
-    ) : droppables
+    )
     return collisionDetector.api.detect(draggable, targets, position)
   }
 
@@ -316,6 +333,9 @@ export class DragKitKernel implements Kernel {
      ============================ */
 
   async destroy(): Promise<void> {
+    for (const sensor of this.sensors) sensor.detach()
+    this.sensors = []
+
     // Unregister all plugins
     await this.pluginRegistry.uninstallAll()
 

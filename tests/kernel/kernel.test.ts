@@ -3,6 +3,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { DragKitKernel, createDragKit } from '../../src/kernel/kernel'
+import type { Sensor } from '../../src/types'
 
 describe('DragKitKernel', () => {
   let kernel: DragKitKernel
@@ -214,7 +215,7 @@ describe('DragKitKernel', () => {
         deactivate: vi.fn()
       }
 
-      expect(() => kernel.addSensor(mockSensor)).not.toThrow()
+      expect(() => kernel.addSensor(mockSensor as unknown as Sensor)).not.toThrow()
       expect(mockSensor.attach).toHaveBeenCalledWith(kernel)
     })
 
@@ -321,7 +322,7 @@ describe('DragKitKernel', () => {
       kernel.on('sort:end', handler)
 
       const element = document.createElement('div')
-      const draggable = kernel.draggable(element, { id: 'sort-test' })
+      kernel.draggable(element, { id: 'sort-test' })
 
       kernel.emit({
         type: 'sort:end',

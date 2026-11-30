@@ -274,7 +274,7 @@ describe('PluginRegistry', () => {
       position: { x: 0, y: 0 }
     }
 
-    const result = registry.runHook('beforeDragStart', event)
+    const result = registry.runHook('beforeDragStart', event.draggable, event as unknown as Event)
     expect(result).toBe(false)
     expect(hookFn1).toHaveBeenCalled()
     expect(hookFn2).not.toHaveBeenCalled()

@@ -1,10 +1,9 @@
 /**
  * SortableContext Component Tests
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, waitFor, cleanup } from '@testing-library/react'
 import { renderHook } from '@testing-library/react'
-import React from 'react'
 import { DragProvider, SortableContext, useSortableContext } from '../../src/adapters/react'
 
 // Cleanup after each test

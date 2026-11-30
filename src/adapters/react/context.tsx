@@ -8,6 +8,8 @@ export interface DragKitContextValue {
   kernel: Kernel | null
   activeDraggableId: string | null
   activeDroppableId: string | null
+  /** Id of the hidden keyboard instructions element (when accessibility is on). */
+  instructionsId?: string
 }
 
 export const DragKitContext = createContext<DragKitContextValue>({

@@ -97,3 +97,28 @@ export function sortableSlot(element: HTMLElement, rect = element.getBoundingCli
   }
   return x === rect.x && y === rect.y ? rect : new DOMRect(x, y, rect.width, rect.height)
 }
+
+type Bounds = 'parent' | 'window' | 'body' | HTMLElement | { top?: number; right?: number; bottom?: number; left?: number }
+
+/** Resolve a `bounds` option to a viewport rectangle. */
+export function resolveBounds(bounds: Bounds, element: HTMLElement): DOMRect | null {
+  const view = element.ownerDocument.defaultView ?? window
+  if (bounds === 'window') return new DOMRect(0, 0, view.innerWidth, view.innerHeight)
+  if (bounds === 'body') return element.ownerDocument.body.getBoundingClientRect()
+  if (bounds === 'parent') return element.parentElement?.getBoundingClientRect() ?? null
+  if (typeof (bounds as HTMLElement).getBoundingClientRect === 'function') {
+    return (bounds as HTMLElement).getBoundingClientRect()
+  }
+  const box = bounds as Exclude<Bounds, string | HTMLElement>
+  const left = box.left ?? 0
+  const top = box.top ?? 0
+  return new DOMRect(left, top, (box.right ?? view.innerWidth) - left, (box.bottom ?? view.innerHeight) - top)
+}
+
+/** Clamp a translation so `rect` (its untransformed box) stays inside `bounds`. */
+export function clampDelta(delta: Position, rect: DOMRect, bounds: DOMRect): Position {
+  return {
+    x: Math.max(bounds.left - rect.left, Math.min(bounds.right - rect.right, delta.x)),
+    y: Math.max(bounds.top - rect.top, Math.min(bounds.bottom - rect.bottom, delta.y))
+  }
+}

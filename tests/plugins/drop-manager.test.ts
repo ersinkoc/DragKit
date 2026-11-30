@@ -3,7 +3,8 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest'
 import { createDragKit } from '../../src/kernel/kernel'
-import type { DragKitKernel, DroppableInstance } from '../../src/types'
+import type { DragKitKernel } from '../../src/kernel/kernel'
+import type { DroppableInstance } from '../../src/types'
 
 describe('Drop Manager Plugin', () => {
   let kernel: DragKitKernel

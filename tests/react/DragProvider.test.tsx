@@ -1,9 +1,8 @@
 /**
  * DragProvider Component Tests
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, waitFor, cleanup } from '@testing-library/react'
-import React from 'react'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { act, render, screen, waitFor, cleanup } from '@testing-library/react'
 import { DragProvider, useDragKitContext } from '../../src/adapters/react'
 
 // Cleanup after each test
@@ -235,6 +234,8 @@ describe('DragProvider', () => {
       await waitFor(() => {
         expect(kernelRef).not.toBeNull()
       })
+      // The provider subscribes in a passive effect after the kernel renders.
+      await act(async () => {})
 
       // Create a mock draggable
       const element = document.createElement('div')
@@ -281,6 +282,8 @@ describe('DragProvider', () => {
       await waitFor(() => {
         expect(kernelRef).not.toBeNull()
       })
+      // The provider subscribes in a passive effect after the kernel renders.
+      await act(async () => {})
 
       const element = document.createElement('div')
       const draggable = kernelRef.draggable(element, { id: 'end-test' })
@@ -342,6 +345,8 @@ describe('DragProvider', () => {
       await waitFor(() => {
         expect(kernelRef).not.toBeNull()
       })
+      // The provider subscribes in a passive effect after the kernel renders.
+      await act(async () => {})
 
       const element = document.createElement('div')
       const draggable = kernelRef.draggable(element, { id: 'cancel-test' })
@@ -396,6 +401,8 @@ describe('DragProvider', () => {
       await waitFor(() => {
         expect(kernelRef).not.toBeNull()
       })
+      // The provider subscribes in a passive effect after the kernel renders.
+      await act(async () => {})
 
       const element = document.createElement('div')
       const draggable = kernelRef.draggable(element, { id: 'move-test' })
@@ -428,12 +435,10 @@ describe('DragProvider', () => {
 
     it('should update activeDroppableId on drag:over', async () => {
       let kernelRef: any = null
-      let lastDroppableId: string | null = null
 
       function KernelCapture() {
         const { kernel, activeDroppableId } = useDragKitContext()
         kernelRef = kernel
-        lastDroppableId = activeDroppableId
         return (
           <div data-testid="active-drop">{activeDroppableId || 'none'}</div>
         )
@@ -448,6 +453,8 @@ describe('DragProvider', () => {
       await waitFor(() => {
         expect(kernelRef).not.toBeNull()
       })
+      // The provider subscribes in a passive effect after the kernel renders.
+      await act(async () => {})
 
       const dragElement = document.createElement('div')
       const dropElement = document.createElement('div')
@@ -503,6 +510,8 @@ describe('DragProvider', () => {
       await waitFor(() => {
         expect(kernelRef).not.toBeNull()
       })
+      // The provider subscribes in a passive effect after the kernel renders.
+      await act(async () => {})
 
       const dragElement = document.createElement('div')
       const draggable = kernelRef.draggable(dragElement, { id: 'over-null-test' })
@@ -544,6 +553,8 @@ describe('DragProvider', () => {
       await waitFor(() => {
         expect(kernelRef).not.toBeNull()
       })
+      // The provider subscribes in a passive effect after the kernel renders.
+      await act(async () => {})
 
       // Unmount should not throw
       expect(() => unmount()).not.toThrow()

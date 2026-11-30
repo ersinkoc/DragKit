@@ -2,39 +2,37 @@
  * Svelte Draggable Action
  */
 
-import { getDragKitStore } from './store'
+import { getDragKitStore, whenKernel } from './store'
 import type { DraggableActionOptions, ActionReturn } from './types'
 import type { DraggableInstance } from '../../types'
 
 export function draggable(node: HTMLElement, options: DraggableActionOptions): ActionReturn {
   let instance: DraggableInstance | null = null
+  let cancel = () => {}
   const store = getDragKitStore()
 
   const register = () => {
-    const kernel = store?.getKernel()
-    if (!kernel) {
-      console.warn('DragKit store not initialized. Call createDragKitStore first.')
-      return
-    }
+    cancel = whenKernel(store, kernel => {
+      try {
+        const handleElement = options.handle
+          ? node.querySelector<HTMLElement>(options.handle) ?? undefined
+          : undefined
 
-    try {
-      const handleElement = options.handle
-        ? node.querySelector(options.handle) as HTMLElement
-        : undefined
-
-      instance = kernel.draggable(node, {
-        id: options.id,
-        data: options.data,
-        disabled: options.disabled,
-        handle: handleElement
-      })
-    } catch (e) {
-      // Already registered or error
-      console.warn('Failed to register draggable:', e)
-    }
+        instance = kernel.draggable(node, {
+          id: options.id,
+          data: options.data,
+          disabled: options.disabled,
+          handle: handleElement
+        })
+      } catch (e) {
+        // Already registered or error
+        console.warn('Failed to register draggable:', e)
+      }
+    })
   }
 
   const unregister = () => {
+    cancel()
     if (instance) {
       instance.destroy()
       instance = null
@@ -60,6 +58,7 @@ export function draggable(node: HTMLElement, options: DraggableActionOptions): A
             instance.enable()
           }
         }
+        if (instance) instance.options.data = newOptions.data
         options = newOptions
       }
     },

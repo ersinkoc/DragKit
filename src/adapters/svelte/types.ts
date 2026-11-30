@@ -23,6 +23,8 @@ export interface DragKitState {
 }
 
 export interface DragKitStore extends Readable<DragKitState> {
+  /** Resolves with the kernel once it is created (rejects if the store is destroyed first). */
+  ready: Promise<Kernel>
   getKernel(): Kernel | null
   destroy(): void
 }

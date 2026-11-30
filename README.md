@@ -5,7 +5,6 @@
 **Zero-dependency drag & drop toolkit with micro-kernel plugin architecture**
 
 [![npm version](https://img.shields.io/npm/v/@oxog/dragkit.svg?style=flat-square)](https://www.npmjs.com/package/@oxog/dragkit)
-[![bundle size](https://img.shields.io/bundlephobia/minzip/@oxog/dragkit?style=flat-square)](https://bundlephobia.com/package/@oxog/dragkit)
 [![license](https://img.shields.io/npm/l/@oxog/dragkit.svg?style=flat-square)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square)](https://www.typescriptlang.org/)
 
@@ -21,11 +20,11 @@
 - 📋 **Sortable** - Vertical and horizontal lists
 - 🔲 **Grid** - Sortable grids with columns
 - 🌳 **Nested** - Tree and nested lists (plugin)
-- 👆 **Touch** - Full touch device support
+- 👆 **Touch** - Touch, pen and mouse through Pointer Events
 - ⌨️ **Keyboard** - Accessible keyboard navigation (plugin)
 - 🎨 **Customizable** - Animations, constraints, collision detection
 - 🔌 **Zero Dependencies** - No runtime dependencies
-- ⚡ **Tiny** - Under 5KB minified + gzipped
+- ⚡ **Small** - About 9 KB gzipped core; plugins and adapters are separate entry points
 - 🏗️ **Micro-Kernel** - Plugin-based architecture
 - 🔒 **Type-Safe** - Full TypeScript support
 - ⚛️ **Framework Adapters** - React, Vue, Svelte 
@@ -76,6 +75,18 @@ const droppable = dnd.droppable(document.querySelector('.zone'), {
 
 ### Sortable List
 
+Each item is an element inside the container whose `data-item-id` matches its
+entry in `items`. Dragging an item moves its neighbours aside; on drop DragKit
+updates `items`, moves the element in the DOM and calls `onSortEnd`.
+
+```html
+<ul class="list">
+  <li data-item-id="task-1">Task 1</li>
+  <li data-item-id="task-2">Task 2</li>
+  <li data-item-id="task-3">Task 3</li>
+</ul>
+```
+
 ```javascript
 const sortable = dnd.sortable(document.querySelector('.list'), {
   id: 'todo-list',
@@ -87,6 +98,9 @@ const sortable = dnd.sortable(document.querySelector('.list'), {
   }
 })
 ```
+
+Lists with the same `group` name exchange items (`onRemove` / `onAdd`), and
+nested lists sort independently.
 
 ### Sortable Grid
 
@@ -147,13 +161,19 @@ function App() {
 }
 ```
 
+`DragProvider` also accepts `autoScroll` (`true` or auto-scroll options) and `accessibility`.
+
 With the default `accessibility` setting, focus a draggable item or its configured
 handle. Press Space or Enter to pick it up, use the arrows to choose a visible
 drop target, then press Space or Enter again to drop. Escape cancels the gesture.
 The arrow keys use element positions, including targets in nested lists and grids.
-The item retains focus during the gesture.
+The item retains focus during the gesture; moving focus away cancels it. Draggables
+are described by hidden instructions (`aria-describedby`) and a polite live region
+announces pick up, hover, drop and cancel.
 
 ## Vue
+
+Install the plugin once: `app.use(createDragKitPlugin())` before `app.mount()`.
 
 ```vue
 <script setup>
@@ -175,9 +195,13 @@ const { setNodeRef: dropRef, isOver } = useDroppable({ id: 'zone-1' })
 
 ## Svelte
 
+Create the store once (for example in your root component) before using the actions.
+
 ```svelte
 <script>
-  import { draggable, droppable } from '@oxog/dragkit/svelte'
+  import { createDragKitStore, draggable, droppable } from '@oxog/dragkit/svelte'
+
+  const dragkit = createDragKitStore()
 </script>
 
 <div use:draggable={{ id: 'item-1' }}>
@@ -196,18 +220,18 @@ DragKit includes 6 core plugins that are always loaded:
 1. **drag-manager** - Draggable element lifecycle and state
 2. **drop-manager** - Droppable zone management
 3. **sortable-engine** - List and grid sorting logic
-4. **pointer-sensor** - Mouse and pointer events
-5. **touch-sensor** - Touch device support
+4. **pointer-sensor** - Mouse, pen and touch input (Pointer Events), Escape cancels
+5. **touch-sensor** - No-op kept for compatibility; touch goes through the pointer sensor
 6. **collision-detector** - Hit testing algorithms
 
 ## Optional Plugins
 
 Additional plugins can be imported separately:
 
-- **keyboard-sensor** - Keyboard navigation for accessibility
+- **keyboard-sensor** - Keyboard dragging (Space/Enter, arrows, Escape) with live announcements
 - **auto-scroll** - Auto-scroll when dragging near edges
 - **multi-drag** - Multiple item selection and dragging
-- **nested-sortable** - Tree and nested list support
+- **nested-sortable** - Depth, indentation and collapsing for trees (reorder each level with `sortable`)
 - **snap-grid** - Snap to grid during drag
 - **constraints** - Axis locking and bounds
 - **drag-devtools** - Visual debugging panel
@@ -219,11 +243,11 @@ Additional plugins can be imported separately:
 Creates a new DragKit instance.
 
 **Options:**
-- `sensors` - Array of sensors to use (default: `['pointer', 'touch']`)
+- `sensors` - Input sources (default: `['pointer', 'touch']`); `'pointer'` is mouse and pen, `'touch'` is touch pointers, add `'keyboard'` for keyboard dragging
 - `collision` - Collision algorithm (default: `'rectangle'`)
-- `autoScroll` - Enable auto-scroll (default: `false`)
-- `accessibility` - Enable accessibility features (default: `true`)
-- `animation` - Animation options (default: `{ duration: 200, easing: 'ease-out' }`)
+- `autoScroll` - Load the auto-scroll plugin; `true` or auto-scroll options (default: `false`)
+- `accessibility` - Used by the React `DragProvider` (default: `true`); in the core, use `sensors`
+- `animation` - Transition for sortable items making room (default: `{ duration: 200, easing: 'ease-out' }`)
 - `plugins` - Array of additional plugins
 
 **Returns:** `Promise<DragKitKernel>`
@@ -238,9 +262,15 @@ Make an element draggable.
 - `handle` - Drag handle selector or element
 - `disabled` - Disable dragging
 - `axis` - Lock to axis ('x' | 'y' | 'both')
-- `bounds` - Constrain movement
-- `preview` - Preview element type
+- `bounds` - Keep the item inside `'parent'`, `'window'`, `'body'`, an element or a rect
+- `distance` - Pixels the pointer must move before a drag starts (plain clicks stay clicks)
+- `delay` - Milliseconds the pointer must be held before a drag starts
+- `dragClass` - Class added while dragging
+- `cursorGrabbing` - Show a `grabbing` cursor while dragging
 - `onDragStart`, `onDragMove`, `onDragEnd`, `onDragCancel` - Event callbacks
+
+A click that follows a drag which moved the item is suppressed, so dragging a
+link or button does not activate it.
 
 ### kernel.droppable(element, options)
 
@@ -251,7 +281,7 @@ Create a drop zone.
 - `accept` - Accepted draggable types
 - `disabled` - Disable drop zone
 - `data` - Custom data
-- `activeClass` - CSS class when dragging compatible item
+- `activeClass` - CSS class while a compatible item is dragged
 - `overClass` - CSS class when item is over
 - `onDragEnter`, `onDragOver`, `onDragLeave`, `onDrop` - Event callbacks
 
@@ -265,8 +295,10 @@ Create a sortable list.
 - `direction` - Sort direction ('vertical' | 'horizontal')
 - `handle` - Handle selector
 - `animation` - Animation options
-- `group` - Group name for cross-list sorting
-- `onSortStart`, `onSortMove`, `onSortEnd` - Event callbacks
+- `group` - Group name (or `{ name, pull, put }`) for cross-list sorting
+- `chosenClass`, `dragClass`, `ghostClass` - Classes on the dragged item
+- `onSortStart`, `onSortMove`, `onSortEnd`, `onAdd`, `onRemove` - Event callbacks
+- `onMove` - Return `false` to reject a position
 
 ## Collision Algorithms
 
@@ -297,7 +329,7 @@ const dnd = await createDragKit({
 
 | Feature | DragKit | dnd-kit | react-beautiful-dnd |
 |---------|---------|---------|---------------------|
-| Bundle Size | **< 5KB** | ~30KB | ~40KB |
+| Bundle Size (gzip) | **~9KB core** | ~30KB | ~40KB |
 | Dependencies | **0** | 2+ | 10+ |
 | Framework | **Agnostic** | React only | React only |
 | Touch Support | ✅ | ✅ | ✅ |
@@ -313,9 +345,9 @@ MIT © [Ersin KOÇ](https://github.com/ersinkoc)
 ## Links
 
 - [Documentation](https://dragkit.oxog.dev)
-- [GitHub Repository](https://github.com/ersinkoc/dragkit)
+- [GitHub Repository](https://github.com/ersinkoc/DragKit)
 - [NPM Package](https://www.npmjs.com/package/@oxog/dragkit)
-- [Issue Tracker](https://github.com/ersinkoc/dragkit/issues)
+- [Issue Tracker](https://github.com/ersinkoc/DragKit/issues)
 
 ---
 

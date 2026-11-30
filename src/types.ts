@@ -68,15 +68,23 @@ export interface DropData {
 export interface DraggableOptions {
   id: string
   data?: DragData
+  /** Only this element (or selector inside the item) starts a drag. */
   handle?: string | HTMLElement
   disabled?: boolean
   axis?: 'x' | 'y' | 'both'
+  /** Keep the item inside this box while dragging with the pointer. */
   bounds?: BoundsOption
+  /** @deprecated Not implemented: the element itself moves. Use the React `DragOverlay` for a preview. */
   preview?: PreviewOption
+  /** @deprecated Not implemented (see `preview`). */
   previewClass?: string
+  /** Class added to the element while it is dragged. */
   dragClass?: string
+  /** Show the `grabbing` cursor on the page while dragging. */
   cursorGrabbing?: boolean
+  /** Pointer drags start after the pointer is held this long (ms); moving more than `distance` (or 5px) first aborts. */
   delay?: number
+  /** Pointer drags start after the pointer moves this far (px), so plain clicks are not drags. */
   distance?: number
 
   // Callbacks
@@ -115,7 +123,9 @@ export interface DroppableOptions {
   accept?: string | string[] | AcceptFn
   disabled?: boolean
   data?: DropData
+  /** Class added while a draggable this zone accepts is being dragged. */
   activeClass?: string
+  /** Class added while a draggable is over this zone. */
   overClass?: string
 
   onDragEnter?: (event: DragEnterEvent) => void
@@ -164,17 +174,26 @@ export interface SortableGroup {
   put?: boolean | string[] | ((to: SortableInstance) => boolean)
 }
 
+/**
+ * Each item is an element inside the container whose `data-item-id` attribute
+ * equals its entry in `items`. Item ids are registered as draggable ids, so they
+ * must be unique within the kernel.
+ */
 export interface SortableOptions {
   id: string
   items: string[]
   direction?: 'vertical' | 'horizontal'
   handle?: string
   disabled?: boolean
+  /** Transition for the items that make room (defaults to the kernel `animation`). */
   animation?: AnimationOptions | false
+  /** Classes added to the dragged item while it is dragged. */
   ghostClass?: string
   dragClass?: string
   chosenClass?: string
+  /** @deprecated Not implemented; neighbours move aside to show the drop position instead. */
   dropIndicator?: boolean | DropIndicatorOptions
+  /** Lists that share a group name exchange items. `pull: 'clone'` is treated as `true`. */
   group?: string | SortableGroup
 
   onSortStart?: (event: SortStartEvent) => void
@@ -310,11 +329,16 @@ export interface SortMoveEvent extends BaseDragEvent {
 
 export interface SortEndEvent extends BaseDragEvent {
   type: 'sort:end'
+  /** The list the item was dragged from. */
   sortable: SortableInstance
   item: string
   oldIndex: number
+  /** Index in `to` (the same list unless the item moved to another list of the group). */
   newIndex: number
+  /** Items of `sortable` after the drop. */
   items: string[]
+  /** The list the item was dropped into. */
+  to?: SortableInstance
 }
 
 export interface SortAddEvent extends BaseDragEvent {
@@ -372,6 +396,7 @@ export interface Sensor {
   deactivate(): void
 }
 
+/** @deprecated Unused: set `delay` / `distance` on each draggable instead. */
 export interface PointerSensorOptions {
   activationConstraint?: {
     delay?: number
@@ -380,6 +405,7 @@ export interface PointerSensorOptions {
   }
 }
 
+/** @deprecated Unused: touch input goes through the pointer sensor; set `delay` / `distance` per draggable. */
 export interface TouchSensorOptions {
   activationConstraint?: {
     delay?: number
@@ -397,17 +423,26 @@ export interface KeyboardSensorOptions {
     right?: string[]
   }
   moveDistance?: number
+  directionalTargets?: boolean
   announcements?: {
     onDragStart?: (draggable: DraggableInstance) => string
-    onDragOver?: (droppable: DroppableInstance | null) => string
-    onDragEnd?: (dropped: boolean) => string
-  }
+    onDragOver?: (droppable: DroppableInstance | null, draggable: DraggableInstance) => string
+    onDragEnd?: (dropped: boolean, droppable: DroppableInstance | null, draggable: DraggableInstance) => string
+    onDragCancel?: (draggable: DraggableInstance) => string
+  } | false
 }
 
 /* ============================
    PLUGIN SYSTEM
    ============================ */
 
+/**
+ * Hooks run when the kernel emits the matching event: `afterDragStart`,
+ * `afterDragMove` (also for over/enter/leave), `afterDragEnd` (also for cancel),
+ * `beforeSort` (sort start/move) and `afterSort` (sort end/add/remove).
+ * `beforeDragStart`, `beforeDragMove`, `beforeDragEnd` and `onCollisionDetect`
+ * are reserved and not called.
+ */
 export interface PluginHooks {
   beforeDragStart?: (draggable: DraggableInstance, event: Event) => boolean
   afterDragStart?: (event: DragStartEvent) => void
@@ -456,10 +491,20 @@ export interface AutoScrollOptions {
 }
 
 export interface KernelOptions {
+  /**
+   * Input sources. `'pointer'` = mouse and pen, `'touch'` = touch pointers,
+   * `'keyboard'` loads the keyboard sensor. Default `['pointer', 'touch']`.
+   */
   sensors?: SensorType[]
   collision?: CollisionAlgorithm | CollisionFn
+  /** Load the auto-scroll plugin (pass options to configure it). */
   autoScroll?: boolean | AutoScrollOptions
+  /**
+   * Used by the React `DragProvider` (keyboard dragging, instructions, live
+   * announcements). In the core, enable keyboard dragging with `sensors`.
+   */
   accessibility?: boolean
+  /** Default transition for sortable items that make room. */
   animation?: AnimationOptions | false
   plugins?: Plugin[]
 }

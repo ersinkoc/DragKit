@@ -17,16 +17,24 @@ export interface KeyboardCodes {
   right?: string[]
 }
 
+export interface KeyboardAnnouncements {
+  onDragStart?: (draggable: DraggableInstance) => string
+  onDragOver?: (droppable: DroppableInstance | null, draggable: DraggableInstance) => string
+  onDragEnd?: (dropped: boolean, droppable: DroppableInstance | null, draggable: DraggableInstance) => string
+  onDragCancel?: (draggable: DraggableInstance) => string
+}
+
 export interface KeyboardSensorOptions {
+  /** Pixels moved per arrow key press in fixed-step mode (default 10). */
   moveDistance?: number
   /** Select the next visible drop target by direction instead of moving a fixed number of pixels. */
   directionalTargets?: boolean
   keyboardCodes?: KeyboardCodes
-  announcements?: {
-    onDragStart?: (draggable: DraggableInstance) => string
-    onDragOver?: (droppable: any) => string
-    onDragEnd?: (dropped: boolean) => string
-  }
+  /**
+   * Messages written to a polite `aria-live` region. Defaults describe pick up,
+   * hover, drop and cancel; override any of them, or pass `false` to stay silent.
+   */
+  announcements?: KeyboardAnnouncements | false
 }
 
 const defaultKeyboardCodes: Required<KeyboardCodes> = {
@@ -36,6 +44,17 @@ const defaultKeyboardCodes: Required<KeyboardCodes> = {
   down: ['ArrowDown'],
   left: ['ArrowLeft'],
   right: ['ArrowRight']
+}
+
+const defaultAnnouncements: Required<KeyboardAnnouncements> = {
+  onDragStart: draggable => `Picked up draggable item ${draggable.id}.`,
+  onDragOver: (droppable, draggable) => droppable
+    ? `Draggable item ${draggable.id} is over droppable area ${droppable.id}.`
+    : `Draggable item ${draggable.id} is no longer over a droppable area.`,
+  onDragEnd: (dropped, droppable, draggable) => dropped && droppable
+    ? `Draggable item ${draggable.id} was dropped over droppable area ${droppable.id}.`
+    : `Draggable item ${draggable.id} was dropped.`,
+  onDragCancel: draggable => `Dragging was cancelled. Draggable item ${draggable.id} was dropped.`
 }
 
 interface KeyboardSensorAPI {
@@ -54,15 +73,18 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
   private moveDistance: number
   private codes: Required<KeyboardCodes>
   private announcer: HTMLElement | null = null
-  private options: KeyboardSensorOptions
+  private announcements: KeyboardAnnouncements | null
+  private gesture: AbortController | null = null
 
   constructor(
     private kernel: Kernel,
-    options: KeyboardSensorOptions = {}
+    private options: KeyboardSensorOptions = {}
   ) {
     this.moveDistance = options.moveDistance ?? 10
     this.codes = { ...defaultKeyboardCodes, ...options.keyboardCodes }
-    this.options = options
+    this.announcements = options.announcements === false
+      ? null
+      : { ...defaultAnnouncements, ...options.announcements }
   }
 
   attach(_kernel: Kernel): void {
@@ -85,28 +107,33 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
     if (!id) return
 
     const draggable = this.kernel.getDraggable(id)
-    if (!draggable || draggable.isDisabled()) return
+    if (!draggable || draggable.isDisabled() || this.kernel.isDragging()) return
 
     this.active = true
     this.currentDraggable = draggable
-    const rect = element.getBoundingClientRect()
-    this.currentPosition = this.options.directionalTargets ? getCenter(rect) : { x: rect.left, y: rect.top }
+    this.currentPosition = getCenter(element.getBoundingClientRect())
     this.startPosition = this.currentPosition
+
+    // Focus leaving the item ends the gesture.
+    this.gesture = new AbortController()
+    document.addEventListener('focusout', this.handleFocusOut, { signal: this.gesture.signal })
 
     const start: DragStartEvent = {
       type: 'drag:start',
       draggable,
       position: this.currentPosition,
       timestamp: Date.now(),
-      originalEvent: this.options.directionalTargets && event instanceof KeyboardEvent ? event : null
+      originalEvent: event instanceof KeyboardEvent ? event : null
     }
     this.kernel.emit(start)
-    if (this.options.directionalTargets) draggable.options.onDragStart?.(start)
+    draggable.options.onDragStart?.(start)
 
-    this.announce('onDragStart', draggable)
+    this.announce(this.announcements?.onDragStart?.(draggable))
   }
 
   deactivate(): void {
+    this.gesture?.abort()
+    this.gesture = null
     this.over?.setOver(false)
     this.over = null
     this.active = false
@@ -122,30 +149,33 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
     return this.moveDistance
   }
 
+  private handleFocusOut = (e: FocusEvent): void => {
+    const element = this.currentDraggable?.element
+    if (!element) return
+    const next = e.relatedTarget
+    if (next instanceof Node && element.contains(next)) return
+    this.cancel('blur')
+  }
+
   private handleKeyDown = (e: KeyboardEvent): void => {
     const target = e.target
     if (!(target instanceof HTMLElement)) return
-    const draggableEl = target.closest<HTMLElement>('[data-draggable-id]')
 
     if (!this.active) {
-      // Check if we should start dragging
-      if (draggableEl && this.codes.start.includes(e.code)) {
-        if (this.options.directionalTargets) {
-          const item = this.kernel.getDraggable(draggableEl.dataset.draggableId ?? '')
-          if (!item || item.element !== draggableEl || item.isDisabled() || this.kernel.isDragging() || e.repeat) return
-          const handle = item.options.handle
-          const trigger = typeof handle === 'string' ? target.closest(handle) : handle
-          if (handle ? !trigger?.contains(target) || !draggableEl.contains(trigger) : target !== draggableEl) return
-        }
-        e.preventDefault()
-        this.activate(draggableEl, e)
-      }
+      const draggableEl = target.closest<HTMLElement>('[data-draggable-id]')
+      if (!draggableEl || !this.codes.start.includes(e.code) || e.repeat) return
+      const item = this.kernel.getDraggable(draggableEl.dataset.draggableId ?? '')
+      if (!item || item.element !== draggableEl || item.isDisabled() || this.kernel.isDragging()) return
+      // Only the item itself (or its handle) starts a drag, never a control inside it.
+      const handle = item.options.handle
+      const trigger = typeof handle === 'string' ? target.closest(handle) : handle
+      if (handle ? !trigger?.contains(target) || !draggableEl.contains(trigger) : target !== draggableEl) return
+      e.preventDefault()
+      this.activate(draggableEl, e)
       return
     }
 
-    if (this.options.directionalTargets && (
-      e.code === 'Tab' || !this.currentDraggable?.element.contains(target)
-    )) {
+    if (e.code === 'Tab' || !this.currentDraggable?.element.contains(target)) {
       this.cancel('blur')
       return
     }
@@ -159,7 +189,7 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
 
     if (this.codes.start.includes(e.code)) {
       e.preventDefault()
-      if (!this.options.directionalTargets || !e.repeat) this.drop(e)
+      if (!e.repeat) this.drop(e)
       return
     }
 
@@ -179,35 +209,31 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
     if (delta.x !== 0 || delta.y !== 0) {
       e.preventDefault()
       if (this.options.directionalTargets) this.moveToTarget(delta, e)
-      else this.move(delta)
+      else this.move(delta, e)
     }
   }
 
-  private move(delta: Position): void {
-    if (!this.currentDraggable) return
+  private move(step: Position, originalEvent: KeyboardEvent): void {
+    const draggable = this.currentDraggable
+    if (!draggable) return
 
     this.currentPosition = {
-      x: this.currentPosition.x + delta.x,
-      y: this.currentPosition.y + delta.y
+      x: this.currentPosition.x + step.x,
+      y: this.currentPosition.y + step.y
     }
+    const position = this.currentPosition
+    const delta = { x: position.x - this.startPosition.x, y: position.y - this.startPosition.y }
+    draggable.setTransform(delta)
 
-    this.currentDraggable.setTransform({
-      x: this.currentPosition.x - this.currentDraggable.getPosition().x,
-      y: this.currentPosition.y - this.currentDraggable.getPosition().y
-    })
+    const move = { type: 'drag:move' as const, draggable, position, delta, timestamp: Date.now(), originalEvent }
+    this.kernel.emit(move)
+    draggable.options.onDragMove?.(move)
 
-    this.kernel.emit({
-      type: 'drag:move',
-      draggable: this.currentDraggable,
-      position: this.currentPosition,
-      delta,
-      timestamp: Date.now(),
-      originalEvent: null
-    })
-
-    // Check for droppable
-    const droppable = this.kernel.detectCollision(this.currentDraggable)
-    this.announce('onDragOver', droppable)
+    const droppable = this.kernel.detectCollision(draggable, position)
+    const changed = droppable !== this.over
+    changeDropTarget(this.kernel, move, this.over, droppable)
+    this.over = droppable
+    if (changed) this.announce(this.announcements?.onDragOver?.(droppable, draggable))
   }
 
   private moveToTarget(direction: Position, originalEvent: KeyboardEvent): void {
@@ -225,53 +251,64 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
     draggable.options.onDragMove?.(move)
     changeDropTarget(this.kernel, move, this.over, target)
     this.over = target
-    this.announce('onDragOver', target)
+    this.announce(this.announcements?.onDragOver?.(target, draggable))
   }
 
   private drop(originalEvent: KeyboardEvent): void {
-    if (!this.currentDraggable) return
+    const draggable = this.currentDraggable
+    if (!draggable) return
 
-    const directional = this.options.directionalTargets
-    const target = this.over && this.kernel.getDroppable(this.over.id)
-    const droppable = directional
-      ? target?.element.isConnected && target.canAccept(this.currentDraggable) ? target : null
-      : this.kernel.detectCollision(this.currentDraggable)
+    const droppable = this.options.directionalTargets
+      ? this.validTarget(draggable)
+      : this.kernel.detectCollision(draggable, this.currentPosition)
+    const position = this.currentPosition
+    if (this.over) {
+      changeDropTarget(this.kernel, { draggable, position, timestamp: Date.now(), originalEvent }, this.over, null)
+    }
 
+    draggable.resetTransform()
+    this.deactivate()
     const event: DragEndEvent = {
       type: 'drag:end',
-      draggable: this.currentDraggable,
+      draggable,
       droppable,
-      position: this.currentPosition,
+      position,
       dropped: droppable !== null,
       timestamp: Date.now(),
-      originalEvent: directional ? originalEvent : null
+      originalEvent
     }
     this.kernel.emit(event)
-    if (directional) {
-      this.currentDraggable.options.onDragEnd?.(event)
-      if (droppable) droppable.options.onDrop?.({ ...event, droppable })
-    }
+    draggable.options.onDragEnd?.(event)
+    if (droppable) droppable.options.onDrop?.({ ...event, droppable })
 
-    this.announce('onDragEnd', droppable !== null)
-    this.currentDraggable.resetTransform()
-    this.deactivate()
+    this.announce(this.announcements?.onDragEnd?.(droppable !== null, droppable, draggable))
+  }
+
+  private validTarget(draggable: DraggableInstance): DroppableInstance | null {
+    const target = this.over && this.kernel.getDroppable(this.over.id)
+    return target && target.element.isConnected && target.canAccept(draggable) ? target : null
   }
 
   private cancel(reason: DragCancelEvent['reason']): void {
-    if (!this.currentDraggable) return
+    const draggable = this.currentDraggable
+    if (!draggable) return
 
+    if (this.over) {
+      changeDropTarget(this.kernel, { draggable, position: this.startPosition, timestamp: Date.now(), originalEvent: null }, this.over, null)
+    }
+    draggable.resetTransform()
+    this.deactivate()
     const event: DragCancelEvent = {
       type: 'drag:cancel',
-      draggable: this.currentDraggable,
+      draggable,
       reason,
       timestamp: Date.now(),
       originalEvent: null
     }
     this.kernel.emit(event)
-    if (this.options.directionalTargets) this.currentDraggable.options.onDragCancel?.(event)
+    draggable.options.onDragCancel?.(event)
 
-    this.currentDraggable.resetTransform()
-    this.deactivate()
+    this.announce(this.announcements?.onDragCancel?.(draggable))
   }
 
   private createAnnouncer(): void {
@@ -300,13 +337,9 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
     }
   }
 
-  private announce(type: keyof NonNullable<KeyboardSensorOptions['announcements']>, data: any): void {
-    if (!this.announcer || !this.options.announcements) return
-
-    const getMessage = this.options.announcements[type]
-    if (getMessage) {
-      this.announcer.textContent = getMessage(data)
-    }
+  /** Messages are written as text, so ids and labels are never parsed as HTML. */
+  private announce(message: string | undefined): void {
+    if (this.announcer && message) this.announcer.textContent = message
   }
 }
 

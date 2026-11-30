@@ -318,7 +318,7 @@ describe('Auto-scroll Plugin', () => {
 
     it('should continue scrolling while dragging', () => {
       // Set up to allow continuous scrolling
-      ;(mockKernel.isDragging as any).mockReturnValue(true)
+      (mockKernel.isDragging as any).mockReturnValue(true)
       const rafSpy = vi.mocked(window.requestAnimationFrame)
       rafSpy.mockClear()
 
@@ -336,7 +336,7 @@ describe('Auto-scroll Plugin', () => {
     })
 
     it('should stop scrolling when no longer dragging', () => {
-      ;(mockKernel.isDragging as any).mockReturnValue(false)
+      (mockKernel.isDragging as any).mockReturnValue(false)
       const rafSpy = vi.mocked(window.requestAnimationFrame)
       rafSpy.mockClear()
 

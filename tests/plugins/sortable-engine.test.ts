@@ -1,29 +1,26 @@
 /**
  * Sortable Engine Plugin Tests
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { sortableEnginePlugin } from '../../src/plugins/core/sortable-engine'
-import type { Kernel, SortableOptions, SortableGridOptions } from '../../src/types'
+import { createDragKit, type DragKitKernel } from '../../src'
+import type { SortableOptions, SortableGridOptions } from '../../src/types'
 
 describe('Sortable Engine Plugin', () => {
-  let mockKernel: Kernel
+  let kernel: DragKitKernel
   let api: any
   let container: HTMLDivElement
 
-  beforeEach(() => {
+  beforeEach(async () => {
     container = document.createElement('div')
     document.body.appendChild(container)
 
-    mockKernel = {
-      isDragging: vi.fn().mockReturnValue(false),
-      emit: vi.fn()
-    } as unknown as Kernel
-
-    sortableEnginePlugin.install(mockKernel)
-    api = sortableEnginePlugin.api
+    kernel = await createDragKit()
+    api = kernel.getPlugin<typeof sortableEnginePlugin>('sortable-engine')!.api
   })
 
-  afterEach(() => {
+  afterEach(async () => {
+    await kernel.destroy()
     document.body.removeChild(container)
   })
 
@@ -171,8 +168,17 @@ describe('Sortable Engine Plugin', () => {
     })
 
     it('should check isDragging', () => {
+      const element = document.createElement('div')
+      element.setAttribute('data-item-id', 'item-1')
+      container.appendChild(element)
+      instance.setItems(['item-1', 'item-2', 'item-3'])
+      const other = kernel.draggable(document.createElement('div'), { id: 'elsewhere' })
       expect(instance.isDragging()).toBe(false)
-      ;(mockKernel.isDragging as ReturnType<typeof vi.fn>).mockReturnValue(true)
+      // Another draggable being dragged does not make this list "dragging".
+      kernel.emit({ type: 'drag:start', draggable: other, position: { x: 0, y: 0 }, timestamp: 0, originalEvent: null })
+      expect(instance.isDragging()).toBe(false)
+      kernel.emit({ type: 'drag:cancel', draggable: other, reason: 'escape', timestamp: 0, originalEvent: null })
+      kernel.emit({ type: 'drag:start', draggable: kernel.getDraggable('item-1')!, position: { x: 0, y: 0 }, timestamp: 0, originalEvent: null })
       expect(instance.isDragging()).toBe(true)
     })
 
@@ -254,7 +260,7 @@ describe('Sortable Engine Plugin', () => {
 
   describe('uninstall', () => {
     it('should not throw on uninstall', () => {
-      expect(() => sortableEnginePlugin.uninstall()).not.toThrow()
+      expect(() => kernel.getPlugin<typeof sortableEnginePlugin>('sortable-engine')!.uninstall()).not.toThrow()
     })
   })
 })

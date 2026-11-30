@@ -120,7 +120,7 @@ describe('Nested Sortable Plugin', () => {
   })
 
   describe('nested sortable instance', () => {
-    let instance: ReturnType<typeof plugin.api.create>
+    let instance: ReturnType<NonNullable<typeof plugin.api>['create']>
 
     beforeEach(() => {
       plugin.install(mockKernel)

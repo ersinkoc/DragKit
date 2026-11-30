@@ -19,6 +19,7 @@ import type {
 class DraggableInstanceImpl implements DraggableInstance {
   private transformValue: Transform | null = null
   private onDestroyCallback: (() => void) | null = null
+  private touchActions: Array<[HTMLElement, string]> = []
 
   constructor(
     public id: string,
@@ -30,8 +31,14 @@ class DraggableInstanceImpl implements DraggableInstance {
     element.setAttribute('data-draggable-id', id)
     element.setAttribute('draggable', 'false') // Prevent native drag
 
-    if (options.dragClass) {
-      element.classList.add(options.dragClass)
+    // Pointer events only reach us on touch screens when the browser does not pan.
+    const handle = options.handle
+    const grips = typeof handle === 'string'
+      ? Array.from(element.querySelectorAll<HTMLElement>(handle))
+      : handle ? [handle] : [element]
+    for (const grip of grips) {
+      this.touchActions.push([grip, grip.style.touchAction])
+      grip.style.touchAction = 'none'
     }
   }
 
@@ -92,6 +99,8 @@ class DraggableInstanceImpl implements DraggableInstance {
     if (this.options.dragClass) {
       this.element.classList.remove(this.options.dragClass)
     }
+    for (const [grip, value] of this.touchActions) grip.style.touchAction = value
+    this.touchActions = []
     this.resetTransform()
 
     // Call the destroy callback to unregister from manager
@@ -191,22 +200,34 @@ export const dragManagerPlugin: Plugin & { api?: DragManagerAPI } = {
   install(kernel: Kernel) {
     const manager = new DragManager(kernel)
     this.api = manager as any
+    let cursor: string | null = null
 
     // Listen to drag events
     kernel.on('drag:start', event => {
-      manager.setActive(event.draggable.id)
+      const { draggable } = event
+      manager.setActive(draggable.id)
+      if (draggable.options.dragClass) draggable.element.classList.add(draggable.options.dragClass)
+      if (draggable.options.cursorGrabbing && cursor === null) {
+        cursor = document.body.style.cursor
+        document.body.style.cursor = 'grabbing'
+      }
     })
 
-    kernel.on('drag:end', () => {
+    const finish = (event: { draggable: DraggableInstance }) => {
       manager.setActive(null)
-    })
-
-    kernel.on('drag:cancel', () => {
-      manager.setActive(null)
-    })
+      const { dragClass } = event.draggable.options
+      if (dragClass) event.draggable.element.classList.remove(dragClass)
+      if (cursor !== null) {
+        document.body.style.cursor = cursor
+        cursor = null
+      }
+    }
+    kernel.on('drag:end', finish)
+    kernel.on('drag:cancel', finish)
   },
 
   uninstall() {
-    // Cleanup if needed
+    // Restore every element this kernel touched.
+    for (const draggable of this.api?.getAll().values() ?? []) draggable.destroy()
   }
 }

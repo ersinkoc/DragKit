@@ -64,13 +64,15 @@ class SnapGridImpl implements SnapGridAPI {
       }
     })
 
-    const unsubEnd = this.kernel.on('drag:end', () => {
+    const hide = () => {
       if (this.showGridEnabled) {
         this.hideGrid()
       }
-    })
+    }
+    const unsubEnd = this.kernel.on('drag:end', hide)
+    const unsubCancel = this.kernel.on('drag:cancel', hide)
 
-    this.unsubscribers = [unsubMove, unsubStart, unsubEnd]
+    this.unsubscribers = [unsubMove, unsubStart, unsubEnd, unsubCancel]
   }
 
   detach(): void {

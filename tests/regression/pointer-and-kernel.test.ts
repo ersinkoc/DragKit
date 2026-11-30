@@ -1,0 +1,317 @@
+/**
+ * Regression tests for the vanilla kernel: pointer gestures, listener cleanup,
+ * documented options and plugin cleanup. They run against a real kernel.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createDragKit, type DragKitKernel } from '../../src'
+import { constraints, keyboardSensor, multiDrag, nestedSortable, snapGrid } from '../../src/plugins'
+import type { Sensor } from '../../src/types'
+import { key, layout, pointer, trackListeners } from '../helpers/dom'
+
+let kernel: DragKitKernel | null = null
+
+function card(id = 'card', box = { left: 0, top: 0, width: 100, height: 40 }): HTMLElement {
+  const element = document.createElement('div')
+  element.textContent = id
+  document.body.appendChild(element)
+  return layout(element, box)
+}
+
+afterEach(async () => {
+  await kernel?.destroy()
+  kernel = null
+  document.body.innerHTML = ''
+  vi.useRealTimers()
+})
+
+describe('pointer gesture cleanup', () => {
+  let docTracker: ReturnType<typeof trackListeners>
+  let winTracker: ReturnType<typeof trackListeners>
+
+  beforeEach(async () => {
+    kernel = await createDragKit()
+    docTracker = trackListeners(document)
+    winTracker = trackListeners(window)
+  })
+
+  afterEach(() => {
+    docTracker.restore()
+    winTracker.restore()
+  })
+
+  const endings: Array<[string, (element: HTMLElement) => void]> = [
+    ['drop', element => pointer('pointerup', element, 60, 10)],
+    ['pointercancel', element => pointer('pointercancel', element, 60, 10)],
+    ['window blur', () => window.dispatchEvent(new Event('blur'))],
+    ['Escape', () => key(document.body, 'Escape')],
+    ['kernel destroy', () => { void kernel!.destroy() }]
+  ]
+
+  for (const [name, end] of endings) {
+    it(`removes every document/window listener after ${name}`, async () => {
+      const element = card()
+      kernel!.draggable(element, { id: 'card' })
+      pointer('pointerdown', element, 10, 10)
+      pointer('pointermove', document, 60, 10)
+      expect(docTracker.active().length + winTracker.active().length).toBeGreaterThan(0)
+      end(element)
+      // The click guard after a real drag lives until the end of the current task.
+      await new Promise(resolve => setTimeout(resolve, 0))
+      expect(docTracker.active()).toEqual([])
+      expect(winTracker.active()).toEqual([])
+      expect(kernel!.isDragging()).toBe(false)
+      expect(element.style.transform).toBe('')
+    })
+  }
+
+  it('does not accumulate listeners across many drags', async () => {
+    const element = card()
+    kernel!.draggable(element, { id: 'card' })
+    for (let i = 0; i < 200; i++) {
+      pointer('pointerdown', element, 10, 10)
+      pointer('pointermove', document, 20 + i, 10)
+      if (i % 2) pointer('pointerup', document, 20 + i, 10)
+      else key(document.body, 'Escape')
+    }
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(docTracker.active()).toEqual([])
+    expect(winTracker.active()).toEqual([])
+  })
+})
+
+describe('pointer gesture behaviour', () => {
+  it('cancels a pointer drag with Escape', async () => {
+    kernel = await createDragKit()
+    const element = card()
+    const onDragCancel = vi.fn()
+    const onDragEnd = vi.fn()
+    kernel.draggable(element, { id: 'card', onDragCancel, onDragEnd })
+    pointer('pointerdown', element, 10, 10)
+    pointer('pointermove', document, 60, 10)
+    key(document.body, 'Escape')
+    expect(onDragCancel).toHaveBeenCalledWith(expect.objectContaining({ reason: 'escape' }))
+    pointer('pointerup', document, 60, 10)
+    expect(onDragEnd).not.toHaveBeenCalled()
+  })
+
+  it('honours the distance activation threshold so a click is not a drag', async () => {
+    kernel = await createDragKit()
+    const element = card()
+    const onDragStart = vi.fn()
+    kernel.draggable(element, { id: 'card', distance: 5, onDragStart })
+    pointer('pointerdown', element, 10, 10)
+    pointer('pointermove', document, 12, 11)
+    pointer('pointerup', document, 12, 11)
+    expect(onDragStart).not.toHaveBeenCalled()
+
+    pointer('pointerdown', element, 10, 10)
+    pointer('pointermove', document, 30, 10)
+    expect(onDragStart).toHaveBeenCalledTimes(1)
+    pointer('pointerup', document, 30, 10)
+  })
+
+  it('honours the delay activation constraint', async () => {
+    vi.useFakeTimers()
+    kernel = await createDragKit()
+    const element = card()
+    const onDragStart = vi.fn()
+    kernel.draggable(element, { id: 'card', delay: 200, onDragStart })
+    pointer('pointerdown', element, 10, 10)
+    pointer('pointerup', document, 10, 10)
+    vi.advanceTimersByTime(300)
+    expect(onDragStart).not.toHaveBeenCalled()
+
+    pointer('pointerdown', element, 10, 10)
+    vi.advanceTimersByTime(250)
+    expect(onDragStart).toHaveBeenCalledTimes(1)
+    pointer('pointerup', document, 10, 10)
+  })
+
+  it('ignores pointer types that are not enabled in `sensors`', async () => {
+    kernel = await createDragKit({ sensors: ['touch'] })
+    const element = card()
+    const onDragStart = vi.fn()
+    kernel.draggable(element, { id: 'card', onDragStart })
+    pointer('pointerdown', element, 10, 10, { pointerType: 'mouse' })
+    expect(onDragStart).not.toHaveBeenCalled()
+    pointer('pointerdown', element, 10, 10, { pointerType: 'touch' })
+    expect(onDragStart).toHaveBeenCalledTimes(1)
+    pointer('pointerup', document, 10, 10, { pointerType: 'touch' })
+  })
+
+  it('registers the keyboard sensor and auto-scroll from kernel options', async () => {
+    kernel = await createDragKit({ sensors: ['pointer', 'keyboard'], autoScroll: true })
+    const names = kernel.listPlugins().map(plugin => plugin.name)
+    expect(names).toContain('keyboard-sensor')
+    expect(names).toContain('auto-scroll')
+  })
+
+  it('clamps movement to the `bounds` option', async () => {
+    kernel = await createDragKit()
+    const parent = layout(document.createElement('div'), { left: 0, top: 0, width: 200, height: 100 })
+    document.body.appendChild(parent)
+    const element = layout(document.createElement('div'), { left: 0, top: 0, width: 50, height: 50 })
+    parent.appendChild(element)
+    kernel.draggable(element, { id: 'card', bounds: 'parent' })
+    pointer('pointerdown', element, 10, 10)
+    pointer('pointermove', document, 500, 500)
+    expect(kernel.getDraggable('card')!.getTransform()).toEqual({ x: 150, y: 50 })
+    pointer('pointerup', document, 500, 500)
+  })
+
+  it('applies dragClass and activeClass only while dragging', async () => {
+    kernel = await createDragKit()
+    const element = card()
+    const zone = card('zone', { left: 200, top: 0, width: 100, height: 100 })
+    const other = card('other', { left: 400, top: 0, width: 100, height: 100 })
+    kernel.draggable(element, { id: 'card', data: { type: 'card' }, dragClass: 'dragging' })
+    kernel.droppable(zone, { id: 'zone', accept: 'card', activeClass: 'can-drop' })
+    kernel.droppable(other, { id: 'other', accept: 'image', activeClass: 'can-drop' })
+    expect(element.classList.contains('dragging')).toBe(false)
+
+    pointer('pointerdown', element, 10, 10)
+    expect(element.classList.contains('dragging')).toBe(true)
+    expect(zone.classList.contains('can-drop')).toBe(true)
+    expect(other.classList.contains('can-drop')).toBe(false)
+
+    key(document.body, 'Escape')
+    expect(element.classList.contains('dragging')).toBe(false)
+    expect(zone.classList.contains('can-drop')).toBe(false)
+  })
+
+  it('sets a grabbing cursor while dragging when cursorGrabbing is set', async () => {
+    kernel = await createDragKit()
+    const element = card()
+    kernel.draggable(element, { id: 'card', cursorGrabbing: true })
+    pointer('pointerdown', element, 10, 10)
+    expect(document.body.style.cursor).toBe('grabbing')
+    pointer('pointerup', document, 10, 10)
+    expect(document.body.style.cursor).toBe('')
+  })
+
+  it('disables browser panning on draggables so touch drags are not cancelled', async () => {
+    kernel = await createDragKit()
+    const element = card()
+    const instance = kernel.draggable(element, { id: 'card' })
+    expect(element.style.touchAction).toBe('none')
+    instance.destroy()
+    expect(element.style.touchAction).toBe('')
+  })
+
+  it('does not start a second drag while another drag is active', async () => {
+    kernel = await createDragKit({ plugins: [keyboardSensor()] })
+    const a = card('a')
+    const b = card('b', { left: 0, top: 100, width: 100, height: 40 })
+    a.tabIndex = 0
+    kernel.draggable(a, { id: 'a' })
+    const onDragStartB = vi.fn()
+    kernel.draggable(b, { id: 'b', onDragStart: onDragStartB })
+    key(a, 'Space')
+    expect(kernel.getActiveDraggable()?.id).toBe('a')
+    pointer('pointerdown', b, 10, 110)
+    expect(onDragStartB).not.toHaveBeenCalled()
+    expect(kernel.getActiveDraggable()?.id).toBe('a')
+  })
+})
+
+describe('kernel API', () => {
+  it('detectCollision without a position skips the draggable itself and non-accepting zones', async () => {
+    kernel = await createDragKit()
+    const element = card('item', { left: 0, top: 0, width: 100, height: 40 })
+    const draggable = kernel.draggable(element, { id: 'item', data: { type: 'card' } })
+    kernel.droppable(element, { id: 'item' })
+    const zone = card('zone', { left: 0, top: 0, width: 100, height: 40 })
+    kernel.droppable(zone, { id: 'zone', accept: 'image' })
+    expect(kernel.detectCollision(draggable)).toBeNull()
+  })
+
+  it('cleans element attributes when the kernel is destroyed', async () => {
+    kernel = await createDragKit()
+    const element = card()
+    const zone = card('zone')
+    kernel.draggable(element, { id: 'card' })
+    kernel.droppable(zone, { id: 'zone' })
+    await kernel.destroy()
+    expect(element.hasAttribute('data-draggable-id')).toBe(false)
+    expect(element.hasAttribute('draggable')).toBe(false)
+    expect(zone.hasAttribute('data-droppable-id')).toBe(false)
+  })
+
+  it('removeSensor detaches sensors added with addSensor', async () => {
+    kernel = await createDragKit()
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const sensor: Sensor = {
+      type: 'keyboard',
+      attach: vi.fn(),
+      detach: vi.fn(),
+      isActive: () => false,
+      activate: vi.fn(),
+      deactivate: vi.fn()
+    }
+    kernel.addSensor(sensor)
+    expect(kernel.getSensors()).toContain(sensor)
+    kernel.removeSensor('keyboard')
+    expect(sensor.detach).toHaveBeenCalled()
+    expect(kernel.getSensors()).not.toContain(sensor)
+    expect(log).not.toHaveBeenCalled()
+    log.mockRestore()
+  })
+})
+
+describe('constraints plugin', () => {
+  it('clamps to bounds using the untransformed layout, as browsers report transformed rects', async () => {
+    const plugin = constraints()
+    kernel = await createDragKit({ plugins: [plugin] })
+    const parent = layout(document.createElement('div'), { left: 0, top: 0, width: 200, height: 100 })
+    document.body.appendChild(parent)
+    const element = layout(document.createElement('div'), { left: 0, top: 0, width: 50, height: 50 })
+    parent.appendChild(element)
+    kernel.draggable(element, { id: 'card' })
+    plugin.api!.setBounds('card', 'parent')
+    pointer('pointerdown', element, 10, 10)
+    pointer('pointermove', document, 110, 10)
+    pointer('pointermove', document, 140, 10)
+    pointer('pointermove', document, 500, 10)
+    expect(kernel.getDraggable('card')!.getTransform()).toEqual({ x: 150, y: 0 })
+    pointer('pointerup', document, 500, 10)
+  })
+})
+
+describe('optional plugin cleanup', () => {
+  it('snapGrid hides its overlay when a drag is cancelled', async () => {
+    kernel = await createDragKit({ plugins: [snapGrid({ size: 10, showGrid: true })] })
+    const element = card()
+    kernel.draggable(element, { id: 'card' })
+    const before = document.body.children.length
+    pointer('pointerdown', element, 10, 10)
+    expect(document.body.children.length).toBe(before + 1)
+    key(document.body, 'Escape')
+    expect(document.body.children.length).toBe(before)
+  })
+
+  it('multiDrag resets the other selected items when a drag is cancelled', async () => {
+    const plugin = multiDrag()
+    kernel = await createDragKit({ plugins: [plugin] })
+    const a = card('a')
+    const b = card('b', { left: 0, top: 100, width: 100, height: 40 })
+    kernel.draggable(a, { id: 'a' })
+    kernel.draggable(b, { id: 'b' })
+    plugin.api!.select('a')
+    plugin.api!.select('b')
+    pointer('pointerdown', a, 10, 10)
+    pointer('pointermove', document, 60, 10)
+    expect(b.style.transform).not.toBe('')
+    key(document.body, 'Escape')
+    expect(b.style.transform).toBe('')
+  })
+
+  it('nestedSortable lets a destroyed tree be created again with the same id', async () => {
+    const plugin = nestedSortable()
+    kernel = await createDragKit({ plugins: [plugin] })
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const tree = plugin.api!.create(container, { id: 'tree', items: [{ id: 'a"b', children: [] }] })
+    tree.destroy()
+    expect(() => plugin.api!.create(container, { id: 'tree', items: [{ id: 'a"b', children: [] }] })).not.toThrow()
+  })
+})

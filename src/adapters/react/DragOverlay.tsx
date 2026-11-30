@@ -46,18 +46,31 @@ export function DragOverlay({
   const [initialRect, setInitialRect] = useState<DOMRect | null>(null)
 
   const overlayRef = useRef<HTMLDivElement>(null)
-  const previousActiveId = useRef<string | null>(null)
+  const dropTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Read the latest prop without resubscribing on every render (inline objects).
+  const animationRef = useRef(dropAnimation)
+  animationRef.current = dropAnimation
 
   // Subscribe to drag events
   useEffect(() => {
     if (!kernel) return
 
-    // Subscribe to kernel events
+    const stopTimer = () => {
+      if (dropTimer.current !== null) clearTimeout(dropTimer.current)
+      dropTimer.current = null
+    }
+    const reset = () => {
+      stopTimer()
+      setPosition(null)
+      setTransform(null)
+      setInitialRect(null)
+      setIsAnimating(false)
+    }
+
     const unsubStart = kernel.on('drag:start', (event) => {
-      const draggable = event.draggable
-      if (draggable.element) {
-        setInitialRect(draggable.element.getBoundingClientRect())
-      }
+      // A new drag supersedes the previous drop animation.
+      stopTimer()
+      setInitialRect(event.draggable.element.getBoundingClientRect())
       setPosition(event.position)
       setTransform({ x: 0, y: 0 })
       setIsAnimating(false)
@@ -69,40 +82,26 @@ export function DragOverlay({
     })
 
     const unsubEnd = kernel.on('drag:end', () => {
-      if (dropAnimation) {
+      const animation = animationRef.current
+      if (animation) {
+        stopTimer()
         setIsAnimating(true)
-        setTimeout(() => {
-          setPosition(null)
-          setTransform(null)
-          setInitialRect(null)
-          setIsAnimating(false)
-        }, dropAnimation.duration || 250)
+        dropTimer.current = setTimeout(reset, animation.duration ?? 250)
       } else {
-        setPosition(null)
-        setTransform(null)
-        setInitialRect(null)
+        reset()
       }
     })
 
-    const unsubCancel = kernel.on('drag:cancel', () => {
-      setPosition(null)
-      setTransform(null)
-      setInitialRect(null)
-      setIsAnimating(false)
-    })
+    const unsubCancel = kernel.on('drag:cancel', reset)
 
     return () => {
+      stopTimer()
       unsubStart()
       unsubMove()
       unsubEnd()
       unsubCancel()
     }
-  }, [kernel, dropAnimation])
-
-  // Track active ID changes
-  useEffect(() => {
-    previousActiveId.current = activeDraggableId
-  }, [activeDraggableId])
+  }, [kernel])
 
   // Don't render if no active draggable and not animating
   if (!activeDraggableId && !isAnimating) {
@@ -121,11 +120,14 @@ export function DragOverlay({
     zIndex,
     pointerEvents: 'none',
     touchAction: 'none',
+    // The overlay starts where the dragged element is and follows the pointer delta.
     ...(position && transform
       ? {
-          transform: `translate3d(${position.x + transform.x}px, ${position.y + transform.y}px, 0)`,
+          transform: initialRect
+            ? `translate3d(${initialRect.left + transform.x}px, ${initialRect.top + transform.y}px, 0)`
+            : `translate3d(${position.x}px, ${position.y}px, 0)`,
           transition: isAnimating && dropAnimation
-            ? `transform ${dropAnimation.duration}ms ${dropAnimation.easing}`
+            ? `transform ${dropAnimation.duration ?? 250}ms ${dropAnimation.easing ?? 'ease'}`
             : undefined
         }
       : {}),

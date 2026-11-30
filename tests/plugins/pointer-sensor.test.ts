@@ -37,6 +37,8 @@ describe('Pointer Sensor Plugin', () => {
     }
 
     mockKernel = {
+      isDragging: vi.fn().mockReturnValue(false),
+      getOptions: vi.fn().mockReturnValue({}),
       emit: vi.fn(),
       getDraggable: vi.fn().mockReturnValue(mockDraggable),
       detectCollision: vi.fn().mockReturnValue(null)

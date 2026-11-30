@@ -110,15 +110,18 @@ class ConstraintsImpl implements ConstraintsAPI {
     // Apply bounds
     if (config.bounds) {
       const boundsRect = this.getBoundsRect(config.bounds, element)
-      const elementRect = element.getBoundingClientRect()
+      // The reported rect already includes the drag translation; undo it to get the layout box.
+      const painted = element.getBoundingClientRect()
+      const left = painted.left - transform.x
+      const top = painted.top - transform.y
       const padding = this.normalizePadding(config.padding)
 
       // Constrain to bounds
       if (boundsRect) {
-        const minX = boundsRect.left + padding.left - elementRect.left
-        const maxX = boundsRect.right - padding.right - elementRect.width - elementRect.left
-        const minY = boundsRect.top + padding.top - elementRect.top
-        const maxY = boundsRect.bottom - padding.bottom - elementRect.height - elementRect.top
+        const minX = boundsRect.left + padding.left - left
+        const maxX = boundsRect.right - padding.right - painted.width - left
+        const minY = boundsRect.top + padding.top - top
+        const maxY = boundsRect.bottom - padding.bottom - painted.height - top
 
         x = Math.max(minX, Math.min(maxX, x))
         y = Math.max(minY, Math.min(maxY, y))

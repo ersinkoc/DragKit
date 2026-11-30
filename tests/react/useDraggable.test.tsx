@@ -1,7 +1,7 @@
 /**
  * useDraggable Hook Tests
  */
-import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { renderHook, act, waitFor, cleanup } from '@testing-library/react'
 import React from 'react'
 import { DragProvider, useDraggable } from '../../src/adapters/react'
@@ -374,7 +374,7 @@ describe('useDraggable', () => {
 
   describe('drag state tracking', () => {
     it('should update isDragging when activeDraggableId changes', async () => {
-      const { result, rerender } = renderHook(
+      const { result } = renderHook(
         () => useDraggable({ id: 'drag-state-test' }),
         { wrapper: createWrapper() }
       )

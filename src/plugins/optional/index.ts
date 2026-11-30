@@ -4,7 +4,7 @@
  */
 
 export { keyboardSensor } from './keyboard-sensor'
-export type { KeyboardSensorOptions, KeyboardCodes, KeyboardSensorAPI } from './keyboard-sensor'
+export type { KeyboardSensorOptions, KeyboardCodes, KeyboardSensorAPI, KeyboardAnnouncements } from './keyboard-sensor'
 
 export { autoScroll } from './auto-scroll'
 export type { AutoScrollOptions, AutoScrollAPI } from './auto-scroll'

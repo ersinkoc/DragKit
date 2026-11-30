@@ -2,35 +2,33 @@
  * Svelte Droppable Action
  */
 
-import { getDragKitStore } from './store'
+import { getDragKitStore, whenKernel } from './store'
 import type { DroppableActionOptions, ActionReturn } from './types'
 import type { DroppableInstance } from '../../types'
 
 export function droppable(node: HTMLElement, options: DroppableActionOptions): ActionReturn {
   let instance: DroppableInstance | null = null
+  let cancel = () => {}
   const store = getDragKitStore()
 
   const register = () => {
-    const kernel = store?.getKernel()
-    if (!kernel) {
-      console.warn('DragKit store not initialized. Call createDragKitStore first.')
-      return
-    }
-
-    try {
-      instance = kernel.droppable(node, {
-        id: options.id,
-        accept: options.accept,
-        disabled: options.disabled,
-        data: options.data
-      })
-    } catch (e) {
-      // Already registered or error
-      console.warn('Failed to register droppable:', e)
-    }
+    cancel = whenKernel(store, kernel => {
+      try {
+        instance = kernel.droppable(node, {
+          id: options.id,
+          accept: options.accept,
+          disabled: options.disabled,
+          data: options.data
+        })
+      } catch (e) {
+        // Already registered or error
+        console.warn('Failed to register droppable:', e)
+      }
+    })
   }
 
   const unregister = () => {
+    cancel()
     if (instance) {
       instance.destroy()
       instance = null
@@ -56,6 +54,7 @@ export function droppable(node: HTMLElement, options: DroppableActionOptions): A
             instance.enable()
           }
         }
+        if (instance) Object.assign(instance.options, { accept: newOptions.accept, data: newOptions.data })
         options = newOptions
       }
     },

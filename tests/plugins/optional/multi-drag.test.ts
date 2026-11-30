@@ -310,7 +310,7 @@ describe('Multi-drag Plugin', () => {
       plugin.api!.select('drag-2')
 
       // Simulate drag:start event
-      eventHandlers['drag:start']({
+      eventHandlers['drag:start']!({
         draggable: {
           getId: () => 'drag-1',
           getTransform: () => ({ x: 10, y: 20 })
@@ -325,7 +325,7 @@ describe('Multi-drag Plugin', () => {
       plugin.api!.select('drag-1')
 
       // Drag a non-selected item
-      eventHandlers['drag:start']({
+      eventHandlers['drag:start']!({
         draggable: {
           getId: () => 'drag-3',
           getTransform: () => null
@@ -345,12 +345,12 @@ describe('Multi-drag Plugin', () => {
       plugin.api!.select('drag-2')
 
       // Start drag
-      eventHandlers['drag:start']({
+      eventHandlers['drag:start']!({
         draggable: drag1
       })
 
       // Move drag
-      eventHandlers['drag:move']({
+      eventHandlers['drag:move']!({
         draggable: {
           getId: () => 'drag-1',
           getTransform: () => ({ x: 50, y: 100 })
@@ -367,11 +367,11 @@ describe('Multi-drag Plugin', () => {
 
       plugin.api!.select('drag-1')
 
-      eventHandlers['drag:start']({
+      eventHandlers['drag:start']!({
         draggable: drag1
       })
 
-      eventHandlers['drag:move']({
+      eventHandlers['drag:move']!({
         draggable: {
           getId: () => 'drag-1',
           getTransform: () => ({ x: 50, y: 100 })
@@ -390,11 +390,11 @@ describe('Multi-drag Plugin', () => {
       plugin.api!.select('drag-1')
       plugin.api!.select('drag-2')
 
-      eventHandlers['drag:start']({
+      eventHandlers['drag:start']!({
         draggable: drag1
       })
 
-      eventHandlers['drag:move']({
+      eventHandlers['drag:move']!({
         draggable: {
           getId: () => 'drag-1',
           getTransform: () => null
@@ -413,11 +413,11 @@ describe('Multi-drag Plugin', () => {
       plugin.api!.select('drag-1')
       plugin.api!.select('drag-2')
 
-      eventHandlers['drag:start']({
+      eventHandlers['drag:start']!({
         draggable: drag1
       })
 
-      eventHandlers['drag:end']({})
+      eventHandlers['drag:end']!({})
 
       expect(drag1.resetTransform).toHaveBeenCalled()
       expect(drag2.resetTransform).toHaveBeenCalled()
@@ -477,7 +477,7 @@ describe('Multi-drag Plugin', () => {
 
     it('should handle missing draggable in updateElementClass', () => {
       // Try to select non-existent draggable
-      ;(mockKernel.getDraggable as any).mockReturnValueOnce(undefined)
+      (mockKernel.getDraggable as any).mockReturnValueOnce(undefined)
 
       // Should not throw
       expect(() => plugin.api!.select('non-existent')).not.toThrow()
@@ -498,7 +498,7 @@ describe('Multi-drag Plugin', () => {
       plugin.api!.select('drag-2')
 
       // Start drag - should not throw even though drag-1 doesn't exist
-      eventHandlers['drag:start']({
+      eventHandlers['drag:start']!({
         draggable: drag2
       })
     })
@@ -531,7 +531,6 @@ describe('Multi-drag Plugin', () => {
 
       const draggables = mockKernel.getDraggables()
       const drag1 = draggables.get('drag-1')!
-      const drag2 = draggables.get('drag-2')!
 
       customPlugin.api!.select('drag-1')
       customPlugin.api!.select('drag-2')

@@ -2,23 +2,20 @@
  * Vue useDragContext Hook
  */
 
-import { ref, onMounted, onUnmounted, type Ref } from 'vue'
+import { ref, shallowRef, onBeforeUnmount, watch, type Ref } from 'vue'
 import { injectDragKit } from './plugin'
 import type { DragContextState } from './types'
-import type { DraggableInstance, DroppableInstance } from '../../types'
+import type { DraggableInstance, DroppableInstance, Kernel } from '../../types'
 
 export function useDragContext(): DragContextState {
   const kernelRef = injectDragKit()
   const isDragging = ref(false)
-  const activeDraggable: Ref<DraggableInstance | null> = ref(null)
-  const activeDroppable: Ref<DroppableInstance | null> = ref(null)
-  const draggables: Ref<Map<string, DraggableInstance>> = ref(new Map())
-  const droppables: Ref<Map<string, DroppableInstance>> = ref(new Map())
+  const activeDraggable: Ref<DraggableInstance | null> = shallowRef(null)
+  const activeDroppable: Ref<DroppableInstance | null> = shallowRef(null)
+  const draggables: Ref<Map<string, DraggableInstance>> = shallowRef(new Map())
+  const droppables: Ref<Map<string, DroppableInstance>> = shallowRef(new Map())
 
-  const updateState = () => {
-    const kernel = kernelRef.value
-    if (!kernel) return
-
+  const updateState = (kernel: Kernel) => {
     isDragging.value = kernel.isDragging()
     activeDraggable.value = kernel.getActiveDraggable()
     activeDroppable.value = kernel.getActiveDroppable()
@@ -26,47 +23,26 @@ export function useDragContext(): DragContextState {
     droppables.value = kernel.getDroppables()
   }
 
-  const setupEventListeners = () => {
-    const kernel = kernelRef.value
+  let unsubscribers: Array<() => void> = []
+  const stop = watch(kernelRef, kernel => {
+    unsubscribers.forEach(unsubscribe => unsubscribe())
+    unsubscribers = []
     if (!kernel) return
+    updateState(kernel)
+    unsubscribers = [
+      kernel.on('drag:start', () => updateState(kernel)),
+      kernel.on('drag:over', event => {
+        activeDroppable.value = event.droppable
+      }),
+      kernel.on('drag:end', () => updateState(kernel)),
+      kernel.on('drag:cancel', () => updateState(kernel))
+    ]
+  }, { immediate: true })
 
-    const unsubStart = kernel.on('drag:start', () => {
-      updateState()
-    })
-
-    const unsubMove = kernel.on('drag:move', () => {
-      // Update active droppable on move
-      const active = kernel.getActiveDraggable()
-      if (active) {
-        activeDroppable.value = kernel.detectCollision(active)
-      }
-    })
-
-    const unsubEnd = kernel.on('drag:end', () => {
-      updateState()
-    })
-
-    const unsubCancel = kernel.on('drag:cancel', () => {
-      updateState()
-    })
-
-    return () => {
-      unsubStart()
-      unsubMove()
-      unsubEnd()
-      unsubCancel()
-    }
-  }
-
-  let cleanupListeners: (() => void) | undefined
-
-  onMounted(() => {
-    updateState()
-    cleanupListeners = setupEventListeners()
-  })
-
-  onUnmounted(() => {
-    cleanupListeners?.()
+  onBeforeUnmount(() => {
+    stop()
+    unsubscribers.forEach(unsubscribe => unsubscribe())
+    unsubscribers = []
   })
 
   return {

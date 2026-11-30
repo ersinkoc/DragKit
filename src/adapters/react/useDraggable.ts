@@ -41,7 +41,7 @@ export interface UseDraggableReturn {
     role: string
     tabIndex: number
     'aria-roledescription': string
-    'aria-describedby': string
+    'aria-describedby': string | undefined
     'aria-disabled': boolean
     'data-draggable-id': string
   }
@@ -64,7 +64,7 @@ const emptyData: DragData = {}
 export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
   const { id, data = emptyData, handle, disabled = false, axis = 'both' } = options
 
-  const { kernel, activeDraggableId } = useDragKitContext()
+  const { kernel, activeDraggableId, instructionsId } = useDragKitContext()
   const nodeRef = useRef<HTMLElement | null>(null)
   const instanceRef = useRef<DraggableInstance | null>(null)
   const inputs = useRef({ data, handle, disabled, axis })
@@ -179,11 +179,11 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
       role: 'button',
       tabIndex: disabled ? -1 : 0,
       'aria-roledescription': 'draggable',
-      'aria-describedby': `dragkit-instructions-${id}`,
+      'aria-describedby': instructionsId,
       'aria-disabled': disabled,
       'data-draggable-id': id
     }),
-    [id, disabled]
+    [id, disabled, instructionsId]
   )
 
   const listeners = useMemo(

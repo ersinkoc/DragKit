@@ -2,7 +2,7 @@
  * useDroppable Hook
  * Makes an element a drop target
  */
-import { useCallback, useEffect, useRef, useState, useMemo } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react'
 import { useDragKitContext } from './context'
 import type {
   DroppableInstance,
@@ -43,12 +43,22 @@ export interface UseDroppableReturn {
   }
 }
 
+const emptyData: DragData = {}
+
 export function useDroppable(options: UseDroppableOptions): UseDroppableReturn {
-  const { id, data = {}, disabled = false, accept } = options
+  const { id, data = emptyData, disabled = false, accept } = options
 
   const { kernel, activeDroppableId } = useDragKitContext()
   const nodeRef = useRef<HTMLElement | null>(null)
   const instanceRef = useRef<DroppableInstance | null>(null)
+  // Inline `data`/`accept` objects change every render; keep the registration and
+  // update its options in place instead of re-registering the zone.
+  const inputs = useRef({ data, accept, disabled })
+  const registration = useRef<DroppableOptions | null>(null)
+  useLayoutEffect(() => {
+    inputs.current = { data, accept, disabled }
+    if (registration.current) Object.assign(registration.current, { data, accept })
+  }, [data, accept, disabled])
 
   const [isOver, setIsOver] = useState(false)
   const [isActive, setIsActive] = useState(false)
@@ -63,6 +73,7 @@ export function useDroppable(options: UseDroppableOptions): UseDroppableReturn {
   // Set node ref and register with kernel
   const setNodeRef = useCallback(
     (node: HTMLElement | null) => {
+      registration.current = null
       // Cleanup previous instance
       if (instanceRef.current) {
         instanceRef.current.destroy()
@@ -75,9 +86,7 @@ export function useDroppable(options: UseDroppableOptions): UseDroppableReturn {
       if (node && kernel) {
         const droppableOptions: DroppableOptions = {
           id,
-          data,
-          disabled,
-          accept,
+          ...inputs.current,
           onDragEnter: () => {
             setIsOver(true)
             setIsActive(true)
@@ -96,9 +105,10 @@ export function useDroppable(options: UseDroppableOptions): UseDroppableReturn {
         }
 
         instanceRef.current = kernel.droppable(node, droppableOptions)
+        registration.current = droppableOptions
       }
     },
-    [kernel, id, data, disabled, accept]
+    [kernel, id]
   )
 
   // Update instance when options change
