@@ -1,26 +1,28 @@
+import { Link } from 'react-router-dom'
 import { CodeBlock } from '@/components/code/CodeBlock'
 import { Callout } from '@/components/shared/Callout'
 
 const useDraggableExample = `import { useDraggable } from '@oxog/dragkit/react'
+import type { ReactNode } from 'react'
 
-function DraggableCard({ id, children }) {
+export function DraggableCard({ id, children }: { id: string; children: ReactNode }) {
   const {
     setNodeRef,    // Ref to attach to the element
-    listeners,     // Event listeners for drag initiation
-    attributes,    // ARIA attributes for accessibility
+    listeners,     // Event handlers to spread on the element
+    attributes,    // role, tabIndex and ARIA attributes
     isDragging,    // Whether this item is being dragged
-    transform,     // Current transform (x, y)
+    transform,     // Offset from the start position while dragging
   } = useDraggable({
     id,                    // Required: unique identifier
     data: { type: 'card' }, // Optional: custom data
     disabled: false,       // Optional: disable dragging
   })
 
+  // DragKit moves the element itself while dragging; use transform
+  // for anything else that should follow the item
   const style = {
-    transform: transform
-      ? \`translate(\${transform.x}px, \${transform.y}px)\`
-      : undefined,
     opacity: isDragging ? 0.5 : 1,
+    boxShadow: transform ? '0 8px 16px rgba(0, 0, 0, 0.2)' : undefined,
   }
 
   return (
@@ -36,12 +38,12 @@ function DraggableCard({ id, children }) {
 }`
 
 const useDroppableExample = `import { useDroppable } from '@oxog/dragkit/react'
+import type { ReactNode } from 'react'
 
-function DropZone({ id, children }) {
+export function DropZone({ id, children }: { id: string; children: ReactNode }) {
   const {
     setNodeRef,    // Ref to attach to the element
-    isOver,        // Whether a draggable is over this zone
-    active,        // The currently dragged item (if over)
+    isOver,        // Whether an accepted draggable is over this zone
   } = useDroppable({
     id,                          // Required: unique identifier
     accept: ['card', 'task'],    // Optional: accepted types
@@ -62,20 +64,20 @@ function DropZone({ id, children }) {
 
 const useSortableExample = `import { useSortable, SortableContext } from '@oxog/dragkit/react'
 
-function SortableItem({ id }) {
+function SortableItem({ id }: { id: string }) {
   const {
     setNodeRef,
     listeners,
     attributes,
     isDragging,
     transform,
-    transition,    // CSS transition for animations
+    transition,    // CSS transition for items making room
     index,         // Current index in the list
   } = useSortable({ id })
 
   const style = {
     transform: transform
-      ? \`translate(\${transform.x}px, \${transform.y}px)\`
+      ? \`translate3d(\${transform.x}px, \${transform.y}px, 0)\`
       : undefined,
     transition,
     opacity: isDragging ? 0.5 : 1,
@@ -88,14 +90,15 @@ function SortableItem({ id }) {
       {...listeners}
       {...attributes}
     >
-      Item {id}
+      Item {id} (position {index + 1})
     </div>
   )
 }
 
-function SortableList({ items }) {
+// Render inside a DragProvider; reorder \`items\` in its onDragEnd
+export function SortableList({ items }: { items: string[] }) {
   return (
-    <SortableContext items={items} strategy="vertical">
+    <SortableContext id="list" items={items} strategy="vertical">
       {items.map((id) => (
         <SortableItem key={id} id={id} />
       ))}
@@ -103,26 +106,21 @@ function SortableList({ items }) {
   )
 }`
 
-const useDragContextExample = `import { useDragContext } from '@oxog/dragkit/react'
+const useDragKitContextExample = `import { useDragKitContext } from '@oxog/dragkit/react'
 
-function DragStatus() {
+export function DragStatus() {
   const {
-    isDragging,        // Whether any drag is active
-    activeDraggable,   // The currently dragged item
-    activeDroppable,   // The droppable being hovered
-    draggables,        // Map of all registered draggables
-    droppables,        // Map of all registered droppables
-  } = useDragContext()
+    kernel,              // The DragKit kernel
+    activeDraggableId,   // Id of the item being dragged, or null
+    activeDroppableId,   // Id of the drop target under it, or null
+  } = useDragKitContext()
 
   return (
     <div className="p-4 bg-gray-100 rounded">
-      <p>Dragging: {isDragging ? 'Yes' : 'No'}</p>
-      {activeDraggable && (
-        <p>Active: {activeDraggable.id}</p>
-      )}
-      {activeDroppable && (
-        <p>Over: {activeDroppable.id}</p>
-      )}
+      <p>Dragging: {activeDraggableId ? 'Yes' : 'No'}</p>
+      {activeDraggableId && <p>Active: {activeDraggableId}</p>}
+      {activeDroppableId && <p>Over: {activeDroppableId}</p>}
+      <p>Registered drop zones: {kernel?.getDroppables().size}</p>
     </div>
   )
 }`
@@ -180,6 +178,11 @@ export function HooksReference() {
               <td className="py-2 font-mono text-xs">string</td>
               <td className="py-2">CSS selector for drag handle</td>
             </tr>
+            <tr className="border-b">
+              <td className="py-2 font-mono text-xs">axis</td>
+              <td className="py-2 font-mono text-xs">'x' | 'y' | 'both'</td>
+              <td className="py-2">Restrict movement to one axis</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -215,8 +218,8 @@ export function HooksReference() {
             </tr>
             <tr className="border-b">
               <td className="py-2 font-mono text-xs">accept</td>
-              <td className="py-2 font-mono text-xs">string[] | function</td>
-              <td className="py-2">Filter accepted draggables</td>
+              <td className="py-2 font-mono text-xs">string | string[] | function</td>
+              <td className="py-2">Accepted <code>data.type</code> values, or a filter function</td>
             </tr>
             <tr className="border-b">
               <td className="py-2 font-mono text-xs">disabled</td>
@@ -235,12 +238,22 @@ export function HooksReference() {
       <Callout type="tip" title="Accept Function">
         The <code>accept</code> option can be a function for complex filtering:
         <code className="block mt-2">accept: (draggable) =&gt; draggable.data.priority === 'high'</code>
+        A string or array is compared with the draggable's <code>data.type</code>;
+        a draggable without a <code>type</code> is then rejected.
       </Callout>
 
       <h2 id="usesortable">useSortable</h2>
       <p>
-        Combines draggable and droppable for sortable list items. Works with
-        <code>SortableContext</code> for efficient reordering.
+        Registers an item as both draggable and droppable, inside a{' '}
+        <code>SortableContext</code> (props: <code>id</code>,{' '}
+        <code>items</code>, <code>strategy</code> of <code>'vertical'</code>,{' '}
+        <code>'horizontal'</code> or <code>'grid'</code>). While an item is
+        dragged, the items between it and the hovered item get a{' '}
+        <code>transform</code> that makes room. The hook does not change your
+        array: reorder it in <code>DragProvider</code>'s{' '}
+        <code>onDragEnd</code>, where <code>event.droppable.id</code> is the
+        item that was dropped on (see the{' '}
+        <Link to="/docs/quick-start">Quick Start</Link>).
       </p>
 
       <CodeBlock
@@ -250,14 +263,16 @@ export function HooksReference() {
         showLineNumbers
       />
 
-      <h2 id="usedragcontext">useDragContext</h2>
+      <h2 id="usedragkitcontext">useDragKitContext</h2>
       <p>
-        Access the global drag state from any component. Useful for building
-        custom drag indicators or overlays.
+        Read the provider's drag state from any component inside{' '}
+        <code>DragProvider</code>. Useful for custom drag indicators or
+        overlays. <code>useDragKit()</code> returns just the kernel. Both throw
+        outside a <code>DragProvider</code>.
       </p>
 
       <CodeBlock
-        code={useDragContextExample}
+        code={useDragKitContextExample}
         language="tsx"
         filename="DragStatus.tsx"
         showLineNumbers

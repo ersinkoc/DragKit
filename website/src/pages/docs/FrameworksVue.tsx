@@ -6,11 +6,12 @@ const installCode = 'npm install @oxog/dragkit'
 
 const pluginSetup = `// main.ts
 import { createApp } from 'vue'
-import { DragKitPlugin } from '@oxog/dragkit/vue'
+import { createDragKitPlugin } from '@oxog/dragkit/vue'
 import App from './App.vue'
 
 const app = createApp(App)
-app.use(DragKitPlugin)
+// Options are the kernel options: collision, sensors, autoScroll, plugins, ...
+app.use(createDragKitPlugin({ collision: 'pointer' }))
 app.mount('#app')`
 
 const composableExample = `<script setup lang="ts">
@@ -22,7 +23,7 @@ const { setNodeRef: setDraggableRef, isDragging } = useDraggable({
   data: { type: 'card' }
 })
 
-// Create a drop zone
+// Create a drop zone that accepts draggables with data.type === 'card'
 const { setNodeRef: setDroppableRef, isOver } = useDroppable({
   id: 'zone-1',
   accept: ['card']
@@ -32,7 +33,7 @@ const { setNodeRef: setDroppableRef, isOver } = useDroppable({
 <template>
   <div>
     <div
-      :ref="setDraggableRef"
+      :ref="(el) => setDraggableRef(el as HTMLElement | null)"
       :class="{ 'opacity-50': isDragging }"
       class="p-4 bg-blue-500 text-white rounded cursor-grab"
     >
@@ -40,7 +41,7 @@ const { setNodeRef: setDroppableRef, isOver } = useDroppable({
     </div>
 
     <div
-      :ref="setDroppableRef"
+      :ref="(el) => setDroppableRef(el as HTMLElement | null)"
       :class="{ 'bg-green-100': isOver }"
       class="w-48 h-48 border-2 border-dashed rounded"
     >
@@ -50,17 +51,21 @@ const { setNodeRef: setDroppableRef, isOver } = useDroppable({
 </template>`
 
 const eventsExample = `<script setup lang="ts">
+import { watch } from 'vue'
 import { useDragContext } from '@oxog/dragkit/vue'
 
 const { kernel, isDragging, activeDraggable } = useDragContext()
 
-// Listen for events
-kernel.value?.on('drag:end', (event) => {
-  const { active, over } = event
-  if (over) {
-    console.log(\`Dropped \${active.id} onto \${over.id}\`)
-  }
-})
+// The kernel is created asynchronously: subscribe once it exists
+watch(kernel, (current, _previous, onCleanup) => {
+  if (!current) return
+  const unsubscribe = current.on('drag:end', ({ draggable, droppable }) => {
+    if (droppable) {
+      console.log(\`Dropped \${draggable.id} onto \${droppable.id}\`)
+    }
+  })
+  onCleanup(unsubscribe)
+}, { immediate: true })
 </script>
 
 <template>
@@ -69,58 +74,89 @@ kernel.value?.on('drag:end', (event) => {
   </div>
 </template>`
 
-const sortableExample = `<script setup lang="ts">
-import { ref } from 'vue'
-import { useSortable, SortableContext } from '@oxog/dragkit/vue'
+const sortableListExample = `<script setup lang="ts">
+import { ref, watch } from 'vue'
+import { arrayMove } from '@oxog/dragkit'
+import { useDragContext } from '@oxog/dragkit/vue'
+import SortableItem from './SortableItem.vue'
 
 const items = ref(['Item 1', 'Item 2', 'Item 3', 'Item 4'])
+const { kernel } = useDragContext()
 
-function handleDragEnd(event) {
-  const { active, over } = event
-  if (active.id !== over?.id) {
-    const oldIndex = items.value.indexOf(active.id)
-    const newIndex = items.value.indexOf(over.id)
-    // Reorder items
-    const [removed] = items.value.splice(oldIndex, 1)
-    items.value.splice(newIndex, 0, removed)
-  }
-}
+// Sortable items are drop targets too: droppable is the item dropped on
+watch(kernel, (current, _previous, onCleanup) => {
+  if (!current) return
+  onCleanup(current.on('drag:end', ({ draggable, droppable }) => {
+    const from = items.value.indexOf(draggable.id)
+    const to = droppable ? items.value.indexOf(droppable.id) : -1
+    if (from !== -1 && to !== -1 && from !== to) {
+      items.value = arrayMove(items.value, from, to)
+    }
+  }))
+}, { immediate: true })
 </script>
 
 <template>
-  <SortableContext :items="items" @drag-end="handleDragEnd">
-    <SortableItem
-      v-for="item in items"
-      :key="item"
-      :id="item"
-    />
-  </SortableContext>
+  <div class="space-y-2">
+    <SortableItem v-for="item in items" :key="item" :id="item" />
+  </div>
+</template>`
+
+const sortableItemExample = `<script setup lang="ts">
+import { useSortable } from '@oxog/dragkit/vue'
+
+const props = defineProps<{ id: string }>()
+const { setNodeRef, attributes, isDragging } = useSortable({ id: props.id })
+</script>
+
+<template>
+  <div
+    :ref="(el) => setNodeRef(el as HTMLElement | null)"
+    v-bind="attributes"
+    :class="{ 'opacity-50': isDragging }"
+    class="p-3 bg-white border rounded shadow-sm"
+  >
+    {{ props.id }}
+  </div>
 </template>`
 
 const typedExample = `<script setup lang="ts">
-import { useDraggable, DragData } from '@oxog/dragkit/vue'
+import { useDraggable } from '@oxog/dragkit/vue'
 
-interface TaskData extends DragData {
-  type: 'task'
+interface Task {
+  id: string
+  title: string
   priority: 'low' | 'medium' | 'high'
 }
 
-const { setNodeRef, isDragging } = useDraggable<TaskData>({
+const props = defineProps<{ task: Task }>()
+
+// data is a DragData object: { type?: string; [key: string]: unknown }
+const { setNodeRef, isDragging } = useDraggable({
   id: props.task.id,
   data: {
     type: 'task',
     priority: props.task.priority
   }
 })
-</script>`
+</script>
+
+<template>
+  <div
+    :ref="(el) => setNodeRef(el as HTMLElement | null)"
+    :class="{ 'opacity-50': isDragging }"
+  >
+    {{ props.task.title }}
+  </div>
+</template>`
 
 export function FrameworksVue() {
   return (
     <article className="prose prose-zinc dark:prose-invert max-w-none">
       <h1>Vue Integration</h1>
       <p className="lead">
-        DragKit provides Vue 3 Composition API support with fully typed
-        composables and reactive state.
+        The Vue adapter (<code>@oxog/dragkit/vue</code>) provides a plugin and
+        Composition API composables for Vue 3.
       </p>
 
       <h2>Installation</h2>
@@ -128,7 +164,9 @@ export function FrameworksVue() {
 
       <h2>Plugin Setup</h2>
       <p>
-        Register the DragKit plugin in your Vue app:
+        Register the plugin before mounting. The kernel is created
+        asynchronously; composables register their elements as soon as it is
+        ready, and the kernel is destroyed on <code>app.unmount()</code>.
       </p>
 
       <CodeBlock
@@ -140,7 +178,8 @@ export function FrameworksVue() {
 
       <h2>Using Composables</h2>
       <p>
-        DragKit provides Vue composables that mirror the React hooks API:
+        Bind <code>setNodeRef</code> with a function ref. DragKit moves the
+        element itself while it is dragged:
       </p>
 
       <CodeBlock
@@ -151,13 +190,17 @@ export function FrameworksVue() {
       />
 
       <Callout type="info" title="Reactivity">
-        All return values from DragKit composables are reactive refs. They
-        automatically update when drag state changes.
+        State such as <code>isDragging</code>, <code>isOver</code>,{' '}
+        <code>canDrop</code> and <code>transform</code> is returned as refs
+        that update when the drag state changes.
       </Callout>
 
       <h2>Handling Events</h2>
       <p>
-        Access the kernel through <code>useDragContext</code> to listen for events:
+        <code>useDragContext</code> returns the kernel (a ref) plus{' '}
+        <code>isDragging</code>, <code>activeDraggable</code> and{' '}
+        <code>activeDroppable</code>. Listen to kernel events once the kernel
+        is available:
       </p>
 
       <CodeBlock
@@ -169,21 +212,30 @@ export function FrameworksVue() {
 
       <h2>Sortable Lists</h2>
       <p>
-        Create sortable lists with the <code>SortableContext</code> component
-        and <code>useSortable</code> composable:
+        <code>useSortable</code> registers each item as both draggable and drop
+        target. Reorder your array on <code>drag:end</code>, where{' '}
+        <code>droppable</code> is the item that was dropped on:
       </p>
 
       <CodeBlock
-        code={sortableExample}
+        code={sortableListExample}
         language="vue"
         filename="SortableList.vue"
         showLineNumbers
       />
 
+      <CodeBlock
+        code={sortableItemExample}
+        language="vue"
+        filename="SortableItem.vue"
+        showLineNumbers
+      />
+
       <h2>TypeScript Support</h2>
       <p>
-        All composables are fully typed. Specify your data types for complete
-        type inference:
+        All composables are typed. They are not generic: <code>data</code> is a{' '}
+        <code>DragData</code> object (exported from <code>@oxog/dragkit</code>
+        along with the event types).
       </p>
 
       <CodeBlock
@@ -198,12 +250,13 @@ export function FrameworksVue() {
         <li><code>useDraggable</code> - Make elements draggable</li>
         <li><code>useDroppable</code> - Create drop zones</li>
         <li><code>useSortable</code> - For sortable list items</li>
-        <li><code>useDragContext</code> - Access global drag state</li>
+        <li><code>useDragContext</code> - Access the kernel and global drag state</li>
+        <li><code>createDragKitPlugin</code>, <code>provideDragKit</code>, <code>injectDragKit</code> - Install or provide a kernel</li>
       </ul>
 
-      <Callout type="tip" title="Nuxt Compatibility">
-        DragKit is compatible with Nuxt 3. Use it within client-only components
-        or with the <code>&lt;ClientOnly&gt;</code> wrapper.
+      <Callout type="tip" title="Server Rendering">
+        The kernel needs the DOM. With SSR (e.g. Nuxt), install the plugin on
+        the client only.
       </Callout>
     </article>
   )

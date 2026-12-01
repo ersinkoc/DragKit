@@ -5,50 +5,48 @@ import { TerminalWindow } from '@/components/code/TerminalWindow'
 const installCode = 'npm install @oxog/dragkit'
 
 const providerSetup = `import { DragProvider } from '@oxog/dragkit/react'
+import type { DragEndEvent, DragStartEvent } from '@oxog/dragkit'
+import type { ReactNode } from 'react'
 
-function App() {
-  const handleDragStart = (event) => {
-    console.log('Drag started:', event.active)
+export function App({ children }: { children: ReactNode }) {
+  const handleDragStart = (event: DragStartEvent) => {
+    console.log('Drag started:', event.draggable.id)
   }
 
-  const handleDragEnd = (event) => {
-    const { active, over } = event
-    if (over) {
-      console.log(\`Dropped \${active.id} onto \${over.id}\`)
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { draggable, droppable } = event
+    if (droppable) {
+      console.log(\`Dropped \${draggable.id} onto \${droppable.id}\`)
       // Handle the drop - update your state here
     }
   }
 
   return (
     <DragProvider
+      collisionDetection="pointer" // default; also 'rectangle', 'center', 'closest' or a function
+      autoScroll                   // scroll the window and scrollable zones near their edges
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <YourApp />
+      {children}
     </DragProvider>
   )
 }`
 
 const draggableComponent = `import { useDraggable } from '@oxog/dragkit/react'
-import { forwardRef } from 'react'
+import { forwardRef, type ReactNode } from 'react'
 
 interface DraggableCardProps {
   id: string
-  children: React.ReactNode
+  children: ReactNode
 }
 
 export const DraggableCard = forwardRef<HTMLDivElement, DraggableCardProps>(
   ({ id, children }, ref) => {
-    const {
-      setNodeRef,
-      listeners,
-      attributes,
-      isDragging,
-      transform,
-    } = useDraggable({ id })
+    const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id })
 
     // Merge refs if needed
-    const mergedRef = (node: HTMLDivElement) => {
+    const mergedRef = (node: HTMLDivElement | null) => {
       setNodeRef(node)
       if (typeof ref === 'function') ref(node)
       else if (ref) ref.current = node
@@ -60,11 +58,6 @@ export const DraggableCard = forwardRef<HTMLDivElement, DraggableCardProps>(
         {...listeners}
         {...attributes}
         className={\`card \${isDragging ? 'dragging' : ''}\`}
-        style={{
-          transform: transform
-            ? \`translate(\${transform.x}px, \${transform.y}px)\`
-            : undefined,
-        }}
       >
         {children}
       </div>
@@ -72,47 +65,47 @@ export const DraggableCard = forwardRef<HTMLDivElement, DraggableCardProps>(
   }
 )`
 
-const overlayExample = `import { DragProvider, DragOverlay, useDragContext } from '@oxog/dragkit/react'
+const overlayExample = `import { DragProvider, DragOverlay, useDragKitContext } from '@oxog/dragkit/react'
+import type { ReactNode } from 'react'
 
-function App() {
+export function App({ children }: { children: ReactNode }) {
   return (
     <DragProvider>
-      <ItemList />
+      {children}
       <CustomDragOverlay />
     </DragProvider>
   )
 }
 
 function CustomDragOverlay() {
-  const { activeDraggable } = useDragContext()
+  const { activeDraggableId } = useDragKitContext()
 
+  // The overlay follows the dragged element and is rendered into document.body
   return (
-    <DragOverlay>
-      {activeDraggable && (
+    <DragOverlay dropAnimation={{ duration: 200, easing: 'ease-out' }}>
+      {activeDraggableId && (
         <div className="drag-preview">
-          Dragging: {activeDraggable.id}
+          Dragging: {activeDraggableId}
         </div>
       )}
     </DragOverlay>
   )
 }`
 
-const typescriptExample = `import { useDraggable, DragEndEvent } from '@oxog/dragkit/react'
+const typescriptExample = `import { useDraggable } from '@oxog/dragkit/react'
+import type { DragEndEvent } from '@oxog/dragkit'
 
-interface TaskData {
-  type: 'task'
-  priority: 'low' | 'medium' | 'high'
+interface Task {
+  id: string
   title: string
+  priority: 'low' | 'medium' | 'high'
 }
 
-function TaskCard({ task }: { task: Task }) {
-  const { setNodeRef, listeners, attributes } = useDraggable<TaskData>({
+// data is typed as DragData: { type?: string; [key: string]: unknown }
+export function TaskCard({ task }: { task: Task }) {
+  const { setNodeRef, listeners, attributes } = useDraggable({
     id: task.id,
-    data: {
-      type: 'task',
-      priority: task.priority,
-      title: task.title,
-    },
+    data: { type: 'task', priority: task.priority, title: task.title },
   })
 
   return (
@@ -122,20 +115,29 @@ function TaskCard({ task }: { task: Task }) {
   )
 }
 
-// Typed event handler
-function handleDragEnd(event: DragEndEvent<TaskData>) {
-  const { active, over } = event
-  // active.data is typed as TaskData
-  console.log(active.data.priority) // TypeScript knows this exists
+// Typed event handler: narrow the data you attached
+export function handleDragEnd(event: DragEndEvent) {
+  const { draggable, droppable } = event
+  if (draggable.data.type !== 'task' || !droppable) return
+  const priority = draggable.data.priority as Task['priority']
+  console.log(\`\${priority} task \${draggable.id} dropped on \${droppable.id}\`)
 }`
+
+const keyboardExample = `// No keyboard dragging, instructions or live announcements
+<DragProvider accessibility={false}>
+  <YourApp />
+</DragProvider>`
 
 export function FrameworksReact() {
   return (
     <article className="prose prose-zinc dark:prose-invert max-w-none">
       <h1>React Integration</h1>
       <p className="lead">
-        DragKit provides first-class React support with hooks, components, and
-        full TypeScript integration.
+        The React adapter (<code>@oxog/dragkit/react</code>) provides{' '}
+        <code>DragProvider</code>, the <code>useDraggable</code>,{' '}
+        <code>useDroppable</code> and <code>useSortable</code> hooks,{' '}
+        <code>SortableContext</code> and <code>DragOverlay</code>. It needs{' '}
+        <code>react</code> and <code>react-dom</code>.
       </p>
 
       <h2>Installation</h2>
@@ -144,7 +146,8 @@ export function FrameworksReact() {
       <h2>Setting Up the Provider</h2>
       <p>
         Wrap your app (or the relevant section) with <code>DragProvider</code>.
-        This creates the drag context and manages state.
+        It creates a kernel for its subtree and tracks the active draggable and
+        drop target.
       </p>
 
       <CodeBlock
@@ -156,7 +159,9 @@ export function FrameworksReact() {
 
       <Callout type="info" title="Provider Placement">
         Place the provider as high as needed in your component tree. All
-        draggables and droppables must be descendants of the provider.
+        draggables and droppables must be descendants of the provider. The
+        provider creates its kernel asynchronously and renders its children
+        once the kernel is ready.
       </Callout>
 
       <h2>Creating Draggable Components</h2>
@@ -174,8 +179,8 @@ export function FrameworksReact() {
 
       <h2>Drag Overlay</h2>
       <p>
-        For smooth drag animations, use <code>DragOverlay</code> to render a
-        custom preview that follows the cursor:
+        Use <code>DragOverlay</code> to render a custom preview that follows
+        the dragged element:
       </p>
 
       <CodeBlock
@@ -187,8 +192,10 @@ export function FrameworksReact() {
 
       <h2>TypeScript Usage</h2>
       <p>
-        DragKit is fully typed. You can specify your data types for complete
-        type safety:
+        All hooks and events are typed. The hooks are not generic: the{' '}
+        <code>data</code> you attach is a <code>DragData</code> object, so
+        narrow it where you read it. Event types such as{' '}
+        <code>DragEndEvent</code> are exported from <code>@oxog/dragkit</code>:
       </p>
 
       <CodeBlock
@@ -198,29 +205,41 @@ export function FrameworksReact() {
         showLineNumbers
       />
 
+      <h2>Keyboard and Screen Readers</h2>
+      <p>
+        With the default <code>accessibility</code> setting, focus a draggable
+        item and press Space or Enter to pick it up, use the arrow keys to move
+        to a drop target, and press Space or Enter again to drop. Escape cancels;
+        moving focus away cancels too. Draggables point{' '}
+        <code>aria-describedby</code> at hidden instructions, and a polite live
+        region announces pick up, hover, drop and cancel. To turn this off:
+      </p>
+
+      <CodeBlock
+        code={keyboardExample}
+        language="tsx"
+        filename="App.tsx"
+      />
+
       <h2>Best Practices</h2>
       <ul>
         <li>
-          <strong>Memoize handlers</strong> - Wrap event handlers in{' '}
-          <code>useCallback</code> to prevent unnecessary rerenders
+          <strong>Memoize handlers</strong> - The provider re-subscribes when
+          its callback props change; wrap them in <code>useCallback</code> to
+          avoid that on every render
         </li>
         <li>
-          <strong>Use data attribute</strong> - Pass context via <code>data</code>{' '}
-          instead of closures for better performance
-        </li>
-        <li>
-          <strong>Optimize large lists</strong> - Consider virtual scrolling for
-          lists with 100+ items
-        </li>
-        <li>
-          <strong>Test with React Testing Library</strong> - DragKit works
-          seamlessly with RTL for testing
+          <strong>Use <code>data</code></strong> - Attach what the drop handler
+          needs (a <code>type</code> for <code>accept</code>, ids, ...) to the
+          draggable; it arrives as <code>event.draggable.data</code>
         </li>
       </ul>
 
-      <Callout type="tip" title="SSR Support">
-        DragKit is SSR-safe. Drag functionality initializes on the client after
-        hydration, with no server-side errors.
+      <Callout type="tip" title="Server Rendering">
+        DragKit needs the DOM. <code>DragProvider</code> creates its kernel in
+        an effect, so it does not run on the server, but it also renders
+        nothing until the kernel exists: content inside the provider is not
+        part of the server-rendered HTML and appears after hydration.
       </Callout>
     </article>
   )

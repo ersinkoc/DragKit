@@ -12,39 +12,39 @@ import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/ca
 const features = [
   {
     icon: Zap,
-    title: 'Lightweight & Fast',
+    title: 'Zero Dependencies',
     description:
-      'Zero dependencies and tree-shakeable. Only bundle what you use for optimal performance.',
+      'No runtime dependencies. Core, plugins and each framework adapter are separate entry points; optional plugins are imported only if you use them.',
   },
   {
     icon: Shield,
     title: 'Type-Safe',
     description:
-      'Built with TypeScript from the ground up. Full type inference and autocompletion support.',
+      'Written in TypeScript and ships its own type definitions for every entry point.',
   },
   {
     icon: Accessibility,
     title: 'Accessible',
     description:
-      'WCAG compliant with full keyboard navigation and screen reader support out of the box.',
+      'Keyboard dragging (Space/Enter, arrow keys, Escape), screen reader instructions and live announcements, on by default in the React adapter.',
   },
   {
     icon: Layers,
     title: 'Flexible Architecture',
     description:
-      'Modular design with hooks and components. Use what you need, customize the rest.',
+      'A micro-kernel with plugins: sortable lists and grids, nested trees, multi-drag, snapping, constraints and auto-scroll.',
   },
   {
     icon: Smartphone,
     title: 'Touch Support',
     description:
-      'First-class touch device support with gesture recognition and smooth animations.',
+      'Mouse, pen and touch through Pointer Events, with an optional press delay or move distance before a drag starts.',
   },
   {
     icon: Code2,
-    title: 'Developer Experience',
+    title: 'Framework Adapters',
     description:
-      'Intuitive API design with comprehensive documentation and real-world examples.',
+      'React hooks and components, Vue composables and Svelte actions and stores, or the kernel directly in vanilla JS.',
   },
 ]
 
@@ -89,8 +89,8 @@ export function Features() {
             transition={{ delay: 0.1 }}
             className="text-lg text-muted-foreground max-w-2xl mx-auto"
           >
-            Everything you need to build beautiful drag and drop interfaces
-            with React.
+            Drag and drop, sortable lists and grids for React, Vue, Svelte or
+            plain DOM.
           </motion.p>
         </div>
 

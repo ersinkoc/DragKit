@@ -6,11 +6,15 @@ import { Button } from '@/components/ui/button'
 
 const installCode = 'npm install @oxog/dragkit'
 
-const basicUsage = `import { DragProvider, useDraggable, useDroppable } from '@oxog/dragkit'
+const basicUsage = `import { DragProvider, useDraggable, useDroppable } from '@oxog/dragkit/react'
 
-function App() {
+export function App() {
   return (
-    <DragProvider>
+    <DragProvider
+      onDragEnd={(event) => {
+        if (event.droppable) console.log(event.draggable.id, 'dropped on', event.droppable.id)
+      }}
+    >
       <DraggableItem />
       <DroppableZone />
     </DragProvider>
@@ -54,8 +58,9 @@ export function GettingStarted() {
     <article className="prose prose-zinc dark:prose-invert max-w-none">
       <h1>Introduction</h1>
       <p className="lead">
-        DragKit is a lightweight, type-safe drag and drop library for React
-        applications. Built with modern web standards and accessibility in mind.
+        DragKit is a zero-dependency, type-safe drag and drop toolkit. A small
+        plugin kernel does the work; React, Vue and Svelte adapters (and the
+        plain DOM API) sit on top of it.
       </p>
 
       <h2>Features</h2>
@@ -68,15 +73,17 @@ export function GettingStarted() {
           type definitions
         </li>
         <li>
-          <strong>Accessible</strong> - WCAG compliant with keyboard navigation
-          and screen reader support
+          <strong>Keyboard &amp; screen readers</strong> - The React adapter
+          supports keyboard dragging and renders instructions and live
+          announcements by default; elsewhere, add the keyboard sensor
         </li>
         <li>
-          <strong>Lightweight</strong> - Tree-shakeable, only bundle what you use
+          <strong>Sortable lists and grids</strong> - Neighbours move aside
+          while dragging; lists in the same group exchange items
         </li>
         <li>
-          <strong>Touch Support</strong> - First-class mobile and touch device
-          support
+          <strong>Mouse, pen and touch</strong> - Input goes through Pointer
+          Events
         </li>
       </ul>
 
@@ -87,8 +94,8 @@ export function GettingStarted() {
 
       <h2>Quick Start</h2>
       <p>
-        Here's a minimal example to get you started with DragKit. This example
-        shows how to create a basic draggable item and a droppable zone.
+        Here's a minimal React example: a draggable item and a drop zone. The
+        hooks live in the <code>@oxog/dragkit/react</code> entry point.
       </p>
 
       <CodeBlock

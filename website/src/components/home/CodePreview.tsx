@@ -2,12 +2,11 @@ import { motion } from 'framer-motion'
 import { IDEWindow } from '@/components/code/IDEWindow'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
-const basicExample = `import { DragProvider, useDraggable, useDroppable } from '@oxog/dragkit'
+const basicExample = `import { DragProvider, useDraggable, useDroppable } from '@oxog/dragkit/react'
+import type { ReactNode } from 'react'
 
-function DraggableItem({ id, children }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id,
-  })
+function DraggableItem({ id, children }: { id: string; children: ReactNode }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id })
 
   return (
     <div
@@ -21,7 +20,7 @@ function DraggableItem({ id, children }) {
   )
 }
 
-function DroppableZone({ id, children }) {
+function DroppableZone({ id, children }: { id: string; children: ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id })
 
   return (
@@ -36,17 +35,18 @@ function DroppableZone({ id, children }) {
 
 export function App() {
   return (
-    <DragProvider>
-      <DroppableZone id="drop-zone">
-        <DraggableItem id="item-1">Drag me!</DraggableItem>
-      </DroppableZone>
+    <DragProvider onDragEnd={(event) => console.log(event.draggable.id, '->', event.droppable?.id)}>
+      <DraggableItem id="item-1">Drag me!</DraggableItem>
+      <DroppableZone id="drop-zone">Drop here</DroppableZone>
     </DragProvider>
   )
 }`
 
-const sortableExample = `import { DragProvider, useSortable, SortableContext } from '@oxog/dragkit'
+const sortableExample = `import { useState } from 'react'
+import { arrayMove, type DragEndEvent } from '@oxog/dragkit'
+import { DragProvider, SortableContext, useSortable } from '@oxog/dragkit/react'
 
-function SortableItem({ id, children }) {
+function SortableItem({ id }: { id: string }) {
   const {
     attributes,
     listeners,
@@ -66,58 +66,77 @@ function SortableItem({ id, children }) {
 
   return (
     <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
-      {children}
+      {id}
     </div>
   )
 }
 
-export function SortableList({ items }) {
+export function SortableList() {
+  const [items, setItems] = useState(['a', 'b', 'c'])
+
+  // Each item is also a drop target: event.droppable is the item dropped on
+  const handleDragEnd = ({ draggable, droppable }: DragEndEvent) => {
+    if (!droppable || droppable.id === draggable.id) return
+    setItems((items) =>
+      arrayMove(items, items.indexOf(draggable.id), items.indexOf(droppable.id))
+    )
+  }
+
   return (
-    <DragProvider>
-      <SortableContext items={items}>
-        {items.map((item) => (
-          <SortableItem key={item.id} id={item.id}>
-            {item.content}
-          </SortableItem>
+    <DragProvider onDragEnd={handleDragEnd}>
+      <SortableContext id="letters" items={items}>
+        {items.map((id) => (
+          <SortableItem key={id} id={id} />
         ))}
       </SortableContext>
     </DragProvider>
   )
 }`
 
-const advancedExample = `import {
+const advancedExample = `import { useState } from 'react'
+import {
   DragProvider,
-  useDraggable,
   DragOverlay,
-  CollisionDetector
-} from '@oxog/dragkit'
+  useDraggable,
+  useDroppable,
+} from '@oxog/dragkit/react'
 
-function App() {
-  const [activeId, setActiveId] = useState(null)
+function Card({ id }: { id: string }) {
+  const { setNodeRef, attributes, listeners } = useDraggable({
+    id,
+    data: { type: 'card' },
+  })
+  return <div ref={setNodeRef} {...attributes} {...listeners}>{id}</div>
+}
+
+function Bin() {
+  // Only draggables with data.type === 'card' can be dropped here
+  const { setNodeRef, isOver } = useDroppable({ id: 'bin', accept: 'card' })
+  return <div ref={setNodeRef}>{isOver ? 'Release to delete' : 'Bin'}</div>
+}
+
+export function App() {
+  const [cards, setCards] = useState(['card-1', 'card-2', 'card-3'])
+  const [activeId, setActiveId] = useState<string | null>(null)
 
   return (
     <DragProvider
-      collisionDetection={CollisionDetector.closestCenter}
-      onDragStart={(event) => setActiveId(event.active.id)}
+      collisionDetection="rectangle"
+      autoScroll
+      onDragStart={(event) => setActiveId(event.draggable.id)}
+      onDragCancel={() => setActiveId(null)}
       onDragEnd={(event) => {
-        const { active, over } = event
-        if (over && active.id !== over.id) {
-          // Handle drop logic
-          handleDrop(active.id, over.id)
+        if (event.droppable?.id === 'bin') {
+          setCards((cards) => cards.filter((id) => id !== event.draggable.id))
         }
         setActiveId(null)
       }}
     >
-      <div className="grid grid-cols-3 gap-4">
-        {items.map((item) => (
-          <DraggableCard key={item.id} {...item} />
-        ))}
-      </div>
+      {cards.map((id) => <Card key={id} id={id} />)}
+      <Bin />
 
       <DragOverlay>
-        {activeId ? (
-          <DragPreview item={items.find(i => i.id === activeId)} />
-        ) : null}
+        {activeId ? <div className="preview">Moving {activeId}</div> : null}
       </DragOverlay>
     </DragProvider>
   )

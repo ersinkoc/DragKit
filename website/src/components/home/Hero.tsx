@@ -30,7 +30,7 @@ export function Hero() {
             className="inline-flex items-center gap-2 rounded-full border border-border/50 bg-muted/50 px-4 py-1.5 text-sm mb-8"
           >
             <span className="text-muted-foreground">
-              React 18+ Drag & Drop Library
+              Drag & drop for React, Vue, Svelte and vanilla JS
             </span>
           </motion.div>
 
@@ -54,8 +54,9 @@ export function Hero() {
             transition={{ delay: 0.3 }}
             className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto"
           >
-            A lightweight, type-safe drag and drop library built for React 18+.
-            Zero dependencies, tree-shakeable, and fully accessible.
+            A type-safe drag and drop toolkit: React hooks, Vue composables and
+            Svelte actions on one plugin kernel. Zero runtime dependencies, with
+            keyboard dragging and screen reader announcements in the React adapter.
           </motion.p>
 
           {/* CTA Buttons */}

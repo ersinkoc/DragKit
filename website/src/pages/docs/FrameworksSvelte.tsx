@@ -7,38 +7,37 @@ const installCode = 'npm install @oxog/dragkit'
 const storeSetup = `<script>
   import { createDragKitStore } from '@oxog/dragkit/svelte'
 
-  // Create a store for the drag context
+  // Create the store once (e.g. in your root component), before the
+  // actions below are used. It creates the kernel for the whole app.
   const dragkit = createDragKitStore()
 
-  // Subscribe to drag events
+  // The store holds the current drag state
   $: if ($dragkit.isDragging) {
     console.log('Currently dragging:', $dragkit.activeId)
   }
 </script>`
 
 const actionExample = `<script>
-  import { draggable, droppable } from '@oxog/dragkit/svelte'
+  import { createDragKitStore, draggable, droppable } from '@oxog/dragkit/svelte'
 
-  let isDragging = false
-  let isOver = false
+  const dragkit = createDragKitStore()
+
+  $: isDragging = $dragkit.activeId === 'item-1'
+  $: isOver = $dragkit.overDroppableId === 'zone-1'
 </script>
 
 <!-- Make an element draggable -->
 <div
   use:draggable={{ id: 'item-1', data: { type: 'card' } }}
-  on:dragstart={() => isDragging = true}
-  on:dragend={() => isDragging = false}
   class:opacity-50={isDragging}
   class="p-4 bg-blue-500 text-white rounded cursor-grab"
 >
   Drag me!
 </div>
 
-<!-- Create a drop zone -->
+<!-- Create a drop zone that accepts data.type === 'card' -->
 <div
   use:droppable={{ id: 'zone-1', accept: ['card'] }}
-  on:dragover={() => isOver = true}
-  on:dragleave={() => isOver = false}
   class:bg-green-100={isOver}
   class="w-48 h-48 border-2 border-dashed rounded"
 >
@@ -46,22 +45,21 @@ const actionExample = `<script>
 </div>`
 
 const sortableExample = `<script>
-  import { sortable, createSortableStore } from '@oxog/dragkit/svelte'
+  import { createDragKitStore, createSortableStore, sortableItem } from '@oxog/dragkit/svelte'
 
-  let items = ['Item 1', 'Item 2', 'Item 3', 'Item 4']
+  createDragKitStore()
 
-  const sortableStore = createSortableStore({
-    items,
-    onReorder: (newItems) => {
-      items = newItems
-    }
+  // Holds the order; dropping one item on another moves it to that index
+  const list = createSortableStore({
+    items: ['Item 1', 'Item 2', 'Item 3', 'Item 4']
   })
 </script>
 
 <div class="space-y-2">
-  {#each items as item (item)}
+  {#each $list.items as item (item)}
     <div
-      use:sortable={{ id: item, store: sortableStore }}
+      use:sortableItem={{ id: item }}
+      class:opacity-50={$list.activeId === item}
       class="p-3 bg-white border rounded shadow-sm"
     >
       {item}
@@ -72,14 +70,16 @@ const sortableExample = `<script>
 const typedExample = `<script lang="ts">
   import { draggable, type DraggableActionOptions } from '@oxog/dragkit/svelte'
 
-  interface TaskData {
-    type: 'task'
+  interface Task {
+    id: string
+    title: string
     priority: 'low' | 'medium' | 'high'
   }
 
   export let task: Task
 
-  const options: DraggableActionOptions<TaskData> = {
+  // data is a DragData object: { type?: string; [key: string]: unknown }
+  const options: DraggableActionOptions = {
     id: task.id,
     data: {
       type: 'task',
@@ -92,31 +92,25 @@ const typedExample = `<script lang="ts">
   {task.title}
 </div>`
 
-const svelteKitExample = `<!-- src/routes/+page.svelte -->
+const svelteKitExample = `<!-- src/routes/+layout.svelte -->
 <script>
   import { browser } from '$app/environment'
-  import { draggable, droppable } from '@oxog/dragkit/svelte'
+  import { createDragKitStore } from '@oxog/dragkit/svelte'
+
+  // The kernel needs the DOM, so create the store in the browser only.
+  // Actions never run during server rendering, so pages can use them as usual.
+  if (browser) createDragKitStore()
 </script>
 
-{#if browser}
-  <div use:draggable={{ id: 'item-1' }}>
-    Draggable content
-  </div>
-
-  <div use:droppable={{ id: 'zone-1' }}>
-    Drop zone
-  </div>
-{:else}
-  <div>Loading...</div>
-{/if}`
+<slot />`
 
 export function FrameworksSvelte() {
   return (
     <article className="prose prose-zinc dark:prose-invert max-w-none">
       <h1>Svelte Integration</h1>
       <p className="lead">
-        DragKit provides Svelte actions and stores for a native Svelte
-        experience with full TypeScript support.
+        The Svelte adapter (<code>@oxog/dragkit/svelte</code>) provides
+        actions and stores, with TypeScript types.
       </p>
 
       <h2>Installation</h2>
@@ -124,7 +118,11 @@ export function FrameworksSvelte() {
 
       <h2>Store Setup</h2>
       <p>
-        Create a DragKit store to manage drag state reactively:
+        <code>createDragKitStore()</code> creates the kernel and a readable
+        store with <code>isDragging</code>, <code>activeId</code>,{' '}
+        <code>activeDraggable</code>, <code>activeDroppable</code> and{' '}
+        <code>overDroppableId</code>. The actions use the most recently
+        created store and register as soon as its kernel is ready.
       </p>
 
       <CodeBlock
@@ -136,7 +134,8 @@ export function FrameworksSvelte() {
 
       <h2>Using Actions</h2>
       <p>
-        DragKit provides Svelte actions for declarative drag and drop:
+        DragKit provides Svelte actions for declarative drag and drop. Read the
+        drag state from the store; DragKit moves the dragged element itself:
       </p>
 
       <CodeBlock
@@ -153,8 +152,10 @@ export function FrameworksSvelte() {
 
       <h2>Sortable Lists</h2>
       <p>
-        Create sortable lists with the <code>sortable</code> action and a
-        sortable store:
+        Create sortable lists with <code>createSortableStore</code> and the{' '}
+        <code>sortableItem</code> action. The store reorders its{' '}
+        <code>items</code> on drop and reports <code>activeId</code>,{' '}
+        <code>overIndex</code> and <code>isDragging</code>:
       </p>
 
       <CodeBlock
@@ -166,7 +167,7 @@ export function FrameworksSvelte() {
 
       <h2>TypeScript Support</h2>
       <p>
-        All actions and stores are fully typed:
+        All actions and stores are typed:
       </p>
 
       <CodeBlock
@@ -178,7 +179,7 @@ export function FrameworksSvelte() {
 
       <h2>SvelteKit Usage</h2>
       <p>
-        When using SvelteKit, ensure drag functionality only runs in the browser:
+        When using SvelteKit, create the store only in the browser:
       </p>
 
       <CodeBlock
@@ -188,21 +189,22 @@ export function FrameworksSvelte() {
         showLineNumbers
       />
 
-      <Callout type="tip" title="Svelte 5 Ready">
-        DragKit is compatible with Svelte 5 and its new runes system. Actions
-        work the same way in both Svelte 4 and 5.
+      <Callout type="tip" title="Svelte Versions">
+        The adapter is built on actions and <code>svelte/store</code>; its
+        peer range is <code>svelte</code> 3 or higher, and the test suite runs
+        against Svelte 5.
       </Callout>
 
       <h2>Available Actions</h2>
       <ul>
         <li><code>draggable</code> - Make elements draggable</li>
         <li><code>droppable</code> - Create drop zones</li>
-        <li><code>sortable</code> - For sortable list items</li>
+        <li><code>sortableItem</code> - For sortable list items</li>
       </ul>
 
       <h2>Available Stores</h2>
       <ul>
-        <li><code>createDragKitStore</code> - Global drag context</li>
+        <li><code>createDragKitStore</code> / <code>getDragKitStore</code> - Kernel and global drag state</li>
         <li><code>createSortableStore</code> - Manage sortable list state</li>
       </ul>
     </article>

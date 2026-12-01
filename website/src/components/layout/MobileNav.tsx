@@ -26,11 +26,18 @@ const docsSections = [
     ],
   },
   {
-    title: 'Hooks',
+    title: 'Core Concepts',
     items: [
-      { title: 'useDraggable', href: '/docs/hooks/use-draggable' },
-      { title: 'useDroppable', href: '/docs/hooks/use-droppable' },
-      { title: 'useSortable', href: '/docs/hooks/use-sortable' },
+      { title: 'Overview', href: '/docs/concepts' },
+      { title: 'Hooks Reference', href: '/docs/hooks' },
+    ],
+  },
+  {
+    title: 'Frameworks',
+    items: [
+      { title: 'React', href: '/docs/react' },
+      { title: 'Vue', href: '/docs/vue' },
+      { title: 'Svelte', href: '/docs/svelte' },
     ],
   },
 ]

@@ -1,65 +1,85 @@
 import { CodeBlock } from '@/components/code/CodeBlock'
 import { Callout } from '@/components/shared/Callout'
 
-const kernelExample = `import { createKernel } from '@oxog/dragkit'
+const kernelExample = `import { createDragKit } from '@oxog/dragkit'
 
-// Create a kernel instance
-const kernel = createKernel({
-  // Optional: Customize collision detection
-  collisionDetection: 'closest-center',
+// createDragKit is async: it loads the core plugins before resolving
+const kernel = await createDragKit({
+  // 'rectangle' (default), 'center', 'pointer', 'closest' or your own function
+  collision: 'pointer',
 
-  // Optional: Enable touch support
+  // 'pointer' = mouse and pen, 'touch' = touch pointers,
+  // 'keyboard' loads the keyboard sensor
   sensors: ['pointer', 'touch', 'keyboard']
 })
 
-// Register event handlers
+// Register event handlers (each call returns an unsubscribe function)
 kernel.on('drag:start', (event) => {
   console.log('Drag started:', event.draggable.id)
 })
 
 kernel.on('drag:end', (event) => {
-  console.log('Drag ended:', event.draggable.id)
+  console.log('Drag ended:', event.draggable.id, 'on', event.droppable?.id ?? 'nothing')
 })`
 
-const draggableExample = `// Registering a draggable element
-const draggable = kernel.registerDraggable({
+const draggableExample = `// Make an element draggable
+const draggable = kernel.draggable(document.getElementById('my-draggable')!, {
   id: 'item-1',
-  element: document.getElementById('my-draggable'),
   data: {
     type: 'task',
     priority: 'high'
-  }
+  },
+  // Start dragging only after the pointer moved 5px, so clicks still work
+  distance: 5
 })
 
 // Later, unregister when done
 draggable.destroy()`
 
-const droppableExample = `// Registering a droppable zone
-const droppable = kernel.registerDroppable({
+const droppableExample = `// Make an element a drop zone
+const droppable = kernel.droppable(document.getElementById('drop-zone')!, {
   id: 'zone-1',
-  element: document.getElementById('drop-zone'),
-  accept: (draggable) => {
-    // Only accept 'task' type draggables
-    return draggable.data?.type === 'task'
-  },
+  // Only accept 'task' draggables (a type string or an array of types works too)
+  accept: (draggable) => draggable.data.type === 'task',
   data: {
     column: 'done'
+  },
+  overClass: 'is-over',
+  onDrop: (event) => {
+    console.log(\`\${event.draggable.id} dropped on \${event.droppable.id}\`)
   }
 })`
 
-const sensorExample = `import { createKernel, PointerSensor, TouchSensor, KeyboardSensor } from '@oxog/dragkit'
+const sortableExample = `// <ul id="todo">
+//   <li data-item-id="task-1">Task 1</li>
+//   <li data-item-id="task-2">Task 2</li>
+//   <li data-item-id="task-3">Task 3</li>
+// </ul>
+const list = kernel.sortable(document.getElementById('todo')!, {
+  id: 'todo-list',
+  items: ['task-1', 'task-2', 'task-3'],
+  direction: 'vertical',
+  // Lists with the same group exchange items (onAdd / onRemove)
+  group: 'tasks',
+  onSortEnd: (event) => {
+    // The DOM order is already updated
+    console.log('New order:', event.items)
+  }
+})
 
-const kernel = createKernel({
-  sensors: [
-    // Mouse/trackpad support
-    PointerSensor,
+list.getItems() // current order`
 
-    // Touch device support with delay
-    [TouchSensor, { activationDelay: 200 }],
+const sensorExample = `import { createDragKit } from '@oxog/dragkit'
 
-    // Keyboard navigation
-    KeyboardSensor
-  ]
+const kernel = await createDragKit({
+  sensors: ['pointer', 'touch', 'keyboard']
+})
+
+// On touch screens, require a 200ms press before a drag starts;
+// moving the finger earlier aborts the drag
+kernel.draggable(document.querySelector<HTMLElement>('.card')!, {
+  id: 'card-1',
+  delay: 200
 })`
 
 export function CoreConcepts() {
@@ -87,14 +107,15 @@ export function CoreConcepts() {
 
       <Callout type="info" title="Framework Adapters">
         When using React, Vue, or Svelte, the framework adapters create and
-        manage the kernel for you. You typically don't need to interact with
-        it directly.
+        manage the kernel for you. In React, <code>useDragKit()</code> returns
+        it if you need it.
       </Callout>
 
       <h2>Draggables</h2>
       <p>
         A <strong>Draggable</strong> is any element that can be picked up and
-        moved. Each draggable has a unique ID and can carry custom data.
+        moved. Each draggable has a unique ID and can carry custom data. While
+        it is dragged, DragKit moves the element with a CSS transform.
       </p>
 
       <CodeBlock
@@ -104,13 +125,17 @@ export function CoreConcepts() {
         showLineNumbers
       />
 
-      <h3>Draggable Properties</h3>
+      <h3>Draggable Options</h3>
       <ul>
         <li><code>id</code> - Unique identifier for the draggable</li>
-        <li><code>element</code> - The DOM element to make draggable</li>
-        <li><code>data</code> - Custom data attached to the draggable</li>
+        <li><code>data</code> - Custom data; <code>data.type</code> is matched against a drop zone's <code>accept</code></li>
         <li><code>disabled</code> - Whether dragging is disabled</li>
-        <li><code>handle</code> - Optional handle selector</li>
+        <li><code>handle</code> - Selector or element that starts the drag</li>
+        <li><code>axis</code> - <code>'x'</code>, <code>'y'</code> or <code>'both'</code></li>
+        <li><code>bounds</code> - Keep the item inside <code>'parent'</code>, <code>'window'</code>, an element or a rect</li>
+        <li><code>delay</code> / <code>distance</code> - Press time (ms) or movement (px) before a pointer drag starts</li>
+        <li><code>dragClass</code> - Class added while the element is dragged</li>
+        <li><code>onDragStart</code>, <code>onDragMove</code>, <code>onDragEnd</code>, <code>onDragCancel</code> - Per-item callbacks</li>
       </ul>
 
       <h2>Droppables</h2>
@@ -126,19 +151,40 @@ export function CoreConcepts() {
         showLineNumbers
       />
 
-      <h3>Droppable Properties</h3>
+      <h3>Droppable Options</h3>
       <ul>
         <li><code>id</code> - Unique identifier for the droppable</li>
-        <li><code>element</code> - The DOM element for the drop zone</li>
-        <li><code>accept</code> - Filter function or type names</li>
+        <li><code>accept</code> - A type, an array of types (matched against the draggable's <code>data.type</code>) or a function</li>
         <li><code>data</code> - Custom data for the droppable</li>
         <li><code>disabled</code> - Whether dropping is disabled</li>
+        <li><code>activeClass</code> / <code>overClass</code> - Classes added while an accepted item is dragged / is over the zone</li>
+        <li><code>onDragEnter</code>, <code>onDragOver</code>, <code>onDragLeave</code>, <code>onDrop</code> - Callbacks</li>
       </ul>
+
+      <h2>Sortable Lists</h2>
+      <p>
+        Without a framework, <code>kernel.sortable()</code> turns a container
+        into a sortable list. Its items are the child elements whose{' '}
+        <code>data-item-id</code> matches an entry in <code>items</code>.
+        Neighbours move aside while dragging; on drop DragKit updates{' '}
+        <code>items</code> and the DOM order and emits <code>sort:end</code>.{' '}
+        <code>kernel.sortableGrid()</code> does the same for grids (with a{' '}
+        <code>columns</code> option).
+      </p>
+
+      <CodeBlock
+        code={sortableExample}
+        language="typescript"
+        filename="sortable.ts"
+        showLineNumbers
+      />
 
       <h2>Sensors</h2>
       <p>
         <strong>Sensors</strong> detect user input and trigger drag operations.
-        DragKit includes sensors for mouse, touch, and keyboard.
+        Choose them with the <code>sensors</code> option. Activation settings
+        such as <code>delay</code> and <code>distance</code> are set per
+        draggable.
       </p>
 
       <CodeBlock
@@ -151,58 +197,72 @@ export function CoreConcepts() {
       <h3>Available Sensors</h3>
       <ul>
         <li>
-          <strong>PointerSensor</strong> - Handles mouse and trackpad input
+          <strong><code>'pointer'</code></strong> - Mouse and pen input through
+          Pointer Events; Escape cancels a drag
         </li>
         <li>
-          <strong>TouchSensor</strong> - Optimized for touch devices with
-          configurable delay to distinguish from scrolling
+          <strong><code>'touch'</code></strong> - Touch pointers, also handled by
+          the pointer sensor
         </li>
         <li>
-          <strong>KeyboardSensor</strong> - Enables keyboard-based dragging
-          for accessibility
+          <strong><code>'keyboard'</code></strong> - Space/Enter picks an item
+          up, arrow keys move it, Space/Enter drops, Escape cancels. Also
+          available as <code>keyboardSensor()</code> from{' '}
+          <code>@oxog/dragkit/plugins</code>. The React{' '}
+          <code>DragProvider</code> enables it by default.
         </li>
       </ul>
 
       <Callout type="tip" title="Custom Sensors">
-        You can create custom sensors for special input devices or gestures.
-        See the Advanced guide for details.
+        A custom sensor implements the <code>Sensor</code> interface (
+        <code>attach</code>, <code>detach</code>, <code>activate</code>, ...)
+        and is added with <code>kernel.addSensor(sensor)</code>.
       </Callout>
 
       <h2>Collision Detection</h2>
       <p>
         Collision detection determines which droppable a draggable is over.
-        DragKit provides several algorithms:
+        Set it with the <code>collision</code> option or{' '}
+        <code>kernel.setCollisionAlgorithm()</code>:
       </p>
 
       <ul>
         <li>
-          <strong>closest-center</strong> - Finds the droppable whose center
-          is closest to the draggable's center
+          <strong><code>'rectangle'</code></strong> - The first droppable that
+          overlaps the dragged element (the kernel default)
         </li>
         <li>
-          <strong>closest-corner</strong> - Uses corner distance for
-          rectangular layouts
+          <strong><code>'center'</code></strong> - The droppable that contains
+          the dragged element's center
         </li>
         <li>
-          <strong>rect-intersection</strong> - Based on overlapping area
+          <strong><code>'pointer'</code></strong> - The innermost droppable under
+          the pointer (the React <code>DragProvider</code> default)
         </li>
         <li>
-          <strong>pointer-within</strong> - Based on pointer position only
+          <strong><code>'closest'</code></strong> - The droppable whose center is
+          closest to the pointer
+        </li>
+        <li>
+          <strong>A function</strong> -{' '}
+          <code>(draggable, droppables) =&gt; droppable | null</code>
         </li>
       </ul>
 
       <h2>Event System</h2>
       <p>
-        DragKit uses a publish-subscribe event system. Events are emitted
-        at each stage of a drag operation:
+        DragKit uses a publish-subscribe event system. Subscribe with{' '}
+        <code>kernel.on(type, handler)</code>:
       </p>
 
       <ul>
         <li><code>drag:start</code> - Drag operation begins</li>
         <li><code>drag:move</code> - Draggable is moving</li>
-        <li><code>drag:over</code> - Hovering over a droppable</li>
-        <li><code>drag:leave</code> - Left a droppable</li>
-        <li><code>drag:end</code> - Drop completed or cancelled</li>
+        <li><code>drag:over</code> - The droppable under the item changed (or <code>null</code>)</li>
+        <li><code>drag:enter</code> / <code>drag:leave</code> - Entered / left a droppable</li>
+        <li><code>drag:end</code> - Item released; <code>droppable</code> is the target or <code>null</code></li>
+        <li><code>drag:cancel</code> - Drag cancelled (Escape, window blur)</li>
+        <li><code>sort:start</code>, <code>sort:move</code>, <code>sort:end</code>, <code>sort:add</code>, <code>sort:remove</code> - Sortable lists</li>
       </ul>
     </article>
   )
