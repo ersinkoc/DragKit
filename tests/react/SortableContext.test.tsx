@@ -150,7 +150,7 @@ describe('SortableContext', () => {
       expect(() => {
         const { result } = renderHook(() => useSortableContext())
         // Access result to trigger error
-        result.current
+        return result.current
       }).toThrow('useSortableContext must be used within a SortableContext')
     })
   })
