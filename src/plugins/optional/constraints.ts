@@ -192,7 +192,7 @@ export function constraints(): Plugin & { api?: ConstraintsAPI } {
     install(kernel: Kernel) {
       instance = new ConstraintsImpl(kernel)
       instance.attach()
-      ;(this as any).api = instance
+      ;(this as { api?: unknown }).api = instance
     },
 
     uninstall() {

@@ -26,7 +26,7 @@ describe('Auto-scroll Plugin', () => {
   })
 
   afterEach(() => {
-    plugin.uninstall()
+    void plugin.uninstall()
   })
 
   describe('plugin metadata', () => {
@@ -49,12 +49,12 @@ describe('Auto-scroll Plugin', () => {
     })
 
     it('should uninstall without error', () => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       expect(() => plugin.uninstall()).not.toThrow()
     })
 
     it('should subscribe to drag events on install', () => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
 
       expect(mockKernel.on).toHaveBeenCalledWith('drag:move', expect.any(Function))
       expect(mockKernel.on).toHaveBeenCalledWith('drag:end', expect.any(Function))
@@ -64,7 +64,7 @@ describe('Auto-scroll Plugin', () => {
 
   describe('API', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should expose API', () => {
@@ -115,7 +115,7 @@ describe('Auto-scroll Plugin', () => {
         rafCallback = null
       })
 
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should schedule scroll on drag move', () => {
@@ -176,45 +176,45 @@ describe('Auto-scroll Plugin', () => {
   describe('options', () => {
     it('should use custom speed', () => {
       const customPlugin = autoScroll({ speed: 25 })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
       expect(customPlugin.api).toBeDefined()
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should use custom threshold', () => {
       const customPlugin = autoScroll({ threshold: 100 })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
       expect(customPlugin.api).toBeDefined()
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should disable window scrolling', () => {
       const customPlugin = autoScroll({ scrollWindow: false })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
       expect(customPlugin.api).toBeDefined()
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should use custom scrollable elements', () => {
       const element = document.createElement('div')
       const customPlugin = autoScroll({ scrollableElements: [element] })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
       expect(customPlugin.api).toBeDefined()
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should use custom acceleration', () => {
       const customPlugin = autoScroll({ acceleration: 2 })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
       expect(customPlugin.api).toBeDefined()
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should use custom maxSpeed', () => {
       const customPlugin = autoScroll({ maxSpeed: 100 })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
       expect(customPlugin.api).toBeDefined()
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
   })
 
@@ -244,7 +244,7 @@ describe('Auto-scroll Plugin', () => {
         rafCallback = null
       })
 
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should scroll up when near top edge', () => {
@@ -388,7 +388,7 @@ describe('Auto-scroll Plugin', () => {
       document.body.appendChild(scrollableDiv)
 
       const autoPlugin = autoScroll({ scrollableElements: 'auto' })
-      autoPlugin.install(mockKernel)
+      void autoPlugin.install(mockKernel)
 
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({ position: { x: 10, y: 10 } })
@@ -401,7 +401,7 @@ describe('Auto-scroll Plugin', () => {
       expect(autoPlugin.api).toBeDefined()
 
       document.body.removeChild(scrollableDiv)
-      autoPlugin.uninstall()
+      void autoPlugin.uninstall()
     })
 
     it('should scroll custom scrollable elements', () => {
@@ -423,7 +423,7 @@ describe('Auto-scroll Plugin', () => {
         scrollableElements: [scrollableDiv],
         scrollWindow: false
       })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({ position: { x: 10, y: 10 } })
@@ -435,7 +435,7 @@ describe('Auto-scroll Plugin', () => {
 
       // Verify the element was scrolled
       expect(scrollableDiv.scrollTop).not.toBe(0)
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should handle non-scrollable elements in auto mode', () => {
@@ -449,7 +449,7 @@ describe('Auto-scroll Plugin', () => {
       document.body.appendChild(nonScrollableDiv)
 
       const autoPlugin = autoScroll({ scrollableElements: 'auto' })
-      autoPlugin.install(mockKernel)
+      void autoPlugin.install(mockKernel)
 
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({ position: { x: 50, y: 50 } })
@@ -460,7 +460,7 @@ describe('Auto-scroll Plugin', () => {
       }
 
       document.body.removeChild(nonScrollableDiv)
-      autoPlugin.uninstall()
+      void autoPlugin.uninstall()
     })
 
     it('should detect horizontally scrollable elements', () => {
@@ -475,7 +475,7 @@ describe('Auto-scroll Plugin', () => {
       document.body.appendChild(scrollableDiv)
 
       const autoPlugin = autoScroll({ scrollableElements: 'auto' })
-      autoPlugin.install(mockKernel)
+      void autoPlugin.install(mockKernel)
 
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({ position: { x: 10, y: 100 } })
@@ -486,7 +486,7 @@ describe('Auto-scroll Plugin', () => {
       }
 
       document.body.removeChild(scrollableDiv)
-      autoPlugin.uninstall()
+      void autoPlugin.uninstall()
     })
   })
 })

@@ -51,7 +51,7 @@ describe('Keyboard Sensor Plugin', () => {
   })
 
   afterEach(() => {
-    plugin.uninstall()
+    void plugin.uninstall()
     document.body.removeChild(container)
   })
 
@@ -75,19 +75,19 @@ describe('Keyboard Sensor Plugin', () => {
     })
 
     it('should uninstall without error', () => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       expect(() => plugin.uninstall()).not.toThrow()
     })
 
     it('should create announcer element on install', () => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       const announcer = document.querySelector('[role="status"]')
       expect(announcer).not.toBeNull()
     })
 
     it('should remove announcer element on uninstall', () => {
-      plugin.install(mockKernel)
-      plugin.uninstall()
+      void plugin.install(mockKernel)
+      void plugin.uninstall()
       const announcer = document.querySelector('[role="status"]')
       expect(announcer).toBeNull()
     })
@@ -95,7 +95,7 @@ describe('Keyboard Sensor Plugin', () => {
 
   describe('API', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should expose API', () => {
@@ -115,7 +115,7 @@ describe('Keyboard Sensor Plugin', () => {
 
   describe('keyboard events', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       draggableElement.focus()
     })
 
@@ -194,10 +194,10 @@ describe('Keyboard Sensor Plugin', () => {
   describe('options', () => {
     it('should use custom move distance', () => {
       const customPlugin = keyboardSensor({ moveDistance: 25 })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       expect(customPlugin.api!.getMoveDistance()).toBe(25)
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should use custom keyboard codes', () => {
@@ -206,7 +206,7 @@ describe('Keyboard Sensor Plugin', () => {
           start: ['KeyD']
         }
       })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       draggableElement.focus()
       draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', bubbles: true }))
@@ -217,13 +217,13 @@ describe('Keyboard Sensor Plugin', () => {
         })
       )
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
   })
 
   describe('arrow key movement', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       draggableElement.focus()
       // Start drag first
       draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }))
@@ -285,7 +285,7 @@ describe('Keyboard Sensor Plugin', () => {
           onDragEnd
         }
       })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       draggableElement.focus()
 
@@ -304,7 +304,7 @@ describe('Keyboard Sensor Plugin', () => {
       draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }))
       expect(onDragEnd).toHaveBeenCalled()
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should update announcer text content', () => {
@@ -313,7 +313,7 @@ describe('Keyboard Sensor Plugin', () => {
           onDragStart: (draggable) => `Picked up ${draggable.id}`
         }
       })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       draggableElement.focus()
       draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }))
@@ -322,13 +322,13 @@ describe('Keyboard Sensor Plugin', () => {
       expect(announcers).toHaveLength(1)
       expect(announcers[0]?.textContent).toBe('Picked up test-drag')
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
   })
 
   describe('edge cases', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should not start drag if no draggable element', () => {

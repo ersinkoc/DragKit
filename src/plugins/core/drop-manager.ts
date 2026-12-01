@@ -178,7 +178,7 @@ export const dropManagerPlugin: Plugin & { api?: DropManagerAPI } = {
 
   install(kernel: Kernel) {
     const manager = new DropManager(kernel)
-    this.api = manager as any
+    this.api = manager as never
     let highlighted: DroppableInstance[] = []
 
     // activeClass marks every zone that accepts the item being dragged.

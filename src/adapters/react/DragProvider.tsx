@@ -1,9 +1,10 @@
 /**
  * DragKit React Provider
  */
-import React, { useEffect, useState, useMemo } from 'react'
+import type React from 'react';
+import { useEffect, useState, useMemo } from 'react'
 import { DragKitContext, type DragKitContextValue } from './context'
-import { DragKitKernel, createDragKit } from '../../kernel'
+import { type DragKitKernel, createDragKit } from '../../kernel'
 import { keyboardSensor } from '../../plugins/optional/keyboard-sensor'
 import type {
   KernelOptions,
@@ -91,14 +92,15 @@ export function DragProvider({
       }
     }
 
-    initKernel()
+    void initKernel()
 
     return () => {
       mounted = false
       if (kernelInstance) {
-        kernelInstance.destroy()
+        void kernelInstance.destroy()
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 1.x: the kernel is created once on mount
   }, [])
 
   // Subscribe to events

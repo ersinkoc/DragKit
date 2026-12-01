@@ -47,7 +47,7 @@ describe('Pointer Sensor Plugin', () => {
 
   afterEach(() => {
     document.body.removeChild(container)
-    pointerSensorPlugin.uninstall()
+    void pointerSensorPlugin.uninstall()
   })
 
   describe('plugin metadata', () => {
@@ -70,14 +70,14 @@ describe('Pointer Sensor Plugin', () => {
     })
 
     it('should uninstall without error', () => {
-      pointerSensorPlugin.install(mockKernel)
+      void pointerSensorPlugin.install(mockKernel)
       expect(() => pointerSensorPlugin.uninstall()).not.toThrow()
     })
   })
 
   describe('pointer events', () => {
     beforeEach(() => {
-      pointerSensorPlugin.install(mockKernel)
+      void pointerSensorPlugin.install(mockKernel)
     })
 
     it('should emit drag:start on pointerdown', () => {

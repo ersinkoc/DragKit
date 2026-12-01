@@ -2,7 +2,7 @@
  * useDraggable Hook
  * Makes an element draggable
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useDragKitContext } from './context'
 import type {
   DraggableInstance,
@@ -48,8 +48,8 @@ export interface UseDraggableReturn {
 
   /** Event listeners to spread on the draggable element */
   listeners: {
-    onPointerDown: (e: React.PointerEvent) => void
-    onKeyDown: (e: React.KeyboardEvent) => void
+    onPointerDown: (e: ReactPointerEvent) => void
+    onKeyDown: (e: ReactKeyboardEvent) => void
   }
 
   /** Current transform (position offset) */
@@ -154,7 +154,7 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
 
   // Keyboard handler for accessibility
   const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
+    (e: ReactKeyboardEvent) => {
       if (disabled || e.target !== e.currentTarget) return
 
       if (e.key === 'Enter' || e.key === ' ') {
@@ -168,7 +168,7 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
 
   // Pointer down handler
   const handlePointerDown = useCallback(
-    (_e: React.PointerEvent) => {
+    (_e: ReactPointerEvent) => {
       // The sensor attached to the element will handle this
     },
     []

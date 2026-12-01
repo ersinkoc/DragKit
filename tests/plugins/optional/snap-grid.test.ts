@@ -31,7 +31,7 @@ describe('Snap Grid Plugin', () => {
       getElement: vi.fn().mockReturnValue(element),
       setTransform: vi.fn(),
       resetTransform: vi.fn()
-    } as DraggableInstance
+    }
 
     mockKernel = {
       emit: vi.fn(),
@@ -46,7 +46,7 @@ describe('Snap Grid Plugin', () => {
   })
 
   afterEach(() => {
-    plugin.uninstall()
+    void plugin.uninstall()
   })
 
   describe('plugin metadata', () => {
@@ -69,14 +69,14 @@ describe('Snap Grid Plugin', () => {
     })
 
     it('should uninstall without error', () => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       expect(() => plugin.uninstall()).not.toThrow()
     })
   })
 
   describe('API', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should expose API', () => {
@@ -137,7 +137,7 @@ describe('Snap Grid Plugin', () => {
 
   describe('snap behavior', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should snap transform on drag move', () => {
@@ -171,7 +171,7 @@ describe('Snap Grid Plugin', () => {
   describe('options', () => {
     it('should use custom size', () => {
       const customPlugin = snapGrid({ size: 50 })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       ;(mockDraggable.getTransform as ReturnType<typeof vi.fn>).mockReturnValue({ x: 30, y: 70 })
 
@@ -185,12 +185,12 @@ describe('Snap Grid Plugin', () => {
       // 30 -> 50, 70 -> 50
       expect(mockDraggable.setTransform).toHaveBeenCalledWith({ x: 50, y: 50 })
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should use separate x and y sizes', () => {
       const customPlugin = snapGrid({ x: 25, y: 50 })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       ;(mockDraggable.getTransform as ReturnType<typeof vi.fn>).mockReturnValue({ x: 12, y: 30 })
 
@@ -204,12 +204,12 @@ describe('Snap Grid Plugin', () => {
       // 12 -> 0 or 25, 30 -> 50
       expect(mockDraggable.setTransform).toHaveBeenCalled()
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should show grid on drag start if enabled', () => {
       const customPlugin = snapGrid({ showGrid: true })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       if (eventHandlers['drag:start']) {
         eventHandlers['drag:start']({ draggable: mockDraggable })
@@ -218,12 +218,12 @@ describe('Snap Grid Plugin', () => {
       const gridOverlay = document.querySelector('[style*="position: fixed"]')
       expect(gridOverlay).not.toBeNull()
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should hide grid on drag end', () => {
       const customPlugin = snapGrid({ showGrid: true })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       if (eventHandlers['drag:start']) {
         eventHandlers['drag:start']({ draggable: mockDraggable })
@@ -235,7 +235,7 @@ describe('Snap Grid Plugin', () => {
       const gridOverlay = document.querySelector('[style*="position: fixed"]')
       expect(gridOverlay).toBeNull()
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
   })
 })

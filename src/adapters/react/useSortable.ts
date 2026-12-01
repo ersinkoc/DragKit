@@ -2,7 +2,7 @@
  * useSortable Hook
  * Makes an element both draggable and droppable for sortable lists
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useDragKitContext } from './context'
 import { useSortableContext } from './SortableContext'
 import { sortableSlot } from '../../utils/geometry'
@@ -60,8 +60,8 @@ export interface UseSortableReturn {
 
   /** Event listeners to spread on the sortable element */
   listeners: {
-    onPointerDown: (e: React.PointerEvent) => void
-    onKeyDown: (e: React.KeyboardEvent) => void
+    onPointerDown: (e: ReactPointerEvent) => void
+    onKeyDown: (e: ReactKeyboardEvent) => void
   }
 
   /** Current transform (position offset) */
@@ -272,7 +272,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
 
   // Keyboard handler for accessibility
   const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
+    (e: ReactKeyboardEvent) => {
       if (disabled || e.target !== e.currentTarget) return
 
       if (e.key === 'Enter' || e.key === ' ') {
@@ -285,7 +285,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
 
   // Pointer down handler
   const handlePointerDown = useCallback(
-    (_e: React.PointerEvent) => {
+    (_e: ReactPointerEvent) => {
       // The sensor will handle activation
     },
     []

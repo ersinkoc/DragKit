@@ -29,7 +29,7 @@ describe('Drag Devtools Plugin', () => {
       getElement: vi.fn().mockReturnValue(document.createElement('div')),
       setTransform: vi.fn(),
       resetTransform: vi.fn()
-    } as DraggableInstance
+    }
 
     const mockDroppable: DroppableInstance = {
       id: 'drop-1',
@@ -46,7 +46,7 @@ describe('Drag Devtools Plugin', () => {
       getId: vi.fn().mockReturnValue('drop-1'),
       getElement: vi.fn().mockReturnValue(document.createElement('div')),
       setOver: vi.fn()
-    } as DroppableInstance
+    }
 
     const draggables = new Map([['drag-1', mockDraggable]])
     const droppables = new Map([['drop-1', mockDroppable]])
@@ -67,7 +67,7 @@ describe('Drag Devtools Plugin', () => {
   })
 
   afterEach(() => {
-    plugin.uninstall()
+    void plugin.uninstall()
     // Clean up any panel elements
     document.querySelectorAll('[data-devtools-panel]').forEach(el => el.remove())
   })
@@ -92,14 +92,14 @@ describe('Drag Devtools Plugin', () => {
     })
 
     it('should uninstall without error', () => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       expect(() => plugin.uninstall()).not.toThrow()
     })
   })
 
   describe('API', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should expose API', () => {
@@ -144,7 +144,7 @@ describe('Drag Devtools Plugin', () => {
 
   describe('event logging', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should log drag:start events', () => {
@@ -180,26 +180,26 @@ describe('Drag Devtools Plugin', () => {
   describe('options', () => {
     it('should auto-show if specified', () => {
       const customPlugin = dragDevtools({ autoShow: true })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       expect(customPlugin.api!.isVisible()).toBe(true)
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should use custom position', () => {
       const customPlugin = dragDevtools({ position: 'top-left' })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
       customPlugin.api!.show()
 
       expect(customPlugin.api!.isVisible()).toBe(true)
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should limit log entries', () => {
       const customPlugin = dragDevtools({ maxLogEntries: 5 })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       // Add more than 5 events
       for (let i = 0; i < 10; i++) {
@@ -217,13 +217,13 @@ describe('Drag Devtools Plugin', () => {
       const log = customPlugin.api!.getEventLog()
       expect(log.length).toBeLessThanOrEqual(5)
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
   })
 
   describe('keyboard shortcut', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should toggle panel on Ctrl+Shift+D', () => {
@@ -240,7 +240,7 @@ describe('Drag Devtools Plugin', () => {
 
   describe('panel rendering', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should render event entries in panel when visible', () => {
@@ -393,32 +393,32 @@ describe('Drag Devtools Plugin', () => {
   describe('position options', () => {
     it('should use top-right position', () => {
       const customPlugin = dragDevtools({ position: 'top-right' })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
       customPlugin.api!.show()
 
       const panel = document.querySelector('[data-devtools-panel]') as HTMLElement
       expect(panel.style.cssText).toContain('top')
       expect(panel.style.cssText).toContain('right')
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should use bottom-left position', () => {
       const customPlugin = dragDevtools({ position: 'bottom-left' })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
       customPlugin.api!.show()
 
       const panel = document.querySelector('[data-devtools-panel]') as HTMLElement
       expect(panel.style.cssText).toContain('bottom')
       expect(panel.style.cssText).toContain('left')
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
   })
 
   describe('data sanitization', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should sanitize event data with null values', () => {

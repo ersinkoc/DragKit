@@ -15,7 +15,7 @@ describe('Touch Sensor Plugin', () => {
   })
 
   afterEach(() => {
-    touchSensorPlugin.uninstall()
+    void touchSensorPlugin.uninstall()
   })
 
   describe('plugin metadata', () => {
@@ -38,7 +38,7 @@ describe('Touch Sensor Plugin', () => {
     })
 
     it('should uninstall without error', () => {
-      touchSensorPlugin.install(mockKernel)
+      void touchSensorPlugin.install(mockKernel)
       expect(() => touchSensorPlugin.uninstall()).not.toThrow()
     })
   })
@@ -47,7 +47,7 @@ describe('Touch Sensor Plugin', () => {
     it('should create sensor with touch type', () => {
       // The plugin creates an internal TouchSensor instance
       // We test through the plugin interface
-      touchSensorPlugin.install(mockKernel)
+      void touchSensorPlugin.install(mockKernel)
       // If installation succeeds, the sensor was created
       expect(touchSensorPlugin.name).toBe('touch-sensor')
     })

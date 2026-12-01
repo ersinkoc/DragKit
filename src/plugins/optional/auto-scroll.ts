@@ -233,7 +233,7 @@ export function autoScroll(options: AutoScrollOptions = {}): Plugin & { api?: Au
     install(kernel: Kernel) {
       instance = new AutoScrollImpl(kernel, options)
       instance.attach()
-      ;(this as any).api = instance
+      ;(this as { api?: unknown }).api = instance
     },
 
     uninstall() {

@@ -199,7 +199,7 @@ export const dragManagerPlugin: Plugin & { api?: DragManagerAPI } = {
 
   install(kernel: Kernel) {
     const manager = new DragManager(kernel)
-    this.api = manager as any
+    this.api = manager as never
     let cursor: string | null = null
 
     // Listen to drag events

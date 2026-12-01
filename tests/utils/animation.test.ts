@@ -23,7 +23,7 @@ function createRect(left: number, top: number, width: number = 100, height: numb
     x: left,
     y: top,
     toJSON: () => ({})
-  } as DOMRect
+  }
 }
 
 describe('Animation Utilities', () => {

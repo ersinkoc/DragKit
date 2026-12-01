@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest'
 import { renderHook, act, waitFor, cleanup } from '@testing-library/react'
-import React from 'react'
+import type React from 'react'
 import { DragProvider, useDroppable } from '../../src/adapters/react'
 
 // Cleanup after each test

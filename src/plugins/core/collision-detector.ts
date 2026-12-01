@@ -136,7 +136,7 @@ export const collisionDetectorPlugin: Plugin & { api?: CollisionDetectorAPI } = 
   type: 'core',
 
   install(kernel: Kernel) {
-    this.api = new CollisionDetector(kernel) as any
+    this.api = new CollisionDetector(kernel) as never
   },
 
   uninstall() {

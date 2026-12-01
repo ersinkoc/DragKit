@@ -354,7 +354,7 @@ export function keyboardSensor(options: KeyboardSensorOptions = {}): Plugin & { 
     install(kernel: Kernel) {
       sensorInstance = new KeyboardSensorImpl(kernel, options)
       sensorInstance.attach(kernel)
-      ;(this as any).api = sensorInstance
+      ;(this as { api?: unknown }).api = sensorInstance
     },
 
     uninstall() {

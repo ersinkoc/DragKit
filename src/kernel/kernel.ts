@@ -136,7 +136,7 @@ export class DragKitKernel implements Kernel {
 
   getDraggables(): Map<string, DraggableInstance> {
     const dragManager = this.getPlugin<typeof dragManagerPlugin>('drag-manager')
-    return dragManager?.api?.getAll() ?? new Map()
+    return dragManager?.api?.getAll() ?? new Map<string, DraggableInstance>()
   }
 
   /* ============================
@@ -158,7 +158,7 @@ export class DragKitKernel implements Kernel {
 
   getDroppables(): Map<string, DroppableInstance> {
     const dropManager = this.getPlugin<typeof dropManagerPlugin>('drop-manager')
-    return dropManager?.api?.getAll() ?? new Map()
+    return dropManager?.api?.getAll() ?? new Map<string, DroppableInstance>()
   }
 
   /* ============================
@@ -249,10 +249,12 @@ export class DragKitKernel implements Kernel {
      PLUGIN MANAGEMENT
      ============================ */
 
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises -- the public Kernel interface declares void (1.x); the promise is still returned
   async register(plugin: Plugin): Promise<void> {
     await this.pluginRegistry.register(plugin)
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises -- the public Kernel interface declares void (1.x); the promise is still returned
   async unregister(pluginName: string): Promise<void> {
     await this.pluginRegistry.unregister(pluginName)
   }
@@ -274,7 +276,7 @@ export class DragKitKernel implements Kernel {
     const hookName = this.getHookNameFromEvent(event.type)
     if (hookName) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      this.pluginRegistry.runHook(hookName as any, event as any)
+      this.pluginRegistry.runHook(hookName as any, event)
     }
 
     // Emit event to subscribers
@@ -332,6 +334,7 @@ export class DragKitKernel implements Kernel {
      LIFECYCLE
      ============================ */
 
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises -- the public Kernel interface declares void (1.x); the promise is still returned
   async destroy(): Promise<void> {
     for (const sensor of this.sensors) sensor.detach()
     this.sensors = []

@@ -17,7 +17,7 @@ function createRect(left: number, top: number, width: number, height: number): D
     x: left,
     y: top,
     toJSON: () => ({})
-  } as DOMRect
+  }
 }
 
 // Helper to create mock draggable
@@ -41,7 +41,7 @@ function createMockDraggable(rect: DOMRect): DraggableInstance {
     getElement: vi.fn().mockReturnValue(element),
     setTransform: vi.fn(),
     resetTransform: vi.fn()
-  } as DraggableInstance
+  }
 }
 
 // Helper to create mock droppable
@@ -63,7 +63,7 @@ function createMockDroppable(id: string, rect: DOMRect): DroppableInstance {
     getId: vi.fn().mockReturnValue(id),
     getElement: vi.fn().mockReturnValue(element),
     setOver: vi.fn()
-  } as DroppableInstance
+  }
 }
 
 describe('Collision Detector Plugin', () => {
@@ -72,7 +72,7 @@ describe('Collision Detector Plugin', () => {
 
   beforeEach(() => {
     mockKernel = {} as Kernel
-    collisionDetectorPlugin.install(mockKernel)
+    void collisionDetectorPlugin.install(mockKernel)
     api = collisionDetectorPlugin.api
   })
 
@@ -232,7 +232,7 @@ describe('Collision Detector Plugin', () => {
 
     it('should default to rectangle', () => {
       // Fresh install
-      collisionDetectorPlugin.install(mockKernel)
+      void collisionDetectorPlugin.install(mockKernel)
       api = collisionDetectorPlugin.api
       expect(api.getAlgorithm()).toBe('rectangle')
     })

@@ -239,7 +239,7 @@ export function multiDrag(options: MultiDragOptions = {}): Plugin & { api?: Mult
     install(kernel: Kernel) {
       instance = new MultiDragImpl(kernel, options)
       instance.attach()
-      ;(this as any).api = instance
+      ;(this as { api?: unknown }).api = instance
     },
 
     uninstall() {

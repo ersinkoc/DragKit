@@ -3,7 +3,7 @@
  * Developer tools for debugging drag and drop
  */
 
-import type { Plugin, Kernel } from '../../types'
+import type { Plugin, Kernel, EventType } from '../../types'
 
 export interface DevtoolsOptions {
   autoShow?: boolean
@@ -12,9 +12,20 @@ export interface DevtoolsOptions {
   shortcut?: string
 }
 
+/** The fields of drag and drop events that the log keeps */
+interface LoggedEventData {
+  type?: unknown
+  draggable?: { id?: unknown }
+  droppable?: { id?: unknown }
+  position?: unknown
+  delta?: unknown
+  dropped?: unknown
+}
+
 interface EventLogEntry {
   type: string
   timestamp: number
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public 1.x type
   data?: any
 }
 
@@ -52,7 +63,7 @@ class DevtoolsImpl implements DevtoolsAPI {
     const events = ['drag:start', 'drag:move', 'drag:end', 'drag:cancel', 'drop:enter', 'drop:leave', 'drop:drop']
 
     events.forEach(event => {
-      const unsub = this.kernel.on(event as any, (data: any) => {
+      const unsub = this.kernel.on(event as EventType, (data: unknown) => {
         this.logEvent(event, data)
       })
       this.unsubscribers.push(unsub)
@@ -119,11 +130,11 @@ class DevtoolsImpl implements DevtoolsAPI {
     return [...this.eventLog]
   }
 
-  private logEvent(type: string, data?: any): void {
+  private logEvent(type: string, data?: unknown): void {
     const entry: EventLogEntry = {
       type,
       timestamp: Date.now(),
-      data: this.sanitizeData(data)
+      data: this.sanitizeData(data as LoggedEventData | undefined)
     }
 
     this.eventLog.unshift(entry)
@@ -137,7 +148,7 @@ class DevtoolsImpl implements DevtoolsAPI {
     this.updatePanel()
   }
 
-  private sanitizeData(data: any): any {
+  private sanitizeData(data: LoggedEventData | undefined): Record<string, unknown> | undefined {
     if (!data) return undefined
 
     // Create a safe copy of the data
@@ -300,7 +311,7 @@ export function dragDevtools(options: DevtoolsOptions = {}): Plugin & { api?: De
     install(kernel: Kernel) {
       instance = new DevtoolsImpl(kernel, options)
       instance.attach()
-      ;(this as any).api = instance
+      ;(this as { api?: unknown }).api = instance
     },
 
     uninstall() {

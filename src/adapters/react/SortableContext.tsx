@@ -2,7 +2,8 @@
  * SortableContext Component
  * Provides context for sortable items within a container
  */
-import React, { createContext, useContext, useMemo } from 'react'
+import type React from 'react';
+import { createContext, useContext, useMemo } from 'react'
 import { DragKitContext } from './context'
 
 export type SortingStrategy = 'vertical' | 'horizontal' | 'grid'

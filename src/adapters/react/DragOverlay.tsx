@@ -2,7 +2,8 @@
  * DragOverlay Component
  * Renders a visual overlay during drag operations
  */
-import React, { useEffect, useState, useRef } from 'react'
+import type React from 'react';
+import { useEffect, useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useDragKitContext } from './context'
 import type { Position, Transform } from '../../types'

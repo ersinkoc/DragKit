@@ -10,7 +10,7 @@ describe('Drag Manager Plugin', () => {
   let kernel: DragKitKernel
 
   beforeEach(async () => {
-    kernel = await createDragKit() as DragKitKernel
+    kernel = await createDragKit()
   })
 
   describe('draggable registration', () => {

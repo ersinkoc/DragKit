@@ -37,7 +37,7 @@ describe('Nested Sortable Plugin', () => {
   })
 
   afterEach(() => {
-    plugin.uninstall()
+    void plugin.uninstall()
     document.body.removeChild(container)
   })
 
@@ -61,14 +61,14 @@ describe('Nested Sortable Plugin', () => {
     })
 
     it('should uninstall without error', () => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       expect(() => plugin.uninstall()).not.toThrow()
     })
   })
 
   describe('API', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should expose API', () => {
@@ -123,7 +123,7 @@ describe('Nested Sortable Plugin', () => {
     let instance: ReturnType<NonNullable<typeof plugin.api>['create']>
 
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       instance = plugin.api!.create(container, {
         id: 'nested-1',
         items: [
@@ -184,7 +184,7 @@ describe('Nested Sortable Plugin', () => {
     it('should call onCollapse callback', () => {
       const onCollapse = vi.fn()
 
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       const instance = plugin.api!.create(container, {
         id: 'nested-1',
         items: [{ id: 'item-1', children: ['item-1-1'] }],
@@ -199,7 +199,7 @@ describe('Nested Sortable Plugin', () => {
     it('should call onExpand callback', () => {
       const onExpand = vi.fn()
 
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       const instance = plugin.api!.create(container, {
         id: 'nested-1',
         items: [{ id: 'item-1', children: ['item-1-1'] }],
@@ -215,7 +215,7 @@ describe('Nested Sortable Plugin', () => {
 
   describe('indentation', () => {
     it('should apply indentation based on depth', () => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       plugin.api!.create(container, {
         id: 'nested-1',
         items: [
@@ -231,7 +231,7 @@ describe('Nested Sortable Plugin', () => {
 
   describe('manager API', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       plugin.api!.create(container, {
         id: 'nested-1',
         items: [
@@ -296,17 +296,17 @@ describe('Nested Sortable Plugin', () => {
 
       // Create new plugin without instances
       const newPlugin = nestedSortable()
-      newPlugin.install(mockKernel)
+      void newPlugin.install(mockKernel)
 
       expect(newPlugin.api!.canNest('any', 'any')).toBe(true)
 
-      newPlugin.uninstall()
+      void newPlugin.uninstall()
     })
   })
 
   describe('drag events', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should handle drag:end event', () => {
@@ -416,7 +416,7 @@ describe('Nested Sortable Plugin', () => {
 
   describe('collapse click handling', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should toggle collapse on click of collapse toggle', () => {
@@ -452,7 +452,7 @@ describe('Nested Sortable Plugin', () => {
 
   describe('visibility updates', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should hide children when collapsed', () => {
@@ -516,7 +516,7 @@ describe('Nested Sortable Plugin', () => {
 
   describe('nesting constraints', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should respect maxDepth constraint', () => {
@@ -571,7 +571,7 @@ describe('Nested Sortable Plugin', () => {
 
   describe('manager methods with no matching instances', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       plugin.api!.create(container, {
         id: 'nested-1',
         items: [{ id: 'item-1', children: [] }] // No children for item-1

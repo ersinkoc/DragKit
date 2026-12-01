@@ -12,6 +12,7 @@ import type {
   Kernel
 } from '../../types'
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- named public options type that consumers can extend
 export interface DragKitStoreOptions extends Partial<KernelOptions> {}
 
 export interface DragKitState {

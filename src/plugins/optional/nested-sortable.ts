@@ -391,7 +391,7 @@ export function nestedSortable(): Plugin & { api?: NestedSortableAPI } {
 
     install(kernel: Kernel) {
       manager = new NestedSortableManager(kernel)
-      ;(this as any).api = manager
+      ;(this as { api?: unknown }).api = manager
     },
 
     uninstall() {

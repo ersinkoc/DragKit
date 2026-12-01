@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The `@oxog/dragkit/react` declarations referred to `React.PointerEvent` and
+  `React.KeyboardEvent` through the `React` UMD global without importing it, so they
+  failed to type-check unless `@types/react` was loaded as a global type. They now
+  import `PointerEvent` and `KeyboardEvent` from `react` (same types).
+
+### Changed
+
+- `typesVersions` maps the subpaths (`plugins`, `react`, `vue`, `svelte`) to their
+  declarations for TypeScript's `node10` (`moduleResolution: "node"`) resolution.
+- `@types/react` is declared as an optional peer dependency (the `./react` declarations
+  import `react`).
+- `engines.node` is written `>=18` (was `>=18.0.0`; same range).
+
+### Internal
+
+- Tooling: adopted oxog-standard. Lint is ESLint 10 with typescript-eslint
+  recommended-type-checked (plus the React hooks rules for the React adapter); managed
+  CI (Node 18 to 26) and Trusted Publishing release workflow; packed-archive checks with
+  publint and Are The Types Wrong.
+
 ## [1.1.1] - 2026-12-01
 
 ### Fixed

@@ -91,7 +91,7 @@ describe('Constraints Plugin', () => {
       getElement: vi.fn().mockReturnValue(element),
       setTransform: vi.fn(),
       resetTransform: vi.fn()
-    } as DraggableInstance
+    }
 
     mockKernel = {
       emit: vi.fn(),
@@ -106,7 +106,7 @@ describe('Constraints Plugin', () => {
   })
 
   afterEach(() => {
-    plugin.uninstall()
+    void plugin.uninstall()
     document.body.removeChild(parentElement)
   })
 
@@ -130,14 +130,14 @@ describe('Constraints Plugin', () => {
     })
 
     it('should uninstall without error', () => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       expect(() => plugin.uninstall()).not.toThrow()
     })
   })
 
   describe('API', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should expose API', () => {
@@ -177,7 +177,7 @@ describe('Constraints Plugin', () => {
 
   describe('axis locking', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should lock to x-axis (only horizontal movement)', () => {
@@ -229,7 +229,7 @@ describe('Constraints Plugin', () => {
 
   describe('bounds constraints', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should constrain to window bounds', () => {
@@ -322,7 +322,7 @@ describe('Constraints Plugin', () => {
 
   describe('no constraints', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should not modify transform when no constraints set', () => {

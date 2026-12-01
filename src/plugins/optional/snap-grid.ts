@@ -171,7 +171,7 @@ export function snapGrid(options: SnapGridOptions = {}): Plugin & { api?: SnapGr
     install(kernel: Kernel) {
       instance = new SnapGridImpl(kernel, options)
       instance.attach()
-      ;(this as any).api = instance
+      ;(this as { api?: unknown }).api = instance
     },
 
     uninstall() {

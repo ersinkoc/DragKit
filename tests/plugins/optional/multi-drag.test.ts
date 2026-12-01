@@ -32,7 +32,7 @@ describe('Multi-drag Plugin', () => {
       getElement: vi.fn().mockReturnValue(element),
       setTransform: vi.fn(),
       resetTransform: vi.fn()
-    } as DraggableInstance
+    }
   }
 
   beforeEach(() => {
@@ -64,7 +64,7 @@ describe('Multi-drag Plugin', () => {
   })
 
   afterEach(() => {
-    plugin.uninstall()
+    void plugin.uninstall()
     document.body.removeChild(container)
   })
 
@@ -88,14 +88,14 @@ describe('Multi-drag Plugin', () => {
     })
 
     it('should uninstall without error', () => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
       expect(() => plugin.uninstall()).not.toThrow()
     })
   })
 
   describe('API', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should expose API', () => {
@@ -163,7 +163,7 @@ describe('Multi-drag Plugin', () => {
 
   describe('click behavior', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should select on click', () => {
@@ -194,7 +194,7 @@ describe('Multi-drag Plugin', () => {
 
   describe('keyboard shortcuts', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should clear selection on Escape', () => {
@@ -222,19 +222,19 @@ describe('Multi-drag Plugin', () => {
   describe('options', () => {
     it('should use custom selection class', () => {
       const customPlugin = multiDrag({ selectionClass: 'custom-selected' })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       customPlugin.api!.select('drag-1')
 
       const draggable = mockKernel.getDraggable('drag-1')
       expect(draggable?.getElement().classList.contains('custom-selected')).toBe(true)
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should limit max selections', () => {
       const customPlugin = multiDrag({ maxSelections: 2 })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       customPlugin.api!.select('drag-1')
       customPlugin.api!.select('drag-2')
@@ -242,37 +242,37 @@ describe('Multi-drag Plugin', () => {
 
       expect(customPlugin.api!.getSelected()).toHaveLength(2)
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should call onSelect callback', () => {
       const onSelect = vi.fn()
       const customPlugin = multiDrag({ onSelect })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       customPlugin.api!.select('drag-1')
 
       expect(onSelect).toHaveBeenCalledWith(['drag-1'])
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should call onDeselect callback', () => {
       const onDeselect = vi.fn()
       const customPlugin = multiDrag({ onDeselect })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       customPlugin.api!.select('drag-1')
       customPlugin.api!.deselect('drag-1')
 
       expect(onDeselect).toHaveBeenCalledWith([])
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should use shift as select key', () => {
       const customPlugin = multiDrag({ selectKey: 'shift' })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       // Click with shift to toggle
       const element = container.querySelector('[data-draggable-id="drag-1"]')!
@@ -282,12 +282,12 @@ describe('Multi-drag Plugin', () => {
       element.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))
       expect(customPlugin.api!.isSelected('drag-1')).toBe(false)
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should use meta as select key', () => {
       const customPlugin = multiDrag({ selectKey: 'meta' })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       const element = container.querySelector('[data-draggable-id="drag-1"]')!
       element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
@@ -296,13 +296,13 @@ describe('Multi-drag Plugin', () => {
       element.dispatchEvent(new MouseEvent('click', { bubbles: true, metaKey: true }))
       expect(customPlugin.api!.isSelected('drag-1')).toBe(false)
 
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
   })
 
   describe('drag events', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should store selected draggables on drag:start', () => {
@@ -426,31 +426,31 @@ describe('Multi-drag Plugin', () => {
 
   describe('edge cases', () => {
     beforeEach(() => {
-      plugin.install(mockKernel)
+      void plugin.install(mockKernel)
     })
 
     it('should not select already selected item', () => {
       const onSelect = vi.fn()
       const customPlugin = multiDrag({ onSelect })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       customPlugin.api!.select('drag-1')
       customPlugin.api!.select('drag-1') // Select again
 
       // Only called once
       expect(onSelect).toHaveBeenCalledTimes(1)
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should not deselect non-selected item', () => {
       const onDeselect = vi.fn()
       const customPlugin = multiDrag({ onDeselect })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       customPlugin.api!.deselect('drag-1') // Not selected
 
       expect(onDeselect).not.toHaveBeenCalled()
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should not clear selection on click outside with modifier key', () => {
@@ -465,14 +465,14 @@ describe('Multi-drag Plugin', () => {
     it('should call onDeselect on clearSelection with selected items', () => {
       const onDeselect = vi.fn()
       const customPlugin = multiDrag({ onDeselect })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       customPlugin.api!.select('drag-1')
       customPlugin.api!.select('drag-2')
       customPlugin.api!.clearSelection()
 
       expect(onDeselect).toHaveBeenCalledWith(['drag-1', 'drag-2'])
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should handle missing draggable in updateElementClass', () => {
@@ -505,12 +505,12 @@ describe('Multi-drag Plugin', () => {
 
     it('should use selectAll with maxSelections limit', () => {
       const customPlugin = multiDrag({ maxSelections: 2 })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       customPlugin.api!.selectAll()
 
       expect(customPlugin.api!.getSelected()).toHaveLength(2)
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
 
     it('should handle click on element without data-draggable-id', () => {
@@ -527,7 +527,7 @@ describe('Multi-drag Plugin', () => {
   describe('dragAllSelected option', () => {
     it('should not move other items when dragAllSelected is false', () => {
       const customPlugin = multiDrag({ dragAllSelected: false })
-      customPlugin.install(mockKernel)
+      void customPlugin.install(mockKernel)
 
       const draggables = mockKernel.getDraggables()
       const drag1 = draggables.get('drag-1')!
@@ -549,7 +549,7 @@ describe('Multi-drag Plugin', () => {
 
       // setTransform should not be called since dragAllSelected is false
       // The handlers still run but originalDraggables is empty
-      customPlugin.uninstall()
+      void customPlugin.uninstall()
     })
   })
 })
