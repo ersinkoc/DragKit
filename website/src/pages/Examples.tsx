@@ -9,7 +9,7 @@ const examples = [
     id: 'basic-sortable',
     title: 'Basic Sortable List',
     description:
-      'A simple sortable list with vertical reordering. Perfect for todo lists and basic ordering needs.',
+      'A vertical list built with useSortable and SortableContext. Reorder it with the pointer or the keyboard.',
     icon: GripVertical,
     tags: ['sortable', 'vertical'],
   },
@@ -17,7 +17,7 @@ const examples = [
     id: 'kanban-board',
     title: 'Kanban Board',
     description:
-      'A full-featured Kanban board with multiple columns and cross-column item movement.',
+      'Three columns: move cards within a column, onto a card in another column, or into an empty column.',
     icon: Columns,
     tags: ['sortable', 'multi-container'],
   },
@@ -25,17 +25,17 @@ const examples = [
     id: 'grid-layout',
     title: 'Grid Layout',
     description:
-      'A responsive grid layout with drag and drop reordering for dashboard-style interfaces.',
+      'A three-column grid of tiles reordered with the grid sorting strategy.',
     icon: Grid3X3,
-    tags: ['grid', 'responsive'],
+    tags: ['grid', 'sortable'],
   },
   {
     id: 'nested-containers',
-    title: 'Nested Containers',
+    title: 'Nested Drop Zones',
     description:
-      'Demonstrates nested droppable containers for complex hierarchical structures.',
+      'A drop zone inside another drop zone. The default pointer collision picks the innermost zone under the pointer.',
     icon: Layout,
-    tags: ['nested', 'advanced'],
+    tags: ['nested', 'droppable'],
   },
 ]
 
@@ -66,9 +66,9 @@ export function Examples() {
       <div className="max-w-3xl mb-12">
         <h1 className="text-4xl font-bold mb-4">Examples</h1>
         <p className="text-lg text-muted-foreground">
-          Explore real-world examples built with DragKit. Each example
-          demonstrates different features and patterns you can use in your own
-          applications.
+          Runnable examples built with the React adapter. Each one opens in the
+          Playground, which loads the published <code>@oxog/dragkit</code>{' '}
+          package from npm, so you can edit the code and try it.
         </p>
       </div>
 

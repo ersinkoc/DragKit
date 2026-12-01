@@ -45,11 +45,10 @@ export function Playground() {
     '/App.js': code,
   }
 
+  // The examples import the published package from npm.
   const customSetup = {
     dependencies: {
-      '@dnd-kit/core': '^6.1.0',
-      '@dnd-kit/sortable': '^8.0.0',
-      '@dnd-kit/utilities': '^3.2.2',
+      '@oxog/dragkit': '^1.1.0',
     },
   }
 
