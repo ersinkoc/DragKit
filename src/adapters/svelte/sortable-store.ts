@@ -6,7 +6,7 @@
  * same store moves it to that item's index.
  */
 
-import { get, writable } from 'svelte/store'
+import { get, writable } from './svelte-store'
 import { getDragKitStore, whenKernel } from './store'
 import { arrayMove } from '../../utils/array'
 import type { SortableStore, SortableState, SortableStoreOptions, SortableItemOptions, ActionReturn } from './types'

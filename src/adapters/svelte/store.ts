@@ -2,7 +2,7 @@
  * Svelte DragKit Store
  */
 
-import { writable } from 'svelte/store'
+import { writable } from './svelte-store'
 import { createDragKit as createKernel } from '../../kernel'
 import type { Kernel } from '../../types'
 import type { DragKitStore, DragKitState, DragKitStoreOptions } from './types'
