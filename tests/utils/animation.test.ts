@@ -200,6 +200,8 @@ describe('Animation Utilities', () => {
     it('should handle elements without recorded position', async () => {
       const element = document.createElement('div')
       element.getBoundingClientRect = vi.fn().mockReturnValue(createRect(100, 100))
+      const animate = vi.fn()
+      element.animate = animate
 
       const beforePositions = new Map<HTMLElement, DOMRect>()
       // Don't add the element to beforePositions
@@ -209,7 +211,7 @@ describe('Animation Utilities', () => {
       const results = await promises
 
       expect(results).toHaveLength(1)
-      expect(element.animate).toBeUndefined() // animate was not called
+      expect(animate).not.toHaveBeenCalled()
     })
   })
 
