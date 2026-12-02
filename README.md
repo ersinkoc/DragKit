@@ -49,22 +49,24 @@ bun add @oxog/dragkit
 
 ## Quick Start
 
-### Vanilla JavaScript
+### Vanilla TypeScript / JavaScript
 
-```javascript
+The element lookups end in `!` (TypeScript's non-null assertion); drop it in plain JavaScript.
+
+```typescript
 import { createDragKit } from '@oxog/dragkit'
 
 // Create DragKit instance
 const dnd = await createDragKit()
 
 // Make an element draggable
-const draggable = dnd.draggable(document.querySelector('.card'), {
+const draggable = dnd.draggable(document.querySelector('.card')!, {
   id: 'card-1',
   data: { type: 'card' }
 })
 
 // Create a drop zone
-const droppable = dnd.droppable(document.querySelector('.zone'), {
+const droppable = dnd.droppable(document.querySelector('.zone')!, {
   id: 'zone-1',
   accept: ['card'],
   onDrop: (event) => {
@@ -87,8 +89,8 @@ updates `items`, moves the element in the DOM and calls `onSortEnd`.
 </ul>
 ```
 
-```javascript
-const sortable = dnd.sortable(document.querySelector('.list'), {
+```typescript
+const sortable = dnd.sortable(document.querySelector('.list')!, {
   id: 'todo-list',
   items: ['task-1', 'task-2', 'task-3'],
   direction: 'vertical',
@@ -104,8 +106,8 @@ nested lists sort independently.
 
 ### Sortable Grid
 
-```javascript
-const grid = dnd.sortableGrid(document.querySelector('.grid'), {
+```typescript
+const grid = dnd.sortableGrid(document.querySelector('.grid')!, {
   id: 'image-grid',
   items: ['img-1', 'img-2', 'img-3', 'img-4'],
   columns: 3,
@@ -310,7 +312,7 @@ DragKit supports multiple collision detection algorithms:
 - **closest** - Closest droppable to pointer
 - **custom** - Provide your own function
 
-```javascript
+```typescript
 const dnd = await createDragKit({
   collision: 'pointer' // or custom function
 })

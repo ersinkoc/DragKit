@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- The vanilla README examples passed `document.querySelector(...)` (possibly `null`) where
+  an `HTMLElement` is required, so they did not compile as TypeScript. They are TypeScript
+  blocks now, with a `!` on each lookup and a note to drop it in plain JavaScript.
+- Every README example is tested: `tests/readme/readme-examples.test.tsx` runs each
+  TypeScript block verbatim against the sources (happy-dom, pointer-event drags) and fails
+  when a README block changes without it.
+
 ## [1.4.1] - 2026-12-02
 
 ### Fixed
