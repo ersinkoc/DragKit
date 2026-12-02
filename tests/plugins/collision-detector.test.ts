@@ -16,7 +16,7 @@ function createRect(left: number, top: number, width: number, height: number): D
     height,
     x: left,
     y: top,
-    toJSON: () => ({})
+    toJSON: () => ({}),
   }
 }
 
@@ -40,7 +40,7 @@ function createMockDraggable(rect: DOMRect): DraggableInstance {
     getId: vi.fn().mockReturnValue('draggable-1'),
     getElement: vi.fn().mockReturnValue(element),
     setTransform: vi.fn(),
-    resetTransform: vi.fn()
+    resetTransform: vi.fn(),
   }
 }
 
@@ -62,7 +62,7 @@ function createMockDroppable(id: string, rect: DOMRect): DroppableInstance {
     destroy: vi.fn(),
     getId: vi.fn().mockReturnValue(id),
     getElement: vi.fn().mockReturnValue(element),
-    setOver: vi.fn()
+    setOver: vi.fn(),
   }
 }
 

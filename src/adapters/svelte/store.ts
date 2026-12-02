@@ -14,7 +14,7 @@ const idle: DragKitState = {
   activeId: null,
   activeDraggable: null,
   activeDroppable: null,
-  overDroppableId: null
+  overDroppableId: null,
 }
 
 /**
@@ -36,7 +36,7 @@ export function createDragKitStore(options: DragKitStoreOptions = {}): DragKitSt
           ...state,
           isDragging: true,
           activeId: event.draggable.getId(),
-          activeDraggable: event.draggable
+          activeDraggable: event.draggable,
         }))
       }),
       // The sensors report the hovered zone, honouring `accept` and nesting.
@@ -44,7 +44,7 @@ export function createDragKitStore(options: DragKitStoreOptions = {}): DragKitSt
         update((state: DragKitState) => ({
           ...state,
           activeDroppable: event.droppable,
-          overDroppableId: event.droppable?.getId() ?? null
+          overDroppableId: event.droppable?.getId() ?? null,
         }))
       }),
       k.on('drag:end', () => set({ ...idle })),
@@ -52,7 +52,7 @@ export function createDragKitStore(options: DragKitStoreOptions = {}): DragKitSt
     )
   }
 
-  const ready = createKernel(options).then(created => {
+  const ready = createKernel(options).then((created) => {
     if (destroyed) {
       void created.destroy()
       throw new Error('DragKit store was destroyed before its kernel was ready')
@@ -70,12 +70,12 @@ export function createDragKitStore(options: DragKitStoreOptions = {}): DragKitSt
     getKernel: () => kernel,
     destroy: () => {
       destroyed = true
-      unsubscribers.forEach(unsub => unsub())
+      unsubscribers.forEach((unsub) => unsub())
       unsubscribers.length = 0
       void kernel?.destroy()
       kernel = null
       if (globalStore === store) globalStore = null
-    }
+    },
   }
 
   globalStore = store
@@ -90,7 +90,10 @@ export function getDragKitStore(): DragKitStore | null {
  * Run `register` with the kernel now, or once the store's kernel is ready.
  * Returns a function that cancels a pending registration.
  */
-export function whenKernel(store: DragKitStore | null, register: (kernel: Kernel) => void): () => void {
+export function whenKernel(
+  store: DragKitStore | null,
+  register: (kernel: Kernel) => void
+): () => void {
   if (!store) {
     console.warn('DragKit store not initialized. Call createDragKitStore first.')
     return () => {}
@@ -101,9 +104,12 @@ export function whenKernel(store: DragKitStore | null, register: (kernel: Kernel
     return () => {}
   }
   let cancelled = false
-  store.ready.then(ready => {
-    if (!cancelled && store.getKernel() === ready) register(ready)
-  }, () => {})
+  store.ready.then(
+    (ready) => {
+      if (!cancelled && store.getKernel() === ready) register(ready)
+    },
+    () => {}
+  )
   return () => {
     cancelled = true
   }

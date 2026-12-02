@@ -19,27 +19,39 @@ function list(ids: string[], left = 0, top = 0, horizontal = false): HTMLElement
   const container = document.createElement('ul')
   const size = 40
   const gap = 8
-  layout(container, horizontal
-    ? { left, top, width: Math.max(1, ids.length) * (size + gap), height: size }
-    : { left, top, width: 200, height: Math.max(1, ids.length) * (size + gap) })
+  layout(
+    container,
+    horizontal
+      ? { left, top, width: Math.max(1, ids.length) * (size + gap), height: size }
+      : { left, top, width: 200, height: Math.max(1, ids.length) * (size + gap) }
+  )
   ids.forEach((id, index) => {
     const item = document.createElement('li')
     item.dataset.itemId = id
     item.textContent = id
-    container.appendChild(layout(item, horizontal
-      ? { left: left + index * (size + gap), top, width: size, height: size }
-      : { left, top: top + index * (size + gap), width: 200, height: size }))
+    container.appendChild(
+      layout(
+        item,
+        horizontal
+          ? { left: left + index * (size + gap), top, width: size, height: size }
+          : { left, top: top + index * (size + gap), width: 200, height: size }
+      )
+    )
   })
   document.body.appendChild(container)
   return container
 }
 
 function order(container: HTMLElement): string[] {
-  return Array.from(container.querySelectorAll<HTMLElement>(':scope > [data-item-id]')).map(el => el.dataset.itemId!)
+  return Array.from(container.querySelectorAll<HTMLElement>(':scope > [data-item-id]')).map(
+    (el) => el.dataset.itemId!
+  )
 }
 
 function item(container: HTMLElement, id: string): HTMLElement {
-  return Array.from(container.querySelectorAll<HTMLElement>('[data-item-id]')).find(el => el.dataset.itemId === id)!
+  return Array.from(container.querySelectorAll<HTMLElement>('[data-item-id]')).find(
+    (el) => el.dataset.itemId === id
+  )!
 }
 
 /** Drag from the centre of an item to a point and release. */
@@ -62,12 +74,17 @@ describe('sortable list', () => {
       items: ['task-1', 'task-2', 'task-3'],
       direction: 'vertical',
       animation: { duration: 200, easing: 'ease-out' },
-      onSortEnd
+      onSortEnd,
     })
     drag(item(container, 'task-1'), 100, 140)
-    expect(onSortEnd).toHaveBeenCalledWith(expect.objectContaining({
-      item: 'task-1', oldIndex: 0, newIndex: 2, items: ['task-2', 'task-3', 'task-1']
-    }))
+    expect(onSortEnd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        item: 'task-1',
+        oldIndex: 0,
+        newIndex: 2,
+        items: ['task-2', 'task-3', 'task-1'],
+      })
+    )
     expect(sortable.getItems()).toEqual(['task-2', 'task-3', 'task-1'])
     expect(order(container)).toEqual(['task-2', 'task-3', 'task-1'])
   })
@@ -112,7 +129,11 @@ describe('sortable list', () => {
   it('supports horizontal lists', async () => {
     kernel = await createDragKit()
     const container = list(['a', 'b', 'c'], 0, 0, true)
-    const sortable = kernel.sortable(container, { id: 'h', items: ['a', 'b', 'c'], direction: 'horizontal' })
+    const sortable = kernel.sortable(container, {
+      id: 'h',
+      items: ['a', 'b', 'c'],
+      direction: 'horizontal',
+    })
     drag(item(container, 'a'), 120, 20)
     expect(sortable.getItems()).toEqual(['b', 'c', 'a'])
   })
@@ -122,7 +143,8 @@ describe('sortable list', () => {
     const container = list(['a', 'b'])
     kernel.sortable(container, { id: 'l', items: ['a', 'b'] })
     const types: string[] = []
-    for (const type of ['sort:start', 'sort:move', 'sort:end'] as const) kernel.on(type, event => types.push(event.type))
+    for (const type of ['sort:start', 'sort:move', 'sort:end'] as const)
+      kernel.on(type, (event) => types.push(event.type))
     drag(item(container, 'a'), 100, 90)
     expect(types[0]).toBe('sort:start')
     expect(types).toContain('sort:move')
@@ -132,7 +154,11 @@ describe('sortable list', () => {
   it('lets onMove veto a position', async () => {
     kernel = await createDragKit()
     const container = list(['a', 'b', 'c'])
-    const sortable = kernel.sortable(container, { id: 'l', items: ['a', 'b', 'c'], onMove: () => false })
+    const sortable = kernel.sortable(container, {
+      id: 'l',
+      items: ['a', 'b', 'c'],
+      onMove: () => false,
+    })
     drag(item(container, 'a'), 100, 140)
     expect(sortable.getItems()).toEqual(['a', 'b', 'c'])
   })
@@ -245,7 +271,7 @@ describe('sortable list', () => {
       kernel.sortable(container, { id: 'l', items: ['a', 'b'] })
       drag(item(container, 'a'), 100, 90)
       // The click guard after a real drag lives until the end of the current task.
-      await new Promise(resolve => setTimeout(resolve, 0))
+      await new Promise((resolve) => setTimeout(resolve, 0))
       expect(tracker.active()).toEqual([])
     } finally {
       tracker.restore()
@@ -316,12 +342,14 @@ describe('sortable grid', () => {
     ids.forEach((id, index) => {
       const cell = document.createElement('div')
       cell.dataset.itemId = id
-      container.appendChild(layout(cell, {
-        left: (index % columns) * 116,
-        top: Math.floor(index / columns) * 116,
-        width: 100,
-        height: 100
-      }))
+      container.appendChild(
+        layout(cell, {
+          left: (index % columns) * 116,
+          top: Math.floor(index / columns) * 116,
+          width: 100,
+          height: 100,
+        })
+      )
     })
     document.body.appendChild(container)
     return container
@@ -336,7 +364,7 @@ describe('sortable grid', () => {
       items: ['img-1', 'img-2', 'img-3', 'img-4'],
       columns: 3,
       gap: 16,
-      onSortEnd
+      onSortEnd,
     })
     drag(item(container, 'img-1'), 50, 166)
     expect(instance.getItems()).toEqual(['img-2', 'img-3', 'img-4', 'img-1'])

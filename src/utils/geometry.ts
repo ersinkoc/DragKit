@@ -18,7 +18,7 @@ export function rectangleIntersection(a: DOMRect, b: DOMRect): boolean {
 export function getCenter(rect: DOMRect): Position {
   return {
     x: rect.left + rect.width / 2,
-    y: rect.top + rect.height / 2
+    y: rect.top + rect.height / 2,
   }
 }
 
@@ -27,10 +27,7 @@ export function getCenter(rect: DOMRect): Position {
  */
 export function pointInside(point: Position, rect: DOMRect): boolean {
   return (
-    point.x >= rect.left &&
-    point.x <= rect.right &&
-    point.y >= rect.top &&
-    point.y <= rect.bottom
+    point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= rect.bottom
   )
 }
 
@@ -79,7 +76,7 @@ export function getCorners(rect: DOMRect): Position[] {
     { x: rect.left, y: rect.top }, // top-left
     { x: rect.right, y: rect.top }, // top-right
     { x: rect.right, y: rect.bottom }, // bottom-right
-    { x: rect.left, y: rect.bottom } // bottom-left
+    { x: rect.left, y: rect.bottom }, // bottom-left
   ]
 }
 
@@ -88,13 +85,25 @@ export function slotOf(element: HTMLElement): DOMRect {
   const rect = element.getBoundingClientRect()
   const match = /translate(?:3d)?\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(element.style.transform)
   if (!match) return rect
-  return new DOMRect(rect.left - Number(match[1]), rect.top - Number(match[2]), rect.width, rect.height)
+  return new DOMRect(
+    rect.left - Number(match[1]),
+    rect.top - Number(match[2]),
+    rect.width,
+    rect.height
+  )
 }
 
 /** Grid preview translations do not move the underlying drop slot. */
-export function sortableSlot(element: HTMLElement, rect = element.getBoundingClientRect()): DOMRect {
+export function sortableSlot(
+  element: HTMLElement,
+  rect = element.getBoundingClientRect()
+): DOMRect {
   let { x, y } = rect
-  for (let item = element.closest('[data-sortable-id]'); item; item = item.parentElement?.closest('[data-sortable-id]') ?? null) {
+  for (
+    let item = element.closest('[data-sortable-id]');
+    item;
+    item = item.parentElement?.closest('[data-sortable-id]') ?? null
+  ) {
     const transform = getComputedStyle(item).transform
     if (transform && transform !== 'none') {
       const matrix = new DOMMatrixReadOnly(transform)
@@ -106,7 +115,12 @@ export function sortableSlot(element: HTMLElement, rect = element.getBoundingCli
   return x === rect.x && y === rect.y ? rect : new DOMRect(x, y, rect.width, rect.height)
 }
 
-type Bounds = 'parent' | 'window' | 'body' | HTMLElement | { top?: number; right?: number; bottom?: number; left?: number }
+type Bounds =
+  | 'parent'
+  | 'window'
+  | 'body'
+  | HTMLElement
+  | { top?: number; right?: number; bottom?: number; left?: number }
 
 /** Resolve a `bounds` option to a viewport rectangle. */
 export function resolveBounds(bounds: Bounds, element: HTMLElement): DOMRect | null {
@@ -120,13 +134,18 @@ export function resolveBounds(bounds: Bounds, element: HTMLElement): DOMRect | n
   const box = bounds as Exclude<Bounds, string | HTMLElement>
   const left = box.left ?? 0
   const top = box.top ?? 0
-  return new DOMRect(left, top, (box.right ?? view.innerWidth) - left, (box.bottom ?? view.innerHeight) - top)
+  return new DOMRect(
+    left,
+    top,
+    (box.right ?? view.innerWidth) - left,
+    (box.bottom ?? view.innerHeight) - top
+  )
 }
 
 /** Clamp a translation so `rect` (its untransformed box) stays inside `bounds`. */
 export function clampDelta(delta: Position, rect: DOMRect, bounds: DOMRect): Position {
   return {
     x: Math.max(bounds.left - rect.left, Math.min(bounds.right - rect.right, delta.x)),
-    y: Math.max(bounds.top - rect.top, Math.min(bounds.bottom - rect.bottom, delta.y))
+    y: Math.max(bounds.top - rect.top, Math.min(bounds.bottom - rect.bottom, delta.y)),
   }
 }

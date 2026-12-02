@@ -3,7 +3,12 @@
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { createApp, defineComponent, h, nextTick, type App } from 'vue'
-import { createDragKitPlugin, useDraggable, useDroppable, useSortable } from '../../src/adapters/vue'
+import {
+  createDragKitPlugin,
+  useDraggable,
+  useDroppable,
+  useSortable,
+} from '../../src/adapters/vue'
 import { key, layout, pointer, trackListeners } from '../helpers/dom'
 
 let app: App | null = null
@@ -16,7 +21,7 @@ afterEach(() => {
 
 const flush = async () => {
   for (let i = 0; i < 5; i++) {
-    await new Promise(resolve => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 0))
     await nextTick()
   }
 }
@@ -36,18 +41,36 @@ const Example = defineComponent({
     const drag = useDraggable({ id: 'item-1' })
     const drop = useDroppable({ id: 'zone-1' })
     return () => [
-      h('div', { ref: drag.setNodeRef as any, id: 'drag', 'data-dragging': String(drag.isDragging.value) }, 'Drag me!'),
-      h('div', { ref: drop.setNodeRef as any, id: 'drop', 'data-over': String(drop.isOver.value) }, 'Drop here')
+      h(
+        'div',
+        { ref: drag.setNodeRef as any, id: 'drag', 'data-dragging': String(drag.isDragging.value) },
+        'Drag me!'
+      ),
+      h(
+        'div',
+        { ref: drop.setNodeRef as any, id: 'drop', 'data-over': String(drop.isOver.value) },
+        'Drop here'
+      ),
     ]
-  }
+  },
 })
 
 describe('Vue adapter', () => {
   it('runs the README example: composables work after app.use(createDragKitPlugin())', async () => {
     const root = mount(Example)
     await flush()
-    const dragEl = layout(root.querySelector('#drag') as HTMLElement, { left: 0, top: 0, width: 100, height: 40 })
-    layout(root.querySelector('#drop') as HTMLElement, { left: 200, top: 0, width: 100, height: 100 })
+    const dragEl = layout(root.querySelector('#drag') as HTMLElement, {
+      left: 0,
+      top: 0,
+      width: 100,
+      height: 40,
+    })
+    layout(root.querySelector('#drop') as HTMLElement, {
+      left: 200,
+      top: 0,
+      width: 100,
+      height: 100,
+    })
     expect(dragEl.getAttribute('data-draggable-id')).toBe('item-1')
 
     pointer('pointerdown', dragEl, 10, 10)
@@ -64,8 +87,18 @@ describe('Vue adapter', () => {
   it('resets isDragging and isOver when a drag is cancelled', async () => {
     const root = mount(Example)
     await flush()
-    const dragEl = layout(root.querySelector('#drag') as HTMLElement, { left: 0, top: 0, width: 100, height: 40 })
-    layout(root.querySelector('#drop') as HTMLElement, { left: 200, top: 0, width: 100, height: 100 })
+    const dragEl = layout(root.querySelector('#drag') as HTMLElement, {
+      left: 0,
+      top: 0,
+      width: 100,
+      height: 40,
+    })
+    layout(root.querySelector('#drop') as HTMLElement, {
+      left: 200,
+      top: 0,
+      width: 100,
+      height: 100,
+    })
     pointer('pointerdown', dragEl, 10, 10)
     pointer('pointermove', document, 250, 50)
     key(document.body, 'Escape')
@@ -81,16 +114,21 @@ describe('Vue adapter', () => {
       setup(props) {
         const sortable = useSortable({ id: props.id })
         return () => h('div', { ref: sortable.setNodeRef as any, id: props.id }, props.id)
-      }
+      },
     })
     const List = defineComponent({
       setup() {
-        return () => ['a', 'b'].map(id => h(Row, { id, key: id }))
-      }
+        return () => ['a', 'b'].map((id) => h(Row, { id, key: id }))
+      },
     })
     const root = mount(List)
     await flush()
-    const a = layout(root.querySelector('#a') as HTMLElement, { left: 0, top: 0, width: 100, height: 40 })
+    const a = layout(root.querySelector('#a') as HTMLElement, {
+      left: 0,
+      top: 0,
+      width: 100,
+      height: 40,
+    })
     layout(root.querySelector('#b') as HTMLElement, { left: 0, top: 48, width: 100, height: 40 })
     const kernel = app!.config.globalProperties.$dragkit
     kernel.on('drag:end', (event: any) => drops.push(event.droppable?.id ?? null))

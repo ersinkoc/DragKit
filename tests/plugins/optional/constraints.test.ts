@@ -7,7 +7,7 @@ import type { Kernel, DraggableInstance } from '../../../src/types'
 
 // Polyfill DOMRect for happy-dom
 if (typeof globalThis.DOMRect === 'undefined') {
-  (globalThis as any).DOMRect = class DOMRect {
+  ;(globalThis as any).DOMRect = class DOMRect {
     x: number
     y: number
     width: number
@@ -60,7 +60,17 @@ describe('Constraints Plugin', () => {
       const shift = mockDraggable.getTransform() ?? { x: 0, y: 0 }
       const left = 100 + shift.x
       const top = 100 + shift.y
-      return { left, top, right: left + 100, bottom: top + 100, width: 100, height: 100, x: left, y: top, toJSON: () => ({}) }
+      return {
+        left,
+        top,
+        right: left + 100,
+        bottom: top + 100,
+        width: 100,
+        height: 100,
+        x: left,
+        y: top,
+        toJSON: () => ({}),
+      }
     })
 
     parentElement.getBoundingClientRect = vi.fn().mockReturnValue({
@@ -72,7 +82,7 @@ describe('Constraints Plugin', () => {
       height: 500,
       x: 0,
       y: 0,
-      toJSON: () => ({})
+      toJSON: () => ({}),
     })
 
     mockDraggable = {
@@ -90,16 +100,18 @@ describe('Constraints Plugin', () => {
       getId: vi.fn().mockReturnValue('drag-1'),
       getElement: vi.fn().mockReturnValue(element),
       setTransform: vi.fn(),
-      resetTransform: vi.fn()
+      resetTransform: vi.fn(),
     }
 
     mockKernel = {
       emit: vi.fn(),
       on: vi.fn().mockImplementation((event: string, handler: (e: any) => void) => {
         eventHandlers[event] = handler
-        return () => { delete eventHandlers[event] }
+        return () => {
+          delete eventHandlers[event]
+        }
       }),
-      getDraggable: vi.fn().mockReturnValue(mockDraggable)
+      getDraggable: vi.fn().mockReturnValue(mockDraggable),
     } as unknown as Kernel
 
     plugin = constraints()
@@ -186,13 +198,11 @@ describe('Constraints Plugin', () => {
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
-          position: { x: 150, y: 150 }
+          position: { x: 150, y: 150 },
         })
       }
 
-      expect(mockDraggable.setTransform).toHaveBeenCalledWith(
-        expect.objectContaining({ y: 0 })
-      )
+      expect(mockDraggable.setTransform).toHaveBeenCalledWith(expect.objectContaining({ y: 0 }))
     })
 
     it('should lock to y-axis (only vertical movement)', () => {
@@ -201,13 +211,11 @@ describe('Constraints Plugin', () => {
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
-          position: { x: 150, y: 150 }
+          position: { x: 150, y: 150 },
         })
       }
 
-      expect(mockDraggable.setTransform).toHaveBeenCalledWith(
-        expect.objectContaining({ x: 0 })
-      )
+      expect(mockDraggable.setTransform).toHaveBeenCalledWith(expect.objectContaining({ x: 0 }))
     })
 
     it('should allow both axes', () => {
@@ -218,7 +226,7 @@ describe('Constraints Plugin', () => {
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
-          position: { x: 150, y: 150 }
+          position: { x: 150, y: 150 },
         })
       }
 
@@ -236,12 +244,15 @@ describe('Constraints Plugin', () => {
       plugin.api!.setBounds('drag-1', 'window')
 
       // Mock a transform that would go out of bounds
-      ;(mockDraggable.getTransform as ReturnType<typeof vi.fn>).mockReturnValue({ x: 1000, y: 1000 })
+      ;(mockDraggable.getTransform as ReturnType<typeof vi.fn>).mockReturnValue({
+        x: 1000,
+        y: 1000,
+      })
 
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
-          position: { x: 1000, y: 1000 }
+          position: { x: 1000, y: 1000 },
         })
       }
 
@@ -256,7 +267,7 @@ describe('Constraints Plugin', () => {
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
-          position: { x: 500, y: 500 }
+          position: { x: 500, y: 500 },
         })
       }
 
@@ -267,12 +278,15 @@ describe('Constraints Plugin', () => {
     it('should constrain to body bounds', () => {
       plugin.api!.setBounds('drag-1', 'body')
 
-      ;(mockDraggable.getTransform as ReturnType<typeof vi.fn>).mockReturnValue({ x: 10000, y: 10000 })
+      ;(mockDraggable.getTransform as ReturnType<typeof vi.fn>).mockReturnValue({
+        x: 10000,
+        y: 10000,
+      })
 
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
-          position: { x: 10000, y: 10000 }
+          position: { x: 10000, y: 10000 },
         })
       }
 
@@ -287,7 +301,7 @@ describe('Constraints Plugin', () => {
         right: 300,
         bottom: 300,
         width: 250,
-        height: 250
+        height: 250,
       })
 
       plugin.api!.setBounds('drag-1', customBounds)
@@ -297,7 +311,7 @@ describe('Constraints Plugin', () => {
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
-          position: { x: 500, y: 500 }
+          position: { x: 500, y: 500 },
         })
       }
 
@@ -312,7 +326,7 @@ describe('Constraints Plugin', () => {
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
-          position: { x: 500, y: 500 }
+          position: { x: 500, y: 500 },
         })
       }
 
@@ -329,7 +343,7 @@ describe('Constraints Plugin', () => {
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
-          position: { x: 1000, y: 1000 }
+          position: { x: 1000, y: 1000 },
         })
       }
 

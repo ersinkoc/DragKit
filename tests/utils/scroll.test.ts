@@ -8,7 +8,7 @@ import {
   getScrollPosition,
   setScrollPosition,
   calculateScrollSpeed,
-  canScroll
+  canScroll,
 } from '../../src/utils/scroll'
 
 describe('Scroll Utilities', () => {
@@ -31,7 +31,7 @@ describe('Scroll Utilities', () => {
       vi.spyOn(window, 'getComputedStyle').mockReturnValue({
         overflow: 'visible',
         overflowX: 'visible',
-        overflowY: 'visible'
+        overflowY: 'visible',
       } as CSSStyleDeclaration)
 
       const result = getScrollParent(element)
@@ -50,13 +50,13 @@ describe('Scroll Utilities', () => {
           return {
             overflow: 'auto',
             overflowX: 'auto',
-            overflowY: 'auto'
+            overflowY: 'auto',
           } as CSSStyleDeclaration
         }
         return {
           overflow: 'visible',
           overflowX: 'visible',
-          overflowY: 'visible'
+          overflowY: 'visible',
         } as CSSStyleDeclaration
       })
 
@@ -76,13 +76,13 @@ describe('Scroll Utilities', () => {
           return {
             overflow: 'scroll',
             overflowX: 'scroll',
-            overflowY: 'scroll'
+            overflowY: 'scroll',
           } as CSSStyleDeclaration
         }
         return {
           overflow: 'visible',
           overflowX: 'visible',
-          overflowY: 'visible'
+          overflowY: 'visible',
         } as CSSStyleDeclaration
       })
 
@@ -102,7 +102,7 @@ describe('Scroll Utilities', () => {
       expect(element.scrollIntoView).toHaveBeenCalledWith({
         behavior: 'smooth',
         block: 'nearest',
-        inline: 'nearest'
+        inline: 'nearest',
       })
     })
 

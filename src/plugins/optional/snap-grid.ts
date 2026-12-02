@@ -76,7 +76,7 @@ class SnapGridImpl implements SnapGridAPI {
   }
 
   detach(): void {
-    this.unsubscribers.forEach(unsub => unsub())
+    this.unsubscribers.forEach((unsub) => unsub())
     this.unsubscribers = []
     this.hideGrid()
   }
@@ -138,7 +138,7 @@ class SnapGridImpl implements SnapGridAPI {
   private snapToGrid(transform: Position): Position {
     return {
       x: Math.round((transform.x - this.offset.x) / this.gridX) * this.gridX + this.offset.x,
-      y: Math.round((transform.y - this.offset.y) / this.gridY) * this.gridY + this.offset.y
+      y: Math.round((transform.y - this.offset.y) / this.gridY) * this.gridY + this.offset.y,
     }
   }
 
@@ -179,7 +179,7 @@ export function snapGrid(options: SnapGridOptions = {}): Plugin & { api?: SnapGr
         instance.detach()
         instance = null
       }
-    }
+    },
   }
 }
 

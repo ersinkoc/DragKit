@@ -10,12 +10,22 @@ import type {
   DroppableInstance,
   CollisionAlgorithm,
   CollisionFn,
-  Position
+  Position,
 } from '../../types'
-import { rectangleIntersection, getCenter, pointInside, getDistance, sortableSlot } from '../../utils/geometry'
+import {
+  rectangleIntersection,
+  getCenter,
+  pointInside,
+  getDistance,
+  sortableSlot,
+} from '../../utils/geometry'
 
 interface CollisionDetectorAPI {
-  detect(draggable: DraggableInstance, droppables: DroppableInstance[], position?: Position): DroppableInstance | null
+  detect(
+    draggable: DraggableInstance,
+    droppables: DroppableInstance[],
+    position?: Position
+  ): DroppableInstance | null
   detectAll(draggable: DraggableInstance, droppables: DroppableInstance[]): DroppableInstance[]
   setAlgorithm(algorithm: CollisionAlgorithm | CollisionFn): void
   getAlgorithm(): CollisionAlgorithm | 'custom'
@@ -31,7 +41,11 @@ class CollisionDetector implements CollisionDetectorAPI {
     this.lastPointerPosition = position
   }
 
-  detect(draggable: DraggableInstance, droppables: DroppableInstance[], position?: Position): DroppableInstance | null {
+  detect(
+    draggable: DraggableInstance,
+    droppables: DroppableInstance[],
+    position?: Position
+  ): DroppableInstance | null {
     if (droppables.length === 0) return null
 
     if (typeof this.algorithm === 'function') {
@@ -55,7 +69,7 @@ class CollisionDetector implements CollisionDetectorAPI {
   detectAll(draggable: DraggableInstance, droppables: DroppableInstance[]): DroppableInstance[] {
     const dragRect = draggable.element.getBoundingClientRect()
 
-    return droppables.filter(droppable => {
+    return droppables.filter((droppable) => {
       const dropRect = droppable.getRect()
       return rectangleIntersection(dragRect, dropRect)
     })
@@ -76,7 +90,7 @@ class CollisionDetector implements CollisionDetectorAPI {
     const dragRect = draggable.element.getBoundingClientRect()
 
     return (
-      droppables.find(droppable => {
+      droppables.find((droppable) => {
         const dropRect = droppable.getRect()
         return rectangleIntersection(dragRect, dropRect)
       }) ?? null
@@ -91,27 +105,37 @@ class CollisionDetector implements CollisionDetectorAPI {
     const center = getCenter(dragRect)
 
     return (
-      droppables.find(droppable => {
+      droppables.find((droppable) => {
         const dropRect = droppable.getRect()
         return pointInside(center, dropRect)
       }) ?? null
     )
   }
 
-  private pointerCollision(droppables: DroppableInstance[], position: Position): DroppableInstance | null {
+  private pointerCollision(
+    droppables: DroppableInstance[],
+    position: Position
+  ): DroppableInstance | null {
     let target: DroppableInstance | null = null
     for (const droppable of droppables) {
       const rect = sortableSlot(droppable.element, droppable.getRect())
-      if (rect.width && rect.height && pointInside(position, rect) &&
-          (!target || target.element.contains(droppable.element)) &&
-          getComputedStyle(droppable.element).visibility !== 'hidden') {
+      if (
+        rect.width &&
+        rect.height &&
+        pointInside(position, rect) &&
+        (!target || target.element.contains(droppable.element)) &&
+        getComputedStyle(droppable.element).visibility !== 'hidden'
+      ) {
         target = droppable
       }
     }
     return target
   }
 
-  private closestCollision(droppables: DroppableInstance[], position: Position): DroppableInstance | null {
+  private closestCollision(
+    droppables: DroppableInstance[],
+    position: Position
+  ): DroppableInstance | null {
     let closest: DroppableInstance | null = null
     let minDistance = Infinity
 
@@ -141,5 +165,5 @@ export const collisionDetectorPlugin: Plugin & { api?: CollisionDetectorAPI } = 
 
   uninstall() {
     // Cleanup
-  }
+  },
 }

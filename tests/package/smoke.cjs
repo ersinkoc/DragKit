@@ -19,15 +19,21 @@ globalThis.document = {
   addEventListener() {},
   removeEventListener() {},
   createElement: () => ({ setAttribute() {}, style: {}, remove() {} }),
-  body: { appendChild() {} }
+  body: { appendChild() {} },
 }
-core.createDragKit({ autoScroll: true, sensors: ['pointer', 'keyboard'] }).then(async kernel => {
-  const names = kernel.listPlugins().map(plugin => plugin.name)
-  assert.ok(names.includes('auto-scroll'), 'autoScroll option loads the plugin in CommonJS')
-  assert.ok(names.includes('keyboard-sensor'), "sensors: ['keyboard'] loads the plugin in CommonJS")
-  await kernel.destroy()
-  console.log('CJS smoke ok')
-}).catch(error => {
-  console.error(error)
-  process.exit(1)
-})
+core
+  .createDragKit({ autoScroll: true, sensors: ['pointer', 'keyboard'] })
+  .then(async (kernel) => {
+    const names = kernel.listPlugins().map((plugin) => plugin.name)
+    assert.ok(names.includes('auto-scroll'), 'autoScroll option loads the plugin in CommonJS')
+    assert.ok(
+      names.includes('keyboard-sensor'),
+      "sensors: ['keyboard'] loads the plugin in CommonJS"
+    )
+    await kernel.destroy()
+    console.log('CJS smoke ok')
+  })
+  .catch((error) => {
+    console.error(error)
+    process.exit(1)
+  })

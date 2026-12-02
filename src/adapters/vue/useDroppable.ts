@@ -28,37 +28,41 @@ export function useDroppable(options: UseDroppableOptions): UseDroppableReturn {
   const instance = bindToKernel(
     kernelRef,
     node,
-    (kernel, element) => kernel.droppable(element, {
-      id: options.id,
-      accept: options.accept,
-      disabled: options.disabled,
-      data: options.data
-    }),
-    kernel => [
-      kernel.on('drag:start', event => {
+    (kernel, element) =>
+      kernel.droppable(element, {
+        id: options.id,
+        accept: options.accept,
+        disabled: options.disabled,
+        data: options.data,
+      }),
+    (kernel) => [
+      kernel.on('drag:start', (event) => {
         active.value = event.draggable
         canDrop.value = instance.value?.canAccept(event.draggable) ?? false
       }),
       // The sensors report the hovered zone; reuse it instead of re-running collision.
-      kernel.on('drag:over', event => {
+      kernel.on('drag:over', (event) => {
         isOver.value = event.droppable?.getId() === options.id
       }),
       kernel.on('drag:end', reset),
-      kernel.on('drag:cancel', reset)
+      kernel.on('drag:cancel', reset),
     ]
   )
 
   // Watch for disabled changes
-  watch(() => options.disabled, (newDisabled: boolean | undefined) => {
-    if (newDisabled) instance.value?.disable()
-    else instance.value?.enable()
-  })
+  watch(
+    () => options.disabled,
+    (newDisabled: boolean | undefined) => {
+      if (newDisabled) instance.value?.disable()
+      else instance.value?.enable()
+    }
+  )
 
   return {
     setNodeRef,
     isOver,
     canDrop,
     active,
-    node
+    node,
   }
 }

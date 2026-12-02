@@ -59,7 +59,7 @@ describe('keyboard sensor (fixed-step mode)', () => {
     kernel.draggable(element, { id: 'card', data: { type: 'card' } })
     kernel.droppable(zone, { id: 'zone', accept: 'image', onDrop })
     const ends: unknown[] = []
-    kernel.on('drag:end', event => ends.push(event.droppable))
+    kernel.on('drag:end', (event) => ends.push(event.droppable))
     key(element, 'Space')
     key(element, 'ArrowRight')
     key(element, 'Space')

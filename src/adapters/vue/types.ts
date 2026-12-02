@@ -10,7 +10,7 @@ import type {
   Transform,
   DraggableInstance,
   DroppableInstance,
-  Kernel
+  Kernel,
 } from '../../types'
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- named public options type that consumers can extend

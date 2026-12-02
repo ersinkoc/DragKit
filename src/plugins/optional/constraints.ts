@@ -5,12 +5,7 @@
 
 import type { Plugin, Kernel, Position } from '../../types'
 
-export type BoundsOption =
-  | 'parent'
-  | 'window'
-  | 'body'
-  | HTMLElement
-  | BoundsRect
+export type BoundsOption = 'parent' | 'window' | 'body' | HTMLElement | BoundsRect
 
 export interface BoundsRect {
   top?: number
@@ -66,7 +61,7 @@ class ConstraintsImpl implements ConstraintsAPI {
   }
 
   detach(): void {
-    this.unsubscribers.forEach(unsub => unsub())
+    this.unsubscribers.forEach((unsub) => unsub())
     this.unsubscribers = []
     this.constraints.clear()
   }
@@ -162,7 +157,9 @@ class ConstraintsImpl implements ConstraintsAPI {
     return null
   }
 
-  private normalizePadding(padding?: number | { top?: number; right?: number; bottom?: number; left?: number }): {
+  private normalizePadding(
+    padding?: number | { top?: number; right?: number; bottom?: number; left?: number }
+  ): {
     top: number
     right: number
     bottom: number
@@ -176,7 +173,7 @@ class ConstraintsImpl implements ConstraintsAPI {
       top: padding?.top ?? 0,
       right: padding?.right ?? 0,
       bottom: padding?.bottom ?? 0,
-      left: padding?.left ?? 0
+      left: padding?.left ?? 0,
     }
   }
 }
@@ -200,7 +197,7 @@ export function constraints(): Plugin & { api?: ConstraintsAPI } {
         instance.detach()
         instance = null
       }
-    }
+    },
   }
 }
 

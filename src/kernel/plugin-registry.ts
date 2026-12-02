@@ -39,7 +39,7 @@ export class PluginRegistry {
     // Store plugin instance
     this.plugins.set(plugin.name, {
       plugin,
-      enabled: true
+      enabled: true,
     })
   }
 
@@ -75,7 +75,7 @@ export class PluginRegistry {
       name: plugin.name,
       version: plugin.version,
       type: plugin.type,
-      enabled
+      enabled,
     }))
   }
 
@@ -146,7 +146,9 @@ export class PluginRegistry {
     // A failing uninstall does not stop the others; the first error is rethrown.
     let failure: { error: unknown } | undefined
     for (const name of Array.from(this.plugins.keys()).reverse()) {
-      await this.unregister(name).catch((error: unknown) => { failure ??= { error } })
+      await this.unregister(name).catch((error: unknown) => {
+        failure ??= { error }
+      })
     }
     if (failure) throw failure.error
   }

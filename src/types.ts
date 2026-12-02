@@ -29,11 +29,7 @@ export interface BoundsRect {
 export type BoundsOption = 'parent' | 'window' | 'body' | HTMLElement | BoundsRect
 
 export type PreviewOption =
-  | 'clone'
-  | 'ghost'
-  | 'none'
-  | HTMLElement
-  | ((draggable: DraggableInstance) => HTMLElement)
+  'clone' | 'ghost' | 'none' | HTMLElement | ((draggable: DraggableInstance) => HTMLElement)
 
 export type SensorType = 'pointer' | 'touch' | 'keyboard'
 
@@ -430,12 +426,18 @@ export interface KeyboardSensorOptions {
   }
   moveDistance?: number
   directionalTargets?: boolean
-  announcements?: {
-    onDragStart?: (draggable: DraggableInstance) => string
-    onDragOver?: (droppable: DroppableInstance | null, draggable: DraggableInstance) => string
-    onDragEnd?: (dropped: boolean, droppable: DroppableInstance | null, draggable: DraggableInstance) => string
-    onDragCancel?: (draggable: DraggableInstance) => string
-  } | false
+  announcements?:
+    | {
+        onDragStart?: (draggable: DraggableInstance) => string
+        onDragOver?: (droppable: DroppableInstance | null, draggable: DraggableInstance) => string
+        onDragEnd?: (
+          dropped: boolean,
+          droppable: DroppableInstance | null,
+          draggable: DraggableInstance
+        ) => string
+        onDragCancel?: (draggable: DraggableInstance) => string
+      }
+    | false
 }
 
 /* ============================

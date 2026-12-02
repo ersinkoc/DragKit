@@ -4,12 +4,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react'
 import { useDragKitContext } from './context'
-import type {
-  DroppableInstance,
-  DroppableOptions,
-  DraggableInstance,
-  DragData
-} from '../../types'
+import type { DroppableInstance, DroppableOptions, DraggableInstance, DragData } from '../../types'
 
 export interface UseDroppableOptions {
   /** Unique identifier for this droppable */
@@ -101,7 +96,7 @@ export function useDroppable(options: UseDroppableOptions): UseDroppableReturn {
           onDrop: () => {
             setIsOver(false)
             setIsActive(false)
-          }
+          },
         }
 
         instanceRef.current = kernel.droppable(node, droppableOptions)
@@ -136,7 +131,7 @@ export function useDroppable(options: UseDroppableOptions): UseDroppableReturn {
     () => ({
       'data-droppable-id': id,
       'data-droppable-disabled': disabled,
-      'aria-dropeffect': disabled ? 'none' : 'move'
+      'aria-dropeffect': disabled ? 'none' : 'move',
     }),
     [id, disabled]
   )
@@ -145,6 +140,6 @@ export function useDroppable(options: UseDroppableOptions): UseDroppableReturn {
     setNodeRef,
     isOver,
     isActive,
-    attributes
+    attributes,
   }
 }

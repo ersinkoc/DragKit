@@ -43,31 +43,55 @@ export function pointer(
     button: 0,
     pointerId: 1,
     pointerType: 'mouse',
-    ...init
+    ...init,
   })
   target.dispatchEvent(event)
   return event
 }
 
-export function key(target: EventTarget, code: string, init: Partial<KeyboardEventInit> = {}): KeyboardEvent {
+export function key(
+  target: EventTarget,
+  code: string,
+  init: Partial<KeyboardEventInit> = {}
+): KeyboardEvent {
   const keyName = code === 'Space' ? ' ' : code
-  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, code, key: keyName, ...init })
+  const event = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    code,
+    key: keyName,
+    ...init,
+  })
   target.dispatchEvent(event)
   return event
 }
 
 /** Track listeners that are currently attached to a target (removal and AbortSignal aware). */
-export function trackListeners(target: EventTarget): { active: () => string[]; restore: () => void } {
+export function trackListeners(target: EventTarget): {
+  active: () => string[]
+  restore: () => void
+} {
   type Entry = { type: string; listener: unknown; capture: boolean }
   const live = new Set<Entry>()
   const add = target.addEventListener
   const remove = target.removeEventListener
-  const captureOf = (options: unknown) => typeof options === 'boolean' ? options : Boolean((options as AddEventListenerOptions | undefined)?.capture)
+  const captureOf = (options: unknown) =>
+    typeof options === 'boolean'
+      ? options
+      : Boolean((options as AddEventListenerOptions | undefined)?.capture)
   const find = (type: string, listener: unknown, capture: boolean) =>
-    [...live].find(entry => entry.type === type && entry.listener === listener && entry.capture === capture)
-  target.addEventListener = function (this: EventTarget, type: string, listener: any, options?: any) {
+    [...live].find(
+      (entry) => entry.type === type && entry.listener === listener && entry.capture === capture
+    )
+  target.addEventListener = function (
+    this: EventTarget,
+    type: string,
+    listener: any,
+    options?: any
+  ) {
     const capture = captureOf(options)
-    const signal: AbortSignal | undefined = typeof options === 'object' ? options?.signal : undefined
+    const signal: AbortSignal | undefined =
+      typeof options === 'object' ? options?.signal : undefined
     if (!find(type, listener, capture) && !signal?.aborted) {
       const entry = { type, listener, capture }
       live.add(entry)
@@ -75,16 +99,21 @@ export function trackListeners(target: EventTarget): { active: () => string[]; r
     }
     return add.call(this, type, listener, options)
   } as typeof target.addEventListener
-  target.removeEventListener = function (this: EventTarget, type: string, listener: any, options?: any) {
+  target.removeEventListener = function (
+    this: EventTarget,
+    type: string,
+    listener: any,
+    options?: any
+  ) {
     const entry = find(type, listener, captureOf(options))
     if (entry) live.delete(entry)
     return remove.call(this, type, listener, options)
   } as typeof target.removeEventListener
   return {
-    active: () => [...live].map(entry => entry.type).sort(),
+    active: () => [...live].map((entry) => entry.type).sort(),
     restore: () => {
       target.addEventListener = add
       target.removeEventListener = remove
-    }
+    },
   }
 }

@@ -17,7 +17,7 @@ describe('Nested Sortable Plugin', () => {
 
     // Create nested structure
     const items = ['item-1', 'item-1-1', 'item-1-2', 'item-2', 'item-2-1']
-    items.forEach(id => {
+    items.forEach((id) => {
       const el = document.createElement('div')
       el.setAttribute('data-draggable-id', id)
       container.appendChild(el)
@@ -29,8 +29,10 @@ describe('Nested Sortable Plugin', () => {
       emit: vi.fn(),
       on: vi.fn().mockImplementation((event: string, handler: (e: any) => void) => {
         eventHandlers[event] = handler
-        return () => { delete eventHandlers[event] }
-      })
+        return () => {
+          delete eventHandlers[event]
+        }
+      }),
     } as unknown as Kernel
 
     plugin = nestedSortable()
@@ -80,8 +82,8 @@ describe('Nested Sortable Plugin', () => {
         id: 'nested-1',
         items: [
           { id: 'item-1', children: ['item-1-1', 'item-1-2'] },
-          { id: 'item-2', children: ['item-2-1'] }
-        ]
+          { id: 'item-2', children: ['item-2-1'] },
+        ],
       })
 
       expect(instance.id).toBe('nested-1')
@@ -91,7 +93,7 @@ describe('Nested Sortable Plugin', () => {
     it('should get instance by id', () => {
       plugin.api!.create(container, {
         id: 'nested-1',
-        items: []
+        items: [],
       })
 
       const instance = plugin.api!.get('nested-1')
@@ -128,9 +130,9 @@ describe('Nested Sortable Plugin', () => {
         id: 'nested-1',
         items: [
           { id: 'item-1', children: ['item-1-1', 'item-1-2'] },
-          { id: 'item-2', children: ['item-2-1'] }
+          { id: 'item-2', children: ['item-2-1'] },
         ],
-        maxDepth: 3
+        maxDepth: 3,
       })
     })
 
@@ -188,7 +190,7 @@ describe('Nested Sortable Plugin', () => {
       const instance = plugin.api!.create(container, {
         id: 'nested-1',
         items: [{ id: 'item-1', children: ['item-1-1'] }],
-        onCollapse
+        onCollapse,
       })
 
       instance.collapse('item-1')
@@ -203,7 +205,7 @@ describe('Nested Sortable Plugin', () => {
       const instance = plugin.api!.create(container, {
         id: 'nested-1',
         items: [{ id: 'item-1', children: ['item-1-1'] }],
-        onExpand
+        onExpand,
       })
 
       instance.collapse('item-1')
@@ -218,10 +220,8 @@ describe('Nested Sortable Plugin', () => {
       void plugin.install(mockKernel)
       plugin.api!.create(container, {
         id: 'nested-1',
-        items: [
-          { id: 'item-1', children: ['item-1-1'] }
-        ],
-        indentSize: 30
+        items: [{ id: 'item-1', children: ['item-1-1'] }],
+        indentSize: 30,
       })
 
       const childElement = container.querySelector('[data-draggable-id="item-1-1"]') as HTMLElement
@@ -234,9 +234,7 @@ describe('Nested Sortable Plugin', () => {
       void plugin.install(mockKernel)
       plugin.api!.create(container, {
         id: 'nested-1',
-        items: [
-          { id: 'item-1', children: ['item-1-1'] }
-        ]
+        items: [{ id: 'item-1', children: ['item-1-1'] }],
       })
     })
 
@@ -314,12 +312,12 @@ describe('Nested Sortable Plugin', () => {
       plugin.api!.create(container, {
         id: 'nested-1',
         items: [{ id: 'item-1', children: ['item-1-1'] }],
-        onNestChange
+        onNestChange,
       })
 
       // Trigger drag:end
       eventHandlers['drag:end']?.({
-        draggable: { id: 'item-1-1' }
+        draggable: { id: 'item-1-1' },
       })
 
       // onNestChange is not called in current implementation but code path is covered
@@ -332,7 +330,7 @@ describe('Nested Sortable Plugin', () => {
         id: 'nested-1',
         items: [{ id: 'item-1', children: ['item-1-1'] }],
         expandOnHover: true,
-        expandDelay: 100
+        expandDelay: 100,
       })
 
       // First collapse the item
@@ -346,7 +344,7 @@ describe('Nested Sortable Plugin', () => {
 
       // Trigger drag:move
       eventHandlers['drag:move']?.({
-        position: { x: 50, y: 50 }
+        position: { x: 50, y: 50 },
       })
 
       // Wait for expand delay
@@ -365,7 +363,7 @@ describe('Nested Sortable Plugin', () => {
         id: 'nested-1',
         items: [{ id: 'item-1', children: ['item-1-1'] }],
         expandOnHover: true,
-        expandDelay: 100
+        expandDelay: 100,
       })
 
       plugin.api!.collapse('item-1')
@@ -376,7 +374,7 @@ describe('Nested Sortable Plugin', () => {
 
       // Trigger drag:move - should clear timeout
       eventHandlers['drag:move']?.({
-        position: { x: 50, y: 50 }
+        position: { x: 50, y: 50 },
       })
 
       // Item should still be collapsed
@@ -393,7 +391,7 @@ describe('Nested Sortable Plugin', () => {
         id: 'nested-1',
         items: [{ id: 'item-1', children: ['item-1-1'] }],
         expandOnHover: true,
-        expandDelay: 100
+        expandDelay: 100,
       })
 
       // item-1 is NOT collapsed by default
@@ -403,7 +401,7 @@ describe('Nested Sortable Plugin', () => {
 
       // Trigger drag:move
       eventHandlers['drag:move']?.({
-        position: { x: 50, y: 50 }
+        position: { x: 50, y: 50 },
       })
 
       // Should still be not collapsed
@@ -422,7 +420,7 @@ describe('Nested Sortable Plugin', () => {
     it('should toggle collapse on click of collapse toggle', () => {
       plugin.api!.create(container, {
         id: 'nested-1',
-        items: [{ id: 'item-1', children: ['item-1-1'] }]
+        items: [{ id: 'item-1', children: ['item-1-1'] }],
       })
 
       // Add a collapse toggle button
@@ -440,7 +438,7 @@ describe('Nested Sortable Plugin', () => {
     it('should not toggle when clicking non-toggle element', () => {
       plugin.api!.create(container, {
         id: 'nested-1',
-        items: [{ id: 'item-1', children: ['item-1-1'] }]
+        items: [{ id: 'item-1', children: ['item-1-1'] }],
       })
 
       // Click on container (not a toggle)
@@ -458,7 +456,7 @@ describe('Nested Sortable Plugin', () => {
     it('should hide children when collapsed', () => {
       plugin.api!.create(container, {
         id: 'nested-1',
-        items: [{ id: 'item-1', children: ['item-1-1'] }]
+        items: [{ id: 'item-1', children: ['item-1-1'] }],
       })
 
       plugin.api!.collapse('item-1')
@@ -470,7 +468,7 @@ describe('Nested Sortable Plugin', () => {
     it('should show children when expanded', () => {
       plugin.api!.create(container, {
         id: 'nested-1',
-        items: [{ id: 'item-1', children: ['item-1-1'] }]
+        items: [{ id: 'item-1', children: ['item-1-1'] }],
       })
 
       plugin.api!.collapse('item-1')
@@ -486,7 +484,7 @@ describe('Nested Sortable Plugin', () => {
       document.body.appendChild(deepContainer)
 
       const items = ['parent', 'child', 'grandchild']
-      items.forEach(id => {
+      items.forEach((id) => {
         const el = document.createElement('div')
         el.setAttribute('data-draggable-id', id)
         deepContainer.appendChild(el)
@@ -497,15 +495,17 @@ describe('Nested Sortable Plugin', () => {
         items: [
           { id: 'parent', children: ['child'] },
           { id: 'child', children: ['grandchild'] },
-          { id: 'grandchild', children: [] }
-        ]
+          { id: 'grandchild', children: [] },
+        ],
       })
 
       // Collapse parent - all descendants should be hidden
       instance.collapse('parent')
 
       const childEl = deepContainer.querySelector('[data-draggable-id="child"]') as HTMLElement
-      const grandchildEl = deepContainer.querySelector('[data-draggable-id="grandchild"]') as HTMLElement
+      const grandchildEl = deepContainer.querySelector(
+        '[data-draggable-id="grandchild"]'
+      ) as HTMLElement
 
       expect(childEl.style.display).toBe('none')
       expect(grandchildEl.style.display).toBe('none')
@@ -524,9 +524,9 @@ describe('Nested Sortable Plugin', () => {
         id: 'nested-1',
         items: [
           { id: 'item-1', children: ['item-1-1'] },
-          { id: 'item-2', children: [] }
+          { id: 'item-2', children: [] },
         ],
-        maxDepth: 2
+        maxDepth: 2,
       })
 
       const instance = plugin.api!.get('nested-1')!
@@ -538,9 +538,7 @@ describe('Nested Sortable Plugin', () => {
       // Create with proper nested structure - children shouldn't be at root level
       plugin.api!.create(container, {
         id: 'nested-1',
-        items: [
-          { id: 'item-1', children: ['item-1-1'] }
-        ]
+        items: [{ id: 'item-1', children: ['item-1-1'] }],
       })
 
       const instance = plugin.api!.get('nested-1')!
@@ -551,7 +549,7 @@ describe('Nested Sortable Plugin', () => {
     it('should not collapse non-existent item', () => {
       plugin.api!.create(container, {
         id: 'nested-1',
-        items: [{ id: 'item-1', children: [] }]
+        items: [{ id: 'item-1', children: [] }],
       })
 
       // Should not throw
@@ -561,7 +559,7 @@ describe('Nested Sortable Plugin', () => {
     it('should not expand non-existent item', () => {
       plugin.api!.create(container, {
         id: 'nested-1',
-        items: [{ id: 'item-1', children: [] }]
+        items: [{ id: 'item-1', children: [] }],
       })
 
       // Should not throw
@@ -574,7 +572,7 @@ describe('Nested Sortable Plugin', () => {
       void plugin.install(mockKernel)
       plugin.api!.create(container, {
         id: 'nested-1',
-        items: [{ id: 'item-1', children: [] }] // No children for item-1
+        items: [{ id: 'item-1', children: [] }], // No children for item-1
       })
     })
 

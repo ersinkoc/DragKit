@@ -35,7 +35,7 @@ describe('Keyboard Sensor Plugin', () => {
       getId: vi.fn().mockReturnValue('test-drag'),
       getElement: vi.fn().mockReturnValue(draggableElement),
       setTransform: vi.fn(),
-      resetTransform: vi.fn()
+      resetTransform: vi.fn(),
     }
 
     mockKernel = {
@@ -44,7 +44,7 @@ describe('Keyboard Sensor Plugin', () => {
       emit: vi.fn(),
       on: vi.fn().mockReturnValue(vi.fn()),
       getDraggable: vi.fn().mockReturnValue(mockDraggable),
-      detectCollision: vi.fn().mockReturnValue(null)
+      detectCollision: vi.fn().mockReturnValue(null),
     } as unknown as Kernel
 
     plugin = keyboardSensor()
@@ -122,13 +122,13 @@ describe('Keyboard Sensor Plugin', () => {
     it('should start drag on Space key', () => {
       const event = new KeyboardEvent('keydown', {
         code: 'Space',
-        bubbles: true
+        bubbles: true,
       })
       draggableElement.dispatchEvent(event)
 
       expect(mockKernel.emit).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: 'drag:start'
+          type: 'drag:start',
         })
       )
     })
@@ -136,13 +136,13 @@ describe('Keyboard Sensor Plugin', () => {
     it('should start drag on Enter key', () => {
       const event = new KeyboardEvent('keydown', {
         code: 'Enter',
-        bubbles: true
+        bubbles: true,
       })
       draggableElement.dispatchEvent(event)
 
       expect(mockKernel.emit).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: 'drag:start'
+          type: 'drag:start',
         })
       )
     })
@@ -152,12 +152,14 @@ describe('Keyboard Sensor Plugin', () => {
       draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }))
 
       // Move down
-      draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true }))
+      draggableElement.dispatchEvent(
+        new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true })
+      )
 
       expect(mockKernel.emit).toHaveBeenCalledWith(
         expect.objectContaining({
           type: 'drag:move',
-          delta: { x: 0, y: 10 }
+          delta: { x: 0, y: 10 },
         })
       )
     })
@@ -167,11 +169,13 @@ describe('Keyboard Sensor Plugin', () => {
       draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }))
 
       // Cancel
-      draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }))
+      draggableElement.dispatchEvent(
+        new KeyboardEvent('keydown', { code: 'Escape', bubbles: true })
+      )
 
       expect(mockKernel.emit).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: 'drag:cancel'
+          type: 'drag:cancel',
         })
       )
     })
@@ -185,7 +189,7 @@ describe('Keyboard Sensor Plugin', () => {
 
       expect(mockKernel.emit).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: 'drag:end'
+          type: 'drag:end',
         })
       )
     })
@@ -203,8 +207,8 @@ describe('Keyboard Sensor Plugin', () => {
     it('should use custom keyboard codes', () => {
       const customPlugin = keyboardSensor({
         keyboardCodes: {
-          start: ['KeyD']
-        }
+          start: ['KeyD'],
+        },
       })
       void customPlugin.install(mockKernel)
 
@@ -213,7 +217,7 @@ describe('Keyboard Sensor Plugin', () => {
 
       expect(mockKernel.emit).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: 'drag:start'
+          type: 'drag:start',
         })
       )
 
@@ -230,34 +234,40 @@ describe('Keyboard Sensor Plugin', () => {
     })
 
     it('should move up on ArrowUp', () => {
-      draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp', bubbles: true }))
+      draggableElement.dispatchEvent(
+        new KeyboardEvent('keydown', { code: 'ArrowUp', bubbles: true })
+      )
 
       expect(mockKernel.emit).toHaveBeenCalledWith(
         expect.objectContaining({
           type: 'drag:move',
-          delta: { x: 0, y: -10 }
+          delta: { x: 0, y: -10 },
         })
       )
     })
 
     it('should move left on ArrowLeft', () => {
-      draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowLeft', bubbles: true }))
+      draggableElement.dispatchEvent(
+        new KeyboardEvent('keydown', { code: 'ArrowLeft', bubbles: true })
+      )
 
       expect(mockKernel.emit).toHaveBeenCalledWith(
         expect.objectContaining({
           type: 'drag:move',
-          delta: { x: -10, y: 0 }
+          delta: { x: -10, y: 0 },
         })
       )
     })
 
     it('should move right on ArrowRight', () => {
-      draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', bubbles: true }))
+      draggableElement.dispatchEvent(
+        new KeyboardEvent('keydown', { code: 'ArrowRight', bubbles: true })
+      )
 
       expect(mockKernel.emit).toHaveBeenCalledWith(
         expect.objectContaining({
           type: 'drag:move',
-          delta: { x: 10, y: 0 }
+          delta: { x: 10, y: 0 },
         })
       )
     })
@@ -282,8 +292,8 @@ describe('Keyboard Sensor Plugin', () => {
         announcements: {
           onDragStart,
           onDragOver,
-          onDragEnd
-        }
+          onDragEnd,
+        },
       })
       void customPlugin.install(mockKernel)
 
@@ -295,9 +305,14 @@ describe('Keyboard Sensor Plugin', () => {
 
       // Move over a droppable (triggers collision detection and onDragOver)
       ;(mockKernel.detectCollision as ReturnType<typeof vi.fn>).mockReturnValue({
-        id: 'drop-1', element: document.createElement('div'), setOver: vi.fn(), options: {}
+        id: 'drop-1',
+        element: document.createElement('div'),
+        setOver: vi.fn(),
+        options: {},
       })
-      draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true }))
+      draggableElement.dispatchEvent(
+        new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true })
+      )
       expect(onDragOver).toHaveBeenCalled()
 
       // Drop
@@ -310,8 +325,8 @@ describe('Keyboard Sensor Plugin', () => {
     it('should update announcer text content', () => {
       const customPlugin = keyboardSensor({
         announcements: {
-          onDragStart: (draggable) => `Picked up ${draggable.id}`
-        }
+          onDragStart: (draggable) => `Picked up ${draggable.id}`,
+        },
       })
       void customPlugin.install(mockKernel)
 
@@ -344,7 +359,7 @@ describe('Keyboard Sensor Plugin', () => {
     it('should not start drag if draggable is disabled', () => {
       const disabledDraggable = {
         id: 'test-drag',
-        isDisabled: vi.fn().mockReturnValue(true)
+        isDisabled: vi.fn().mockReturnValue(true),
       }
       ;(mockKernel.getDraggable as ReturnType<typeof vi.fn>).mockReturnValue(disabledDraggable)
 
@@ -355,7 +370,7 @@ describe('Keyboard Sensor Plugin', () => {
     })
 
     it('should not start drag if draggable not found in kernel', () => {
-      (mockKernel.getDraggable as ReturnType<typeof vi.fn>).mockReturnValue(undefined)
+      ;(mockKernel.getDraggable as ReturnType<typeof vi.fn>).mockReturnValue(undefined)
 
       draggableElement.focus()
       draggableElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }))
@@ -378,7 +393,7 @@ describe('Keyboard Sensor Plugin', () => {
         id: 'drop-1',
         element: document.createElement('div'),
         setOver: vi.fn(),
-        options: {}
+        options: {},
       }
       ;(mockKernel.detectCollision as ReturnType<typeof vi.fn>).mockReturnValue(mockDroppable)
 
@@ -391,7 +406,7 @@ describe('Keyboard Sensor Plugin', () => {
       expect(mockKernel.emit).toHaveBeenCalledWith(
         expect.objectContaining({
           type: 'drag:end',
-          dropped: true
+          dropped: true,
         })
       )
     })

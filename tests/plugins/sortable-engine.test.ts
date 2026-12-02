@@ -42,7 +42,7 @@ describe('Sortable Engine Plugin', () => {
     it('should create sortable instance', () => {
       const options: SortableOptions = {
         id: 'sortable-1',
-        items: ['item-1', 'item-2', 'item-3']
+        items: ['item-1', 'item-2', 'item-3'],
       }
 
       const instance = api.createSortable(container, options)
@@ -55,7 +55,7 @@ describe('Sortable Engine Plugin', () => {
     it('should register sortable in engine', () => {
       const options: SortableOptions = {
         id: 'sortable-1',
-        items: ['item-1', 'item-2']
+        items: ['item-1', 'item-2'],
       }
 
       api.createSortable(container, options)
@@ -71,7 +71,7 @@ describe('Sortable Engine Plugin', () => {
       const options: SortableGridOptions = {
         id: 'grid-1',
         items: ['item-1', 'item-2', 'item-3', 'item-4'],
-        columns: 2
+        columns: 2,
       }
 
       const instance = api.createSortableGrid(container, options)
@@ -84,7 +84,7 @@ describe('Sortable Engine Plugin', () => {
       const options: SortableGridOptions = {
         id: 'grid-1',
         items: ['item-0', 'item-1', 'item-2', 'item-3', 'item-4', 'item-5'],
-        columns: 3
+        columns: 3,
       }
 
       const instance = api.createSortableGrid(container, options)
@@ -101,7 +101,7 @@ describe('Sortable Engine Plugin', () => {
       const options: SortableGridOptions = {
         id: 'grid-1',
         items: ['item-1'],
-        columns: 2
+        columns: 2,
       }
 
       const instance = api.createSortableGrid(container, options)
@@ -112,7 +112,7 @@ describe('Sortable Engine Plugin', () => {
       const options: SortableGridOptions = {
         id: 'grid-1',
         items: ['item-1'],
-        columns: 2
+        columns: 2,
       }
 
       const instance = api.createSortableGrid(container, options)
@@ -128,7 +128,7 @@ describe('Sortable Engine Plugin', () => {
     beforeEach(() => {
       const options: SortableOptions = {
         id: 'sortable-1',
-        items: ['item-1', 'item-2', 'item-3']
+        items: ['item-1', 'item-2', 'item-3'],
       }
       instance = api.createSortable(container, options)
     })
@@ -175,10 +175,28 @@ describe('Sortable Engine Plugin', () => {
       const other = kernel.draggable(document.createElement('div'), { id: 'elsewhere' })
       expect(instance.isDragging()).toBe(false)
       // Another draggable being dragged does not make this list "dragging".
-      kernel.emit({ type: 'drag:start', draggable: other, position: { x: 0, y: 0 }, timestamp: 0, originalEvent: null })
+      kernel.emit({
+        type: 'drag:start',
+        draggable: other,
+        position: { x: 0, y: 0 },
+        timestamp: 0,
+        originalEvent: null,
+      })
       expect(instance.isDragging()).toBe(false)
-      kernel.emit({ type: 'drag:cancel', draggable: other, reason: 'escape', timestamp: 0, originalEvent: null })
-      kernel.emit({ type: 'drag:start', draggable: kernel.getDraggable('item-1')!, position: { x: 0, y: 0 }, timestamp: 0, originalEvent: null })
+      kernel.emit({
+        type: 'drag:cancel',
+        draggable: other,
+        reason: 'escape',
+        timestamp: 0,
+        originalEvent: null,
+      })
+      kernel.emit({
+        type: 'drag:start',
+        draggable: kernel.getDraggable('item-1')!,
+        position: { x: 0, y: 0 },
+        timestamp: 0,
+        originalEvent: null,
+      })
       expect(instance.isDragging()).toBe(true)
     })
 
@@ -229,7 +247,7 @@ describe('Sortable Engine Plugin', () => {
     it('should get sortable by id', () => {
       const options: SortableOptions = {
         id: 'sortable-1',
-        items: []
+        items: [],
       }
       api.createSortable(container, options)
 
@@ -260,7 +278,9 @@ describe('Sortable Engine Plugin', () => {
 
   describe('uninstall', () => {
     it('should not throw on uninstall', () => {
-      expect(() => kernel.getPlugin<typeof sortableEnginePlugin>('sortable-engine')!.uninstall()).not.toThrow()
+      expect(() =>
+        kernel.getPlugin<typeof sortableEnginePlugin>('sortable-engine')!.uninstall()
+      ).not.toThrow()
     })
   })
 })

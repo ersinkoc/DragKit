@@ -30,7 +30,7 @@ describe('EventBus', () => {
       timestamp: Date.now(),
       originalEvent: null,
       draggable: {} as any,
-      position: { x: 0, y: 0 }
+      position: { x: 0, y: 0 },
     }
 
     bus.emit(event)
@@ -51,7 +51,7 @@ describe('EventBus', () => {
       timestamp: Date.now(),
       originalEvent: null,
       draggable: {} as any,
-      position: { x: 0, y: 0 }
+      position: { x: 0, y: 0 },
     })
 
     expect(handler).not.toHaveBeenCalled()
@@ -71,7 +71,7 @@ describe('EventBus', () => {
       originalEvent: null,
       draggable: {} as any,
       position: { x: 10, y: 20 },
-      delta: { x: 5, y: 5 }
+      delta: { x: 5, y: 5 },
     }
 
     bus.emit(event)
@@ -94,7 +94,7 @@ describe('EventBus', () => {
       draggable: {} as any,
       droppable: null,
       position: { x: 0, y: 0 },
-      dropped: false
+      dropped: false,
     })
 
     expect(handler).not.toHaveBeenCalled()
@@ -115,7 +115,7 @@ describe('EventBus', () => {
       timestamp: Date.now(),
       originalEvent: null,
       draggable: {} as any,
-      position: { x: 0, y: 0 }
+      position: { x: 0, y: 0 },
     })
 
     expect(handler1).not.toHaveBeenCalled()
@@ -140,7 +140,7 @@ describe('EventBus', () => {
       timestamp: Date.now(),
       originalEvent: null,
       draggable: {} as any,
-      position: { x: 0, y: 0 }
+      position: { x: 0, y: 0 },
     }
 
     // Should not throw, error is caught internally
@@ -192,13 +192,15 @@ describe('EventBus', () => {
     const bus = new EventBus()
 
     // Should not throw when emitting to event with no handlers
-    expect(() => bus.emit({
-      type: 'drag:start' as const,
-      timestamp: Date.now(),
-      originalEvent: null,
-      draggable: {} as any,
-      position: { x: 0, y: 0 }
-    })).not.toThrow()
+    expect(() =>
+      bus.emit({
+        type: 'drag:start' as const,
+        timestamp: Date.now(),
+        originalEvent: null,
+        draggable: {} as any,
+        position: { x: 0, y: 0 },
+      })
+    ).not.toThrow()
   })
 
   it('should handle off for non-existent event type', () => {

@@ -24,24 +24,28 @@ export function useDragContext(): DragContextState {
   }
 
   let unsubscribers: Array<() => void> = []
-  const stop = watch(kernelRef, kernel => {
-    unsubscribers.forEach(unsubscribe => unsubscribe())
-    unsubscribers = []
-    if (!kernel) return
-    updateState(kernel)
-    unsubscribers = [
-      kernel.on('drag:start', () => updateState(kernel)),
-      kernel.on('drag:over', event => {
-        activeDroppable.value = event.droppable
-      }),
-      kernel.on('drag:end', () => updateState(kernel)),
-      kernel.on('drag:cancel', () => updateState(kernel))
-    ]
-  }, { immediate: true })
+  const stop = watch(
+    kernelRef,
+    (kernel) => {
+      unsubscribers.forEach((unsubscribe) => unsubscribe())
+      unsubscribers = []
+      if (!kernel) return
+      updateState(kernel)
+      unsubscribers = [
+        kernel.on('drag:start', () => updateState(kernel)),
+        kernel.on('drag:over', (event) => {
+          activeDroppable.value = event.droppable
+        }),
+        kernel.on('drag:end', () => updateState(kernel)),
+        kernel.on('drag:cancel', () => updateState(kernel)),
+      ]
+    },
+    { immediate: true }
+  )
 
   onBeforeUnmount(() => {
     stop()
-    unsubscribers.forEach(unsubscribe => unsubscribe())
+    unsubscribers.forEach((unsubscribe) => unsubscribe())
     unsubscribers = []
   })
 
@@ -51,6 +55,6 @@ export function useDragContext(): DragContextState {
     activeDraggable,
     activeDroppable,
     draggables,
-    droppables
+    droppables,
   }
 }

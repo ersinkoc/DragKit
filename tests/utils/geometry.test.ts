@@ -10,7 +10,7 @@ import {
   clamp,
   getArea,
   getIntersectionArea,
-  getCorners
+  getCorners,
 } from '../../src/utils/geometry'
 
 // Helper function to create DOMRect-like objects
@@ -24,7 +24,7 @@ function createRect(left: number, top: number, width: number, height: number): D
     height,
     x: left,
     y: top,
-    toJSON: () => ({})
+    toJSON: () => ({}),
   }
 }
 

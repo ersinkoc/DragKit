@@ -49,7 +49,7 @@ export function createDragKitPlugin(options: DragKitPluginOptions = {}) {
         }
       }
 
-      return createDragKit(options).then(kernel => {
+      return createDragKit(options).then((kernel) => {
         if (unmounted) {
           void kernel.destroy()
           return
@@ -60,7 +60,7 @@ export function createDragKitPlugin(options: DragKitPluginOptions = {}) {
         // Make kernel available globally
         app.config.globalProperties.$dragkit = kernel
       })
-    }
+    },
   }
 }
 

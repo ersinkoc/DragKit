@@ -17,5 +17,5 @@ export type {
   SortableStoreOptions,
   DraggableActionOptions,
   DroppableActionOptions,
-  SortableItemOptions
+  SortableItemOptions,
 } from './types'

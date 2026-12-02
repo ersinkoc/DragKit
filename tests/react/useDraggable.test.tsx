@@ -21,10 +21,9 @@ function createWrapper() {
 describe('useDraggable', () => {
   describe('basic functionality', () => {
     it('should return setNodeRef function', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 'test-drag' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 'test-drag' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.setNodeRef).toBeDefined()
@@ -33,10 +32,9 @@ describe('useDraggable', () => {
     })
 
     it('should return isDragging as false initially', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 'test-drag' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 'test-drag' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.isDragging).toBe(false)
@@ -44,10 +42,9 @@ describe('useDraggable', () => {
     })
 
     it('should return transform as null initially', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 'test-drag' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 'test-drag' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.transform).toBeNull()
@@ -55,10 +52,9 @@ describe('useDraggable', () => {
     })
 
     it('should return position as null initially', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 'test-drag' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 'test-drag' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.position).toBeNull()
@@ -68,10 +64,9 @@ describe('useDraggable', () => {
 
   describe('attributes', () => {
     it('should return correct aria attributes', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 'attr-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 'attr-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.attributes).toMatchObject({
@@ -79,16 +74,15 @@ describe('useDraggable', () => {
           tabIndex: 0,
           'aria-roledescription': 'draggable',
           'aria-disabled': false,
-          'data-draggable-id': 'attr-test'
+          'data-draggable-id': 'attr-test',
         })
       })
     })
 
     it('should set tabIndex to -1 when disabled', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 'disabled-test', disabled: true }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 'disabled-test', disabled: true }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.attributes.tabIndex).toBe(-1)
@@ -99,10 +93,9 @@ describe('useDraggable', () => {
 
   describe('listeners', () => {
     it('should return event listeners', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 'listener-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 'listener-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.listeners).toBeDefined()
@@ -114,10 +107,9 @@ describe('useDraggable', () => {
 
   describe('node registration', () => {
     it('should register element with kernel when setNodeRef is called', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 'register-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 'register-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.setNodeRef).toBeDefined()
@@ -134,10 +126,9 @@ describe('useDraggable', () => {
     })
 
     it('should unregister element when setNodeRef is called with null', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 'unregister-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 'unregister-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.setNodeRef).toBeDefined()
@@ -163,10 +154,11 @@ describe('useDraggable', () => {
   describe('options', () => {
     it('should accept custom data', async () => {
       const { result } = renderHook(
-        () => useDraggable({
-          id: 'data-test',
-          data: { type: 'card', index: 5 }
-        }),
+        () =>
+          useDraggable({
+            id: 'data-test',
+            data: { type: 'card', index: 5 },
+          }),
         { wrapper: createWrapper() }
       )
 
@@ -177,10 +169,11 @@ describe('useDraggable', () => {
 
     it('should accept handle selector', async () => {
       const { result } = renderHook(
-        () => useDraggable({
-          id: 'handle-test',
-          handle: '.drag-handle'
-        }),
+        () =>
+          useDraggable({
+            id: 'handle-test',
+            handle: '.drag-handle',
+          }),
         { wrapper: createWrapper() }
       )
 
@@ -191,10 +184,11 @@ describe('useDraggable', () => {
 
     it('should accept axis constraint', async () => {
       const { result } = renderHook(
-        () => useDraggable({
-          id: 'axis-test',
-          axis: 'x'
-        }),
+        () =>
+          useDraggable({
+            id: 'axis-test',
+            axis: 'x',
+          }),
         { wrapper: createWrapper() }
       )
 
@@ -206,10 +200,9 @@ describe('useDraggable', () => {
 
   describe('keyboard handler', () => {
     it('should not trigger action when disabled', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 'keyboard-test', disabled: true }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 'keyboard-test', disabled: true }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.listeners.onKeyDown).toBeDefined()
@@ -218,7 +211,7 @@ describe('useDraggable', () => {
       // Create a mock keyboard event
       const mockEvent = {
         key: 'Enter',
-        preventDefault: vi.fn()
+        preventDefault: vi.fn(),
       } as unknown as React.KeyboardEvent
 
       // Call the handler - it should return early when disabled
@@ -242,7 +235,7 @@ describe('useDraggable', () => {
 
       const mockEvent = {
         key: 'Enter',
-        preventDefault: vi.fn()
+        preventDefault: vi.fn(),
       } as unknown as React.KeyboardEvent
 
       act(() => {
@@ -264,7 +257,7 @@ describe('useDraggable', () => {
 
       const mockEvent = {
         key: ' ',
-        preventDefault: vi.fn()
+        preventDefault: vi.fn(),
       } as unknown as React.KeyboardEvent
 
       act(() => {
@@ -286,7 +279,7 @@ describe('useDraggable', () => {
 
       const mockEvent = {
         key: 'Tab',
-        preventDefault: vi.fn()
+        preventDefault: vi.fn(),
       } as unknown as React.KeyboardEvent
 
       act(() => {
@@ -325,10 +318,9 @@ describe('useDraggable', () => {
 
     it('should enable instance when disabled prop changes to false', async () => {
       let disabled = true
-      const { result, rerender } = renderHook(
-        () => useDraggable({ id: 'enable-test', disabled }),
-        { wrapper: createWrapper() }
-      )
+      const { result, rerender } = renderHook(() => useDraggable({ id: 'enable-test', disabled }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.setNodeRef).toBeDefined()
@@ -351,10 +343,9 @@ describe('useDraggable', () => {
 
   describe('pointer handler', () => {
     it('should handle pointer down event', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 'pointer-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 'pointer-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.listeners.onPointerDown).toBeDefined()
@@ -362,7 +353,7 @@ describe('useDraggable', () => {
 
       const mockEvent = {
         clientX: 100,
-        clientY: 200
+        clientY: 200,
       } as React.PointerEvent
 
       // Should not throw
@@ -374,10 +365,9 @@ describe('useDraggable', () => {
 
   describe('drag state tracking', () => {
     it('should update isDragging when activeDraggableId changes', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 'drag-state-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 'drag-state-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.isDragging).toBe(false)
@@ -390,10 +380,9 @@ describe('useDraggable', () => {
 
   describe('cleanup on unmount', () => {
     it('should destroy instance on unmount', async () => {
-      const { result, unmount } = renderHook(
-        () => useDraggable({ id: 'cleanup-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result, unmount } = renderHook(() => useDraggable({ id: 'cleanup-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.setNodeRef).toBeDefined()
@@ -416,10 +405,9 @@ describe('useDraggable', () => {
 
   describe('re-registration on node change', () => {
     it('should re-register when node changes', async () => {
-      const { result } = renderHook(
-        () => useDraggable({ id: 're-register-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDraggable({ id: 're-register-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.setNodeRef).toBeDefined()

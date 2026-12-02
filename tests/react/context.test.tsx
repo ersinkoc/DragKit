@@ -19,15 +19,17 @@ describe('React Context', () => {
         emit: vi.fn(),
         draggable: vi.fn(),
         droppable: vi.fn(),
-        destroy: vi.fn()
+        destroy: vi.fn(),
       }
 
       const wrapper = ({ children }: { children: React.ReactNode }) => (
-        <DragKitContext.Provider value={{
-          kernel: mockKernel as any,
-          activeDraggableId: 'drag-1',
-          activeDroppableId: 'drop-1'
-        }}>
+        <DragKitContext.Provider
+          value={{
+            kernel: mockKernel as any,
+            activeDraggableId: 'drag-1',
+            activeDroppableId: 'drop-1',
+          }}
+        >
           {children}
         </DragKitContext.Provider>
       )
@@ -47,15 +49,17 @@ describe('React Context', () => {
         emit: vi.fn(),
         draggable: vi.fn(),
         droppable: vi.fn(),
-        destroy: vi.fn()
+        destroy: vi.fn(),
       }
 
       const wrapper = ({ children }: { children: React.ReactNode }) => (
-        <DragKitContext.Provider value={{
-          kernel: mockKernel as any,
-          activeDraggableId: null,
-          activeDroppableId: null
-        }}>
+        <DragKitContext.Provider
+          value={{
+            kernel: mockKernel as any,
+            activeDraggableId: null,
+            activeDroppableId: null,
+          }}
+        >
           {children}
         </DragKitContext.Provider>
       )

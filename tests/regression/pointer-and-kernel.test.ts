@@ -40,11 +40,16 @@ describe('pointer gesture cleanup', () => {
   })
 
   const endings: Array<[string, (element: HTMLElement) => void]> = [
-    ['drop', element => pointer('pointerup', element, 60, 10)],
-    ['pointercancel', element => pointer('pointercancel', element, 60, 10)],
+    ['drop', (element) => pointer('pointerup', element, 60, 10)],
+    ['pointercancel', (element) => pointer('pointercancel', element, 60, 10)],
     ['window blur', () => window.dispatchEvent(new Event('blur'))],
     ['Escape', () => key(document.body, 'Escape')],
-    ['kernel destroy', () => { void kernel!.destroy() }]
+    [
+      'kernel destroy',
+      () => {
+        void kernel!.destroy()
+      },
+    ],
   ]
 
   for (const [name, end] of endings) {
@@ -56,7 +61,7 @@ describe('pointer gesture cleanup', () => {
       expect(docTracker.active().length + winTracker.active().length).toBeGreaterThan(0)
       end(element)
       // The click guard after a real drag lives until the end of the current task.
-      await new Promise(resolve => setTimeout(resolve, 0))
+      await new Promise((resolve) => setTimeout(resolve, 0))
       expect(docTracker.active()).toEqual([])
       expect(winTracker.active()).toEqual([])
       expect(kernel!.isDragging()).toBe(false)
@@ -73,7 +78,7 @@ describe('pointer gesture cleanup', () => {
       if (i % 2) pointer('pointerup', document, 20 + i, 10)
       else key(document.body, 'Escape')
     }
-    await new Promise(resolve => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 0))
     expect(docTracker.active()).toEqual([])
     expect(winTracker.active()).toEqual([])
   })
@@ -141,16 +146,26 @@ describe('pointer gesture behaviour', () => {
 
   it('registers the keyboard sensor and auto-scroll from kernel options', async () => {
     kernel = await createDragKit({ sensors: ['pointer', 'keyboard'], autoScroll: true })
-    const names = kernel.listPlugins().map(plugin => plugin.name)
+    const names = kernel.listPlugins().map((plugin) => plugin.name)
     expect(names).toContain('keyboard-sensor')
     expect(names).toContain('auto-scroll')
   })
 
   it('clamps movement to the `bounds` option', async () => {
     kernel = await createDragKit()
-    const parent = layout(document.createElement('div'), { left: 0, top: 0, width: 200, height: 100 })
+    const parent = layout(document.createElement('div'), {
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 100,
+    })
     document.body.appendChild(parent)
-    const element = layout(document.createElement('div'), { left: 0, top: 0, width: 50, height: 50 })
+    const element = layout(document.createElement('div'), {
+      left: 0,
+      top: 0,
+      width: 50,
+      height: 50,
+    })
     parent.appendChild(element)
     kernel.draggable(element, { id: 'card', bounds: 'parent' })
     pointer('pointerdown', element, 10, 10)
@@ -223,10 +238,14 @@ describe('pointer gesture behaviour', () => {
       const draggable = kernel.draggable(element, {
         id: 'a',
         cursorGrabbing: true,
-        onDragCancel: event => log.push(`cancel:${event.reason}`),
-        onDragEnd: () => log.push('end')
+        onDragCancel: (event) => log.push(`cancel:${event.reason}`),
+        onDragEnd: () => log.push('end'),
       })
-      kernel.droppable(zone, { id: 'zone', activeClass: 'can-drop', onDrop: () => log.push('drop') })
+      kernel.droppable(zone, {
+        id: 'zone',
+        activeClass: 'can-drop',
+        onDrop: () => log.push('drop'),
+      })
       pointer('pointerdown', element, 10, 10)
       pointer('pointermove', document, 250, 50)
       draggable.destroy()
@@ -249,7 +268,7 @@ describe('pointer gesture behaviour', () => {
     b.tabIndex = 0
     const events: string[] = []
     for (const type of ['drag:start', 'drag:end', 'drag:cancel'] as const) {
-      kernel.on(type, event => events.push(`${type}:${event.draggable.id}`))
+      kernel.on(type, (event) => events.push(`${type}:${event.draggable.id}`))
     }
     const draggable = kernel.draggable(a, { id: 'a' })
     kernel.draggable(b, { id: 'b' })
@@ -282,7 +301,7 @@ describe('scrolling during a drag', () => {
     const onDragEnter = vi.fn()
     kernel.droppable(zone, { id: 'zone', onDragEnter })
     const moves: Array<{ delta: { x: number; y: number }; scroll?: { x: number; y: number } }> = []
-    kernel.on('drag:move', event => moves.push({ delta: event.delta, scroll: event.scroll }))
+    kernel.on('drag:move', (event) => moves.push({ delta: event.delta, scroll: event.scroll }))
     pointer('pointerdown', element, 10, 10)
     pointer('pointermove', document, 10, 60)
     scrollY = 250
@@ -299,7 +318,12 @@ describe('scrolling during a drag', () => {
     const parent = document.createElement('div')
     Object.defineProperty(parent, 'scrollTop', { get: () => scrollTop })
     layout(parent, { left: 0, top: 0, width: 200, height: 300 })
-    const element = layout(document.createElement('div'), { left: 0, top: 0, width: 50, height: 50 })
+    const element = layout(document.createElement('div'), {
+      left: 0,
+      top: 0,
+      width: 50,
+      height: 50,
+    })
     const painted = element.getBoundingClientRect
     element.getBoundingClientRect = () => {
       const rect = painted()
@@ -363,7 +387,7 @@ describe('kernel API', () => {
       detach: vi.fn(),
       isActive: () => false,
       activate: vi.fn(),
-      deactivate: vi.fn()
+      deactivate: vi.fn(),
     }
     kernel.addSensor(sensor)
     expect(kernel.getSensors()).toContain(sensor)
@@ -379,9 +403,19 @@ describe('constraints plugin', () => {
   it('clamps to bounds using the untransformed layout, as browsers report transformed rects', async () => {
     const plugin = constraints()
     kernel = await createDragKit({ plugins: [plugin] })
-    const parent = layout(document.createElement('div'), { left: 0, top: 0, width: 200, height: 100 })
+    const parent = layout(document.createElement('div'), {
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 100,
+    })
     document.body.appendChild(parent)
-    const element = layout(document.createElement('div'), { left: 0, top: 0, width: 50, height: 50 })
+    const element = layout(document.createElement('div'), {
+      left: 0,
+      top: 0,
+      width: 50,
+      height: 50,
+    })
     parent.appendChild(element)
     kernel.draggable(element, { id: 'card' })
     plugin.api!.setBounds('card', 'parent')
@@ -429,6 +463,8 @@ describe('optional plugin cleanup', () => {
     document.body.appendChild(container)
     const tree = plugin.api!.create(container, { id: 'tree', items: [{ id: 'a"b', children: [] }] })
     tree.destroy()
-    expect(() => plugin.api!.create(container, { id: 'tree', items: [{ id: 'a"b', children: [] }] })).not.toThrow()
+    expect(() =>
+      plugin.api!.create(container, { id: 'tree', items: [{ id: 'a"b', children: [] }] })
+    ).not.toThrow()
   })
 })

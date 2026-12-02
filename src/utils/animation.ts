@@ -18,7 +18,7 @@ export function recordPosition(element: HTMLElement): DOMRect {
 export function calculateDelta(first: DOMRect, last: DOMRect): { x: number; y: number } {
   return {
     x: first.left - last.left,
-    y: first.top - last.top
+    y: first.top - last.top,
   }
 }
 
@@ -45,15 +45,12 @@ export async function animateMove(
   }
 
   // Play animation
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     const animation = element.animate(
-      [
-        { transform: `translate(${deltaX}px, ${deltaY}px)` },
-        { transform: 'translate(0, 0)' }
-      ],
+      [{ transform: `translate(${deltaX}px, ${deltaY}px)` }, { transform: 'translate(0, 0)' }],
       {
         duration: options.duration,
-        easing: options.easing
+        easing: options.easing,
       }
     )
 
@@ -69,10 +66,10 @@ export async function animateWithKeyframes(
   keyframes: Keyframe[],
   options: AnimationOptions
 ): Promise<void> {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     const animation = element.animate(keyframes, {
       duration: options.duration,
-      easing: options.easing
+      easing: options.easing,
     })
 
     animation.onfinish = () => resolve()
@@ -87,7 +84,7 @@ export function batchFlipAnimation(
   beforePositions: Map<HTMLElement, DOMRect>,
   options: AnimationOptions
 ): Promise<void[]> {
-  const animations = elements.map(element => {
+  const animations = elements.map((element) => {
     const before = beforePositions.get(element)
     if (!before) return Promise.resolve()
 
@@ -119,5 +116,5 @@ export const easingFunctions = {
 
   easeInQuart: 'cubic-bezier(0.895, 0.03, 0.685, 0.22)',
   easeOutQuart: 'cubic-bezier(0.165, 0.84, 0.44, 1)',
-  easeInOutQuart: 'cubic-bezier(0.77, 0, 0.175, 1)'
+  easeInOutQuart: 'cubic-bezier(0.77, 0, 0.175, 1)',
 } as const

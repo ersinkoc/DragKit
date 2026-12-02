@@ -8,7 +8,7 @@ import {
   animateMove,
   animateWithKeyframes,
   batchFlipAnimation,
-  easingFunctions
+  easingFunctions,
 } from '../../src/utils/animation'
 
 // Helper function to create DOMRect-like objects
@@ -22,7 +22,7 @@ function createRect(left: number, top: number, width: number = 100, height: numb
     height,
     x: left,
     y: top,
-    toJSON: () => ({})
+    toJSON: () => ({}),
   }
 }
 
@@ -95,10 +95,7 @@ describe('Animation Utilities', () => {
       await promise
 
       expect(element.animate).toHaveBeenCalledWith(
-        [
-          { transform: 'translate(-50px, -100px)' },
-          { transform: 'translate(0, 0)' }
-        ],
+        [{ transform: 'translate(-50px, -100px)' }, { transform: 'translate(0, 0)' }],
         { duration: 200, easing: 'ease-out' }
       )
     })
@@ -122,10 +119,10 @@ describe('Animation Utilities', () => {
 
       await promise
 
-      expect(element.animate).toHaveBeenCalledWith(
-        expect.any(Array),
-        { duration: 200, easing: 'ease-out' }
-      )
+      expect(element.animate).toHaveBeenCalledWith(expect.any(Array), {
+        duration: 200,
+        easing: 'ease-out',
+      })
     })
   })
 
@@ -142,10 +139,7 @@ describe('Animation Utilities', () => {
     })
 
     it('should animate with custom keyframes', async () => {
-      const keyframes = [
-        { opacity: 0 },
-        { opacity: 1 }
-      ]
+      const keyframes = [{ opacity: 0 }, { opacity: 1 }]
 
       const promise = animateWithKeyframes(element, keyframes, { duration: 300, easing: 'ease-in' })
       mockAnimation.onfinish?.()
@@ -154,7 +148,7 @@ describe('Animation Utilities', () => {
 
       expect(element.animate).toHaveBeenCalledWith(keyframes, {
         duration: 300,
-        easing: 'ease-in'
+        easing: 'ease-in',
       })
     })
   })
@@ -163,10 +157,7 @@ describe('Animation Utilities', () => {
     it('should animate multiple elements', async () => {
       const mockAnimation = { onfinish: null as (() => void) | null }
 
-      const elements = [
-        document.createElement('div'),
-        document.createElement('div')
-      ]
+      const elements = [document.createElement('div'), document.createElement('div')]
 
       elements.forEach((el, i) => {
         el.animate = vi.fn().mockReturnValue({ ...mockAnimation })
@@ -178,10 +169,13 @@ describe('Animation Utilities', () => {
         beforePositions.set(el, createRect(50 + i * 50, 50))
       })
 
-      const promises = batchFlipAnimation(elements, beforePositions, { duration: 200, easing: 'ease' })
+      const promises = batchFlipAnimation(elements, beforePositions, {
+        duration: 200,
+        easing: 'ease',
+      })
 
       // Simulate all animations finishing
-      elements.forEach(el => {
+      elements.forEach((el) => {
         const animate = el.animate as ReturnType<typeof vi.fn>
         const animation = animate.mock.results[0]?.value
         if (animation?.onfinish) {
@@ -192,7 +186,7 @@ describe('Animation Utilities', () => {
       const results = await promises
 
       expect(results).toHaveLength(2)
-      elements.forEach(el => {
+      elements.forEach((el) => {
         expect(el.animate).toHaveBeenCalled()
       })
     })
@@ -206,7 +200,10 @@ describe('Animation Utilities', () => {
       const beforePositions = new Map<HTMLElement, DOMRect>()
       // Don't add the element to beforePositions
 
-      const promises = batchFlipAnimation([element], beforePositions, { duration: 200, easing: 'ease' })
+      const promises = batchFlipAnimation([element], beforePositions, {
+        duration: 200,
+        easing: 'ease',
+      })
 
       const results = await promises
 

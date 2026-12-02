@@ -29,7 +29,7 @@ describe('Drop Manager Plugin', () => {
 
       const instance = kernel.droppable(element, {
         id: 'data-drop',
-        data: { zone: 'trash' }
+        data: { zone: 'trash' },
       })
 
       expect(instance.data.zone).toBe('trash')
@@ -119,19 +119,19 @@ describe('Drop Manager Plugin', () => {
     it('should accept draggables by type string', () => {
       dropInstance = kernel.droppable(dropElement, {
         id: 'accept-card',
-        accept: 'card'
+        accept: 'card',
       })
 
       const cardElement = document.createElement('div')
       const card = kernel.draggable(cardElement, {
         id: 'card',
-        data: { type: 'card' }
+        data: { type: 'card' },
       })
 
       const fileElement = document.createElement('div')
       const file = kernel.draggable(fileElement, {
         id: 'file',
-        data: { type: 'file' }
+        data: { type: 'file' },
       })
 
       expect(dropInstance.canAccept(card)).toBe(true)
@@ -141,19 +141,19 @@ describe('Drop Manager Plugin', () => {
     it('should accept draggables by type array', () => {
       dropInstance = kernel.droppable(dropElement, {
         id: 'accept-multiple',
-        accept: ['card', 'file']
+        accept: ['card', 'file'],
       })
 
       const cardElement = document.createElement('div')
       const card = kernel.draggable(cardElement, {
         id: 'card',
-        data: { type: 'card' }
+        data: { type: 'card' },
       })
 
       const imageElement = document.createElement('div')
       const image = kernel.draggable(imageElement, {
         id: 'image',
-        data: { type: 'image' }
+        data: { type: 'image' },
       })
 
       expect(dropInstance.canAccept(card)).toBe(true)
@@ -163,19 +163,19 @@ describe('Drop Manager Plugin', () => {
     it('should accept draggables by function', () => {
       dropInstance = kernel.droppable(dropElement, {
         id: 'accept-fn',
-        accept: (draggable) => draggable.data.priority === 'high'
+        accept: (draggable) => draggable.data.priority === 'high',
       })
 
       const highElement = document.createElement('div')
       const high = kernel.draggable(highElement, {
         id: 'high',
-        data: { priority: 'high' }
+        data: { priority: 'high' },
       })
 
       const lowElement = document.createElement('div')
       const low = kernel.draggable(lowElement, {
         id: 'low',
-        data: { priority: 'low' }
+        data: { priority: 'low' },
       })
 
       expect(dropInstance.canAccept(high)).toBe(true)
@@ -185,7 +185,7 @@ describe('Drop Manager Plugin', () => {
     it('should not accept when disabled', () => {
       dropInstance = kernel.droppable(dropElement, {
         id: 'disabled-drop',
-        disabled: true
+        disabled: true,
       })
 
       const dragElement = document.createElement('div')
@@ -201,7 +201,7 @@ describe('Drop Manager Plugin', () => {
 
       const instance = kernel.droppable(element, {
         id: 'disabled-drop',
-        disabled: true
+        disabled: true,
       })
 
       expect(instance.isDisabled()).toBe(true)
@@ -213,7 +213,7 @@ describe('Drop Manager Plugin', () => {
       const element = document.createElement('div')
       const instance = kernel.droppable(element, {
         id: 'over-class-test',
-        overClass: 'is-over'
+        overClass: 'is-over',
       })
 
       // Access internal setOver via type assertion
@@ -227,7 +227,7 @@ describe('Drop Manager Plugin', () => {
       const element = document.createElement('div')
       const instance = kernel.droppable(element, {
         id: 'over-class-remove',
-        overClass: 'is-over'
+        overClass: 'is-over',
       })
 
       ;(instance as any).setOver(true)
@@ -255,7 +255,7 @@ describe('Drop Manager Plugin', () => {
       const element = document.createElement('div')
       const instance = kernel.droppable(element, {
         id: 'destroy-over-class',
-        overClass: 'is-over'
+        overClass: 'is-over',
       })
 
       element.classList.add('is-over')
@@ -268,7 +268,7 @@ describe('Drop Manager Plugin', () => {
       const element = document.createElement('div')
       const instance = kernel.droppable(element, {
         id: 'destroy-active-class',
-        activeClass: 'is-active'
+        activeClass: 'is-active',
       })
 
       element.classList.add('is-active')
@@ -282,7 +282,7 @@ describe('Drop Manager Plugin', () => {
       const instance = kernel.droppable(element, {
         id: 'destroy-both-classes',
         overClass: 'is-over',
-        activeClass: 'is-active'
+        activeClass: 'is-active',
       })
 
       element.classList.add('is-over')
@@ -305,12 +305,12 @@ describe('Drop Manager Plugin', () => {
 
       const draggable = kernel.draggable(dragElement, {
         id: 'test-card',
-        data: { type: 'card' }
+        data: { type: 'card' },
       })
 
       // Get droppables that accept this draggable
       const droppables = kernel.getDroppables()
-      const accepting = Array.from(droppables.values()).filter(d => d.canAccept(draggable))
+      const accepting = Array.from(droppables.values()).filter((d) => d.canAccept(draggable))
 
       expect(accepting.length).toBe(1)
       expect(accepting[0]?.id).toBe('drop1')
@@ -336,12 +336,12 @@ describe('Drop Manager Plugin', () => {
 
       const droppable = kernel.droppable(dropElement, {
         id: 'accept-specific',
-        accept: ['card']
+        accept: ['card'],
       })
 
       const draggable = kernel.draggable(dragElement, {
         id: 'no-type',
-        data: {} // No type property
+        data: {}, // No type property
       })
 
       expect(droppable.canAccept(draggable)).toBe(false)

@@ -9,7 +9,7 @@ import {
   draggable,
   droppable,
   sortableItem,
-  type DragKitStore
+  type DragKitStore,
 } from '../../src/adapters/svelte'
 import { key, layout, pointer } from '../helpers/dom'
 
@@ -21,7 +21,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-const settle = () => new Promise(resolve => setTimeout(resolve, 10))
+const settle = () => new Promise((resolve) => setTimeout(resolve, 10))
 
 function el(id: string, left: number, top: number): HTMLElement {
   const node = document.createElement('div')

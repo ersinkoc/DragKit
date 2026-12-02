@@ -87,14 +87,14 @@ class NestedSortableInstanceImpl implements NestedSortableInstance {
 
   private buildMaps(): void {
     const buildRecursive = (items: NestedItem[], parent: string | null, depth: number) => {
-      items.forEach(item => {
+      items.forEach((item) => {
         this.itemMap.set(item.id, item)
         this.parentMap.set(item.id, parent)
         this.depthMap.set(item.id, depth)
 
         if (item.children.length > 0) {
-          const childItems = item.children.map(childId => {
-            const existingItem = this.options.items.find(i => i.id === childId)
+          const childItems = item.children.map((childId) => {
+            const existingItem = this.options.items.find((i) => i.id === childId)
             return existingItem || { id: childId, children: [] }
           })
           buildRecursive(childItems, item.id, depth + 1)
@@ -165,8 +165,9 @@ class NestedSortableInstanceImpl implements NestedSortableInstance {
   }
 
   private itemElement(id: string): HTMLElement | undefined {
-    return Array.from(this.container.querySelectorAll<HTMLElement>('[data-draggable-id]'))
-      .find(element => element.getAttribute('data-draggable-id') === id)
+    return Array.from(this.container.querySelectorAll<HTMLElement>('[data-draggable-id]')).find(
+      (element) => element.getAttribute('data-draggable-id') === id
+    )
   }
 
   private applyIndentation(): void {
@@ -246,13 +247,13 @@ class NestedSortableInstanceImpl implements NestedSortableInstance {
     const children = this.getChildren(id)
     if (children.length === 0) return 0
 
-    return 1 + Math.max(...children.map(childId => this.getMaxDescendantDepth(childId)))
+    return 1 + Math.max(...children.map((childId) => this.getMaxDescendantDepth(childId)))
   }
 
   private updateVisibility(parentId: string, visible: boolean): void {
     const children = this.getChildren(parentId)
 
-    children.forEach(childId => {
+    children.forEach((childId) => {
       const element = this.itemElement(childId)
       if (element) {
         element.style.display = visible ? '' : 'none'
@@ -271,7 +272,7 @@ class NestedSortableInstanceImpl implements NestedSortableInstance {
 
   destroy(): void {
     this.container.removeEventListener('click', this.handleCollapseClick)
-    this.unsubscribers.forEach(unsub => unsub())
+    this.unsubscribers.forEach((unsub) => unsub())
     this.unsubscribers = []
     this.clearHoverTimeout()
     this.onDestroy?.()
@@ -289,12 +290,7 @@ class NestedSortableManager implements NestedSortableAPI {
       throw new Error(`Nested sortable with id "${options.id}" already exists`)
     }
 
-    const instance = new NestedSortableInstanceImpl(
-      options.id,
-      container,
-      options,
-      this.kernel
-    )
+    const instance = new NestedSortableInstanceImpl(options.id, container, options, this.kernel)
 
     instance.onDestroy = () => {
       if (this.instances.get(options.id) === instance) this.instances.delete(options.id)
@@ -312,7 +308,7 @@ class NestedSortableManager implements NestedSortableAPI {
   }
 
   collapse(id: string): void {
-    this.instances.forEach(instance => {
+    this.instances.forEach((instance) => {
       if (instance.getChildren(id).length > 0) {
         instance.collapse(id)
       }
@@ -320,7 +316,7 @@ class NestedSortableManager implements NestedSortableAPI {
   }
 
   expand(id: string): void {
-    this.instances.forEach(instance => {
+    this.instances.forEach((instance) => {
       if (instance.getChildren(id).length > 0) {
         instance.expand(id)
       }
@@ -328,7 +324,7 @@ class NestedSortableManager implements NestedSortableAPI {
   }
 
   toggle(id: string): void {
-    this.instances.forEach(instance => {
+    this.instances.forEach((instance) => {
       if (instance.getChildren(id).length > 0) {
         instance.toggle(id)
       }
@@ -376,7 +372,7 @@ class NestedSortableManager implements NestedSortableAPI {
   }
 
   destroy(): void {
-    Array.from(this.instances.values()).forEach(instance => instance.destroy())
+    Array.from(this.instances.values()).forEach((instance) => instance.destroy())
     this.instances.clear()
   }
 }
@@ -399,7 +395,7 @@ export function nestedSortable(): Plugin & { api?: NestedSortableAPI } {
         manager.destroy()
         manager = null
       }
-    }
+    },
   }
 }
 

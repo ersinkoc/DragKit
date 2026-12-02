@@ -12,13 +12,13 @@ export function droppable(node: HTMLElement, options: DroppableActionOptions): A
   const store = getDragKitStore()
 
   const register = () => {
-    cancel = whenKernel(store, kernel => {
+    cancel = whenKernel(store, (kernel) => {
       try {
         instance = kernel.droppable(node, {
           id: options.id,
           accept: options.accept,
           disabled: options.disabled,
-          data: options.data
+          data: options.data,
         })
       } catch (e) {
         // Already registered or error
@@ -54,12 +54,13 @@ export function droppable(node: HTMLElement, options: DroppableActionOptions): A
             instance.enable()
           }
         }
-        if (instance) Object.assign(instance.options, { accept: newOptions.accept, data: newOptions.data })
+        if (instance)
+          Object.assign(instance.options, { accept: newOptions.accept, data: newOptions.data })
         options = newOptions
       }
     },
     destroy() {
       unregister()
-    }
+    },
   }
 }

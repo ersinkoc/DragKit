@@ -33,7 +33,7 @@ describe('Pointer Sensor Plugin', () => {
       getId: vi.fn().mockReturnValue('test-drag'),
       getElement: vi.fn().mockReturnValue(draggableElement),
       setTransform: vi.fn(),
-      resetTransform: vi.fn()
+      resetTransform: vi.fn(),
     }
 
     mockKernel = {
@@ -42,7 +42,7 @@ describe('Pointer Sensor Plugin', () => {
       emit: vi.fn(),
       on: vi.fn().mockReturnValue(vi.fn()),
       getDraggable: vi.fn().mockReturnValue(mockDraggable),
-      detectCollision: vi.fn().mockReturnValue(null)
+      detectCollision: vi.fn().mockReturnValue(null),
     } as unknown as Kernel
   })
 
@@ -85,7 +85,7 @@ describe('Pointer Sensor Plugin', () => {
       const event = new PointerEvent('pointerdown', {
         clientX: 100,
         clientY: 100,
-        bubbles: true
+        bubbles: true,
       })
 
       draggableElement.dispatchEvent(event)
@@ -93,7 +93,7 @@ describe('Pointer Sensor Plugin', () => {
       expect(mockKernel.emit).toHaveBeenCalledWith(
         expect.objectContaining({
           type: 'drag:start',
-          position: { x: 100, y: 100 }
+          position: { x: 100, y: 100 },
         })
       )
     })
@@ -103,7 +103,7 @@ describe('Pointer Sensor Plugin', () => {
       const downEvent = new PointerEvent('pointerdown', {
         clientX: 100,
         clientY: 100,
-        bubbles: true
+        bubbles: true,
       })
       draggableElement.dispatchEvent(downEvent)
 
@@ -111,7 +111,7 @@ describe('Pointer Sensor Plugin', () => {
       const moveEvent = new PointerEvent('pointermove', {
         clientX: 150,
         clientY: 200,
-        bubbles: true
+        bubbles: true,
       })
       document.dispatchEvent(moveEvent)
 
@@ -119,7 +119,7 @@ describe('Pointer Sensor Plugin', () => {
         expect.objectContaining({
           type: 'drag:move',
           position: { x: 150, y: 200 },
-          delta: { x: 50, y: 100 }
+          delta: { x: 50, y: 100 },
         })
       )
     })
@@ -129,7 +129,7 @@ describe('Pointer Sensor Plugin', () => {
       const downEvent = new PointerEvent('pointerdown', {
         clientX: 100,
         clientY: 100,
-        bubbles: true
+        bubbles: true,
       })
       draggableElement.dispatchEvent(downEvent)
 
@@ -137,7 +137,7 @@ describe('Pointer Sensor Plugin', () => {
       const upEvent = new PointerEvent('pointerup', {
         clientX: 150,
         clientY: 150,
-        bubbles: true
+        bubbles: true,
       })
       document.dispatchEvent(upEvent)
 
@@ -145,7 +145,7 @@ describe('Pointer Sensor Plugin', () => {
         expect.objectContaining({
           type: 'drag:end',
           position: { x: 150, y: 150 },
-          dropped: false
+          dropped: false,
         })
       )
     })
@@ -157,7 +157,7 @@ describe('Pointer Sensor Plugin', () => {
       const event = new PointerEvent('pointerdown', {
         clientX: 100,
         clientY: 100,
-        bubbles: true
+        bubbles: true,
       })
 
       otherElement.dispatchEvent(event)
@@ -166,12 +166,12 @@ describe('Pointer Sensor Plugin', () => {
     })
 
     it('should not start drag if draggable not found in kernel', () => {
-      (mockKernel.getDraggable as ReturnType<typeof vi.fn>).mockReturnValue(undefined)
+      ;(mockKernel.getDraggable as ReturnType<typeof vi.fn>).mockReturnValue(undefined)
 
       const event = new PointerEvent('pointerdown', {
         clientX: 100,
         clientY: 100,
-        bubbles: true
+        bubbles: true,
       })
 
       draggableElement.dispatchEvent(event)
@@ -182,14 +182,14 @@ describe('Pointer Sensor Plugin', () => {
     it('should not start drag if draggable is disabled', () => {
       const disabledDraggable = {
         id: 'test-drag',
-        isDisabled: vi.fn().mockReturnValue(true)
+        isDisabled: vi.fn().mockReturnValue(true),
       }
       ;(mockKernel.getDraggable as ReturnType<typeof vi.fn>).mockReturnValue(disabledDraggable)
 
       const event = new PointerEvent('pointerdown', {
         clientX: 100,
         clientY: 100,
-        bubbles: true
+        bubbles: true,
       })
 
       draggableElement.dispatchEvent(event)
@@ -201,7 +201,7 @@ describe('Pointer Sensor Plugin', () => {
       const moveEvent = new PointerEvent('pointermove', {
         clientX: 150,
         clientY: 200,
-        bubbles: true
+        bubbles: true,
       })
       document.dispatchEvent(moveEvent)
 
@@ -212,7 +212,7 @@ describe('Pointer Sensor Plugin', () => {
       const upEvent = new PointerEvent('pointerup', {
         clientX: 150,
         clientY: 150,
-        bubbles: true
+        bubbles: true,
       })
       document.dispatchEvent(upEvent)
 

@@ -10,7 +10,7 @@ describe('Touch Sensor Plugin', () => {
 
   beforeEach(() => {
     mockKernel = {
-      emit: vi.fn()
+      emit: vi.fn(),
     } as unknown as Kernel
   })
 
@@ -61,7 +61,7 @@ describe('TouchSensor', () => {
   beforeEach(() => {
     mockKernel = {
       emit: vi.fn(),
-      getDraggable: vi.fn()
+      getDraggable: vi.fn(),
     } as unknown as Kernel
     sensor = new TouchSensor(mockKernel)
   })

@@ -117,8 +117,10 @@
     "lint:fix": "eslint src tests --fix",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "size": "node scripts/check-bundle-size.js",
-    "check": "npm run lint && npm run typecheck && npm run test:coverage",
-    "prepublishOnly": "npm run check && npm run build && npm run size && npm run test:package"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage",
+    "prepublishOnly": "npm run check && npm run build && npm run size && npm run test:package",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
@@ -135,6 +137,7 @@
     "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
     "jsdom": "^27.4.0",
+    "prettier": "^3.10.1",
     "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

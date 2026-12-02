@@ -42,17 +42,21 @@ export function bindToKernel<R extends Registration>(
     }
   }
 
-  const stopKernel = watch(kernelRef, kernel => {
-    unsubscribers.forEach(unsubscribe => unsubscribe())
-    unsubscribers = kernel ? subscribe(kernel) : []
-    sync()
-  }, { immediate: true })
+  const stopKernel = watch(
+    kernelRef,
+    (kernel) => {
+      unsubscribers.forEach((unsubscribe) => unsubscribe())
+      unsubscribers = kernel ? subscribe(kernel) : []
+      sync()
+    },
+    { immediate: true }
+  )
   const stopNode = watch(node, sync, { flush: 'post' })
 
   onBeforeUnmount(() => {
     stopKernel()
     stopNode()
-    unsubscribers.forEach(unsubscribe => unsubscribe())
+    unsubscribers.forEach((unsubscribe) => unsubscribe())
     unsubscribers = []
     release()
   })

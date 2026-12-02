@@ -31,7 +31,7 @@ describe('Multi-drag Plugin', () => {
       getId: vi.fn().mockReturnValue(id),
       getElement: vi.fn().mockReturnValue(element),
       setTransform: vi.fn(),
-      resetTransform: vi.fn()
+      resetTransform: vi.fn(),
     }
   }
 
@@ -46,10 +46,12 @@ describe('Multi-drag Plugin', () => {
       emit: vi.fn(),
       on: vi.fn().mockImplementation((event: string, handler: (e: any) => void) => {
         eventHandlers[event] = handler
-        return () => { delete eventHandlers[event] }
+        return () => {
+          delete eventHandlers[event]
+        }
       }),
       getDraggable: vi.fn().mockImplementation((id: string) => draggables.get(id)),
-      getDraggables: vi.fn().mockReturnValue(draggables)
+      getDraggables: vi.fn().mockReturnValue(draggables),
     } as unknown as Kernel
 
     // Create some mock draggables
@@ -209,11 +211,13 @@ describe('Multi-drag Plugin', () => {
       const element = container.querySelector('[data-draggable-id="drag-1"]')!
 
       // Need to dispatch from a draggable element
-      element.dispatchEvent(new KeyboardEvent('keydown', {
-        key: 'a',
-        ctrlKey: true,
-        bubbles: true
-      }))
+      element.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'a',
+          ctrlKey: true,
+          bubbles: true,
+        })
+      )
 
       expect(plugin.api!.getSelected()).toHaveLength(3)
     })
@@ -313,8 +317,8 @@ describe('Multi-drag Plugin', () => {
       eventHandlers['drag:start']!({
         draggable: {
           getId: () => 'drag-1',
-          getTransform: () => ({ x: 10, y: 20 })
-        }
+          getTransform: () => ({ x: 10, y: 20 }),
+        },
       })
 
       // The draggables are stored internally
@@ -328,8 +332,8 @@ describe('Multi-drag Plugin', () => {
       eventHandlers['drag:start']!({
         draggable: {
           getId: () => 'drag-3',
-          getTransform: () => null
-        }
+          getTransform: () => null,
+        },
       })
 
       // Nothing special happens
@@ -346,15 +350,15 @@ describe('Multi-drag Plugin', () => {
 
       // Start drag
       eventHandlers['drag:start']!({
-        draggable: drag1
+        draggable: drag1,
       })
 
       // Move drag
       eventHandlers['drag:move']!({
         draggable: {
           getId: () => 'drag-1',
-          getTransform: () => ({ x: 50, y: 100 })
-        }
+          getTransform: () => ({ x: 50, y: 100 }),
+        },
       })
 
       // The other selected item should have transform set
@@ -368,14 +372,14 @@ describe('Multi-drag Plugin', () => {
       plugin.api!.select('drag-1')
 
       eventHandlers['drag:start']!({
-        draggable: drag1
+        draggable: drag1,
       })
 
       eventHandlers['drag:move']!({
         draggable: {
           getId: () => 'drag-1',
-          getTransform: () => ({ x: 50, y: 100 })
-        }
+          getTransform: () => ({ x: 50, y: 100 }),
+        },
       })
 
       // Only one item selected, nothing special happens
@@ -391,14 +395,14 @@ describe('Multi-drag Plugin', () => {
       plugin.api!.select('drag-2')
 
       eventHandlers['drag:start']!({
-        draggable: drag1
+        draggable: drag1,
       })
 
       eventHandlers['drag:move']!({
         draggable: {
           getId: () => 'drag-1',
-          getTransform: () => null
-        }
+          getTransform: () => null,
+        },
       })
 
       // setTransform should not be called on other items when transform is null
@@ -414,7 +418,7 @@ describe('Multi-drag Plugin', () => {
       plugin.api!.select('drag-2')
 
       eventHandlers['drag:start']!({
-        draggable: drag1
+        draggable: drag1,
       })
 
       eventHandlers['drag:end']!({})
@@ -477,7 +481,7 @@ describe('Multi-drag Plugin', () => {
 
     it('should handle missing draggable in updateElementClass', () => {
       // Try to select non-existent draggable
-      (mockKernel.getDraggable as any).mockReturnValueOnce(undefined)
+      ;(mockKernel.getDraggable as any).mockReturnValueOnce(undefined)
 
       // Should not throw
       expect(() => plugin.api!.select('non-existent')).not.toThrow()
@@ -499,7 +503,7 @@ describe('Multi-drag Plugin', () => {
 
       // Start drag - should not throw even though drag-1 doesn't exist
       eventHandlers['drag:start']!({
-        draggable: drag2
+        draggable: drag2,
       })
     })
 
@@ -537,14 +541,14 @@ describe('Multi-drag Plugin', () => {
 
       // No handlers for drag events when dragAllSelected is false
       eventHandlers['drag:start']?.({
-        draggable: drag1
+        draggable: drag1,
       })
 
       eventHandlers['drag:move']?.({
         draggable: {
           getId: () => 'drag-1',
-          getTransform: () => ({ x: 50, y: 100 })
-        }
+          getTransform: () => ({ x: 50, y: 100 }),
+        },
       })
 
       // setTransform should not be called since dragAllSelected is false

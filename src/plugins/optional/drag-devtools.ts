@@ -54,15 +54,23 @@ class DevtoolsImpl implements DevtoolsAPI {
       position: 'bottom-right',
       maxLogEntries: 100,
       shortcut: 'Ctrl+Shift+D',
-      ...options
+      ...options,
     }
   }
 
   attach(): void {
     // Subscribe to all drag events
-    const events = ['drag:start', 'drag:move', 'drag:end', 'drag:cancel', 'drop:enter', 'drop:leave', 'drop:drop']
+    const events = [
+      'drag:start',
+      'drag:move',
+      'drag:end',
+      'drag:cancel',
+      'drop:enter',
+      'drop:leave',
+      'drop:drop',
+    ]
 
-    events.forEach(event => {
+    events.forEach((event) => {
       const unsub = this.kernel.on(event as EventType, (data: unknown) => {
         this.logEvent(event, data)
       })
@@ -84,7 +92,7 @@ class DevtoolsImpl implements DevtoolsAPI {
   }
 
   detach(): void {
-    this.unsubscribers.forEach(unsub => unsub())
+    this.unsubscribers.forEach((unsub) => unsub())
     this.unsubscribers = []
 
     if (this.keyboardHandler) {
@@ -134,7 +142,7 @@ class DevtoolsImpl implements DevtoolsAPI {
     const entry: EventLogEntry = {
       type,
       timestamp: Date.now(),
-      data: this.sanitizeData(data as LoggedEventData | undefined)
+      data: this.sanitizeData(data as LoggedEventData | undefined),
     }
 
     this.eventLog.unshift(entry)
@@ -159,7 +167,7 @@ class DevtoolsImpl implements DevtoolsAPI {
         droppableId: data.droppable?.id,
         position: data.position,
         delta: data.delta,
-        dropped: data.dropped
+        dropped: data.dropped,
       }
     } catch {
       return undefined
@@ -177,7 +185,7 @@ class DevtoolsImpl implements DevtoolsAPI {
       'top-left': 'top: 10px; left: 10px;',
       'top-right': 'top: 10px; right: 10px;',
       'bottom-left': 'bottom: 10px; left: 10px;',
-      'bottom-right': 'bottom: 10px; right: 10px;'
+      'bottom-right': 'bottom: 10px; right: 10px;',
     }
 
     this.panel.style.cssText = `
@@ -228,7 +236,8 @@ class DevtoolsImpl implements DevtoolsAPI {
 
     const closeBtn = document.createElement('button')
     closeBtn.textContent = '\u00d7'
-    closeBtn.style.cssText = 'float: right; background: none; border: none; color: #888; cursor: pointer;'
+    closeBtn.style.cssText =
+      'float: right; background: none; border: none; color: #888; cursor: pointer;'
     closeBtn.addEventListener('click', () => this.hide())
     header.appendChild(closeBtn)
 
@@ -261,9 +270,10 @@ class DevtoolsImpl implements DevtoolsAPI {
     eventsLabel.textContent = 'Recent Events:'
     eventsContainer.appendChild(eventsLabel)
 
-    this.eventLog.slice(0, 10).forEach(entry => {
+    this.eventLog.slice(0, 10).forEach((entry) => {
       const eventDiv = document.createElement('div')
-      eventDiv.style.cssText = 'padding: 4px; margin: 2px 0; background: #252540; border-radius: 4px;'
+      eventDiv.style.cssText =
+        'padding: 4px; margin: 2px 0; background: #252540; border-radius: 4px;'
 
       const typeSpan = document.createElement('span')
       typeSpan.style.color = this.getEventColor(entry.type)
@@ -294,7 +304,7 @@ class DevtoolsImpl implements DevtoolsAPI {
       'drag:cancel': '#fbbf24',
       'drop:enter': '#a78bfa',
       'drop:leave': '#fb923c',
-      'drop:drop': '#22d3ee'
+      'drop:drop': '#22d3ee',
     }
     return colors[type] ?? '#888'
   }
@@ -319,7 +329,7 @@ export function dragDevtools(options: DevtoolsOptions = {}): Plugin & { api?: De
         instance.detach()
         instance = null
       }
-    }
+    },
   }
 }
 

@@ -9,7 +9,13 @@
 import { get, writable } from './svelte-store'
 import { getDragKitStore, whenKernel } from './store'
 import { arrayMove } from '../../utils/array'
-import type { SortableStore, SortableState, SortableStoreOptions, SortableItemOptions, ActionReturn } from './types'
+import type {
+  SortableStore,
+  SortableState,
+  SortableStoreOptions,
+  SortableItemOptions,
+  ActionReturn,
+} from './types'
 import type { DraggableInstance, DroppableInstance } from '../../types'
 
 export function createSortableStore(options: SortableStoreOptions): SortableStore {
@@ -19,26 +25,32 @@ export function createSortableStore(options: SortableStoreOptions): SortableStor
     items: [...options.items],
     activeId: null,
     overIndex: null,
-    isDragging: false
+    isDragging: false,
   }
 
   const state = writable<SortableState>(initialState)
   const { subscribe, update } = state
-  const idle = (current: SortableState): SortableState => ({ ...current, activeId: null, overIndex: null, isDragging: false })
+  const idle = (current: SortableState): SortableState => ({
+    ...current,
+    activeId: null,
+    overIndex: null,
+    isDragging: false,
+  })
 
-  const cancel = whenKernel(getDragKitStore(), kernel => {
+  const cancel = whenKernel(getDragKitStore(), (kernel) => {
     unsubscribers.push(
-      kernel.on('drag:start', event => {
+      kernel.on('drag:start', (event) => {
         const id = event.draggable.getId()
-        if (get(state).items.includes(id)) update(current => ({ ...current, activeId: id, isDragging: true }))
+        if (get(state).items.includes(id))
+          update((current) => ({ ...current, activeId: id, isDragging: true }))
       }),
-      kernel.on('drag:over', event => {
+      kernel.on('drag:over', (event) => {
         const current = get(state)
         if (current.activeId === null) return
         const index = event.droppable ? current.items.indexOf(event.droppable.getId()) : -1
-        update(value => ({ ...value, overIndex: index === -1 ? null : index }))
+        update((value) => ({ ...value, overIndex: index === -1 ? null : index }))
       }),
-      kernel.on('drag:end', event => {
+      kernel.on('drag:end', (event) => {
         const current = get(state)
         const from = current.items.indexOf(event.draggable.getId())
         const to = event.droppable ? current.items.indexOf(event.droppable.getId()) : -1
@@ -46,7 +58,7 @@ export function createSortableStore(options: SortableStoreOptions): SortableStor
           update(idle)
           return
         }
-        update(value => idle({ ...value, items: arrayMove(value.items, from, to) }))
+        update((value) => idle({ ...value, items: arrayMove(value.items, from, to) }))
       }),
       kernel.on('drag:cancel', () => update(idle))
     )
@@ -62,7 +74,7 @@ export function createSortableStore(options: SortableStoreOptions): SortableStor
     moveItem(fromIndex: number, toIndex: number) {
       update((current: SortableState) => ({
         ...current,
-        items: arrayMove(current.items, fromIndex, toIndex)
+        items: arrayMove(current.items, fromIndex, toIndex),
       }))
     },
 
@@ -81,15 +93,15 @@ export function createSortableStore(options: SortableStoreOptions): SortableStor
     removeItem(id: string) {
       update((current: SortableState) => ({
         ...current,
-        items: current.items.filter((item: string) => item !== id)
+        items: current.items.filter((item: string) => item !== id),
       }))
     },
 
     destroy() {
       cancel()
-      unsubscribers.forEach(unsub => unsub())
+      unsubscribers.forEach((unsub) => unsub())
       unsubscribers.length = 0
-    }
+    },
   }
 
   return store
@@ -102,17 +114,17 @@ export function sortableItem(node: HTMLElement, options: SortableItemOptions): A
   const dragKitStore = getDragKitStore()
 
   const register = () => {
-    cancel = whenKernel(dragKitStore, kernel => {
+    cancel = whenKernel(dragKitStore, (kernel) => {
       try {
         draggable = kernel.draggable(node, {
           id: options.id,
           data: { sortable: true },
-          disabled: options.disabled
+          disabled: options.disabled,
         })
         droppable = kernel.droppable(node, {
           id: options.id,
           data: { sortable: true },
-          disabled: options.disabled
+          disabled: options.disabled,
         })
         node.setAttribute('data-sortable-id', options.id)
       } catch (e) {
@@ -151,6 +163,6 @@ export function sortableItem(node: HTMLElement, options: SortableItemOptions): A
     },
     destroy() {
       unregister()
-    }
+    },
   }
 }

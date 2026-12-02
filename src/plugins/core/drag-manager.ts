@@ -10,7 +10,7 @@ import type {
   DraggableInstance,
   DragData,
   Position,
-  Transform
+  Transform,
 } from '../../types'
 
 /**
@@ -33,9 +33,12 @@ class DraggableInstanceImpl implements DraggableInstance {
 
     // Pointer events only reach us on touch screens when the browser does not pan.
     const handle = options.handle
-    const grips = typeof handle === 'string'
-      ? Array.from(element.querySelectorAll<HTMLElement>(handle))
-      : handle ? [handle] : [element]
+    const grips =
+      typeof handle === 'string'
+        ? Array.from(element.querySelectorAll<HTMLElement>(handle))
+        : handle
+          ? [handle]
+          : [element]
     for (const grip of grips) {
       this.touchActions.push([grip, grip.style.touchAction])
       grip.style.touchAction = 'none'
@@ -147,7 +150,13 @@ class DragManager implements DragManagerAPI {
       if (this.activeId === options.id) {
         this.activeId = null
         // The item went away mid-drag: cancel the drag so sensors, drop zones and the cursor reset.
-        const cancel = { type: 'drag:cancel' as const, draggable: instance, timestamp: Date.now(), originalEvent: null, reason: 'programmatic' as const }
+        const cancel = {
+          type: 'drag:cancel' as const,
+          draggable: instance,
+          timestamp: Date.now(),
+          originalEvent: null,
+          reason: 'programmatic' as const,
+        }
         this.kernel.emit(cancel)
         instance.options.onDragCancel?.(cancel)
       }
@@ -181,7 +190,7 @@ class DragManager implements DragManagerAPI {
   }
 
   getActive(): DraggableInstance | null {
-    return this.activeId ? this.draggables.get(this.activeId) ?? null : null
+    return this.activeId ? (this.draggables.get(this.activeId) ?? null) : null
   }
 
   setActive(id: string | null): void {
@@ -207,7 +216,7 @@ export const dragManagerPlugin: Plugin & { api?: DragManagerAPI } = {
     let cursor: string | null = null
 
     // Listen to drag events
-    kernel.on('drag:start', event => {
+    kernel.on('drag:start', (event) => {
       const { draggable } = event
       manager.setActive(draggable.id)
       if (draggable.options.dragClass) draggable.element.classList.add(draggable.options.dragClass)
@@ -233,5 +242,5 @@ export const dragManagerPlugin: Plugin & { api?: DragManagerAPI } = {
   uninstall() {
     // Restore every element this kernel touched.
     for (const draggable of this.api?.getAll().values() ?? []) draggable.destroy()
-  }
+  },
 }

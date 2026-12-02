@@ -10,7 +10,7 @@ import {
   findClosest,
   getElementByDataAttribute,
   hasScrollbar,
-  getViewportSize
+  getViewportSize,
 } from '../../src/utils/dom'
 
 describe('DOM Utilities', () => {
@@ -34,7 +34,7 @@ describe('DOM Utilities', () => {
       vi.spyOn(window, 'getComputedStyle').mockReturnValue({
         overflow: 'visible',
         overflowX: 'visible',
-        overflowY: 'visible'
+        overflowY: 'visible',
       } as CSSStyleDeclaration)
 
       const ancestors = getScrollableAncestors(element)
@@ -56,13 +56,13 @@ describe('DOM Utilities', () => {
           return {
             overflow: 'auto',
             overflowX: 'auto',
-            overflowY: 'auto'
+            overflowY: 'auto',
           } as CSSStyleDeclaration
         }
         return {
           overflow: 'visible',
           overflowX: 'visible',
-          overflowY: 'visible'
+          overflowY: 'visible',
         } as CSSStyleDeclaration
       })
 
@@ -78,7 +78,7 @@ describe('DOM Utilities', () => {
         top: 10,
         left: 10,
         bottom: 100,
-        right: 100
+        right: 100,
       })
       container.appendChild(element)
 
@@ -95,7 +95,7 @@ describe('DOM Utilities', () => {
         top: -100,
         left: 10,
         bottom: -50,
-        right: 100
+        right: 100,
       })
       container.appendChild(element)
 
@@ -108,7 +108,7 @@ describe('DOM Utilities', () => {
         top: 1000,
         left: 10,
         bottom: 1100,
-        right: 100
+        right: 100,
       })
       container.appendChild(element)
 
@@ -122,7 +122,7 @@ describe('DOM Utilities', () => {
         top: 10,
         left: 2000,
         bottom: 100,
-        right: 2100
+        right: 2100,
       })
       container.appendChild(element)
 
@@ -136,7 +136,7 @@ describe('DOM Utilities', () => {
         top: 10,
         left: -200,
         bottom: 100,
-        right: -100
+        right: -100,
       })
       container.appendChild(element)
 
@@ -182,7 +182,7 @@ describe('DOM Utilities', () => {
       container.appendChild(element)
 
       vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-        getPropertyValue: vi.fn().mockReturnValue('100px')
+        getPropertyValue: vi.fn().mockReturnValue('100px'),
       } as unknown as CSSStyleDeclaration)
 
       const clone = cloneElement(element)
@@ -207,13 +207,15 @@ describe('DOM Utilities', () => {
             font: '14px Arial',
             color: 'red',
             background: 'blue',
-            'box-shadow': 'none'
+            'box-shadow': 'none',
           }
           return styles[prop] || ''
-        })
+        }),
       }
 
-      vi.spyOn(window, 'getComputedStyle').mockReturnValue(mockComputedStyle as unknown as CSSStyleDeclaration)
+      vi.spyOn(window, 'getComputedStyle').mockReturnValue(
+        mockComputedStyle as unknown as CSSStyleDeclaration
+      )
 
       const clone = cloneElement(element)
 
@@ -344,8 +346,14 @@ describe('DOM Utilities', () => {
     it('should fallback to document.documentElement', () => {
       Object.defineProperty(window, 'innerWidth', { value: 0, configurable: true })
       Object.defineProperty(window, 'innerHeight', { value: 0, configurable: true })
-      Object.defineProperty(document.documentElement, 'clientWidth', { value: 800, configurable: true })
-      Object.defineProperty(document.documentElement, 'clientHeight', { value: 600, configurable: true })
+      Object.defineProperty(document.documentElement, 'clientWidth', {
+        value: 800,
+        configurable: true,
+      })
+      Object.defineProperty(document.documentElement, 'clientHeight', {
+        value: 600,
+        configurable: true,
+      })
 
       const size = getViewportSize()
       expect(size.width).toBe(800)

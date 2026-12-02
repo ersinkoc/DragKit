@@ -20,7 +20,7 @@ export const touchSensorPlugin: Plugin = {
 
   uninstall() {
     // Cleanup
-  }
+  },
 }
 
 export class TouchSensor implements Sensor {

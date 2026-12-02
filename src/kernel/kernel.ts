@@ -26,7 +26,7 @@ import type {
   EventType,
   EventHandler,
   Unsubscribe,
-  DragEvent
+  DragEvent,
 } from '../types'
 
 // Core plugins will be imported here
@@ -46,7 +46,7 @@ const defaultOptions: KernelOptions = {
   autoScroll: false,
   accessibility: true,
   animation: { duration: 200, easing: 'ease-out' },
-  plugins: []
+  plugins: [],
 }
 
 /**
@@ -109,7 +109,7 @@ export class DragKitKernel implements Kernel {
       collisionDetectorPlugin,
       pointerSensorPlugin,
       touchSensorPlugin,
-      sortableEnginePlugin
+      sortableEnginePlugin,
     ]
 
     for (const plugin of corePlugins) {
@@ -212,10 +212,10 @@ export class DragKitKernel implements Kernel {
 
   /** Detach and forget the sensors of this type that were added with `addSensor`. */
   removeSensor(sensorType: SensorType): void {
-    for (const sensor of this.sensors.filter(sensor => sensor.type === sensorType)) {
+    for (const sensor of this.sensors.filter((sensor) => sensor.type === sensorType)) {
       sensor.detach()
     }
-    this.sensors = this.sensors.filter(sensor => sensor.type !== sensorType)
+    this.sensors = this.sensors.filter((sensor) => sensor.type !== sensorType)
   }
 
   /** Sensors added with `addSensor` (built-in sensors are plugins; see `listPlugins`). */
@@ -239,8 +239,11 @@ export class DragKitKernel implements Kernel {
     if (!collisionDetector?.api) return null
 
     // A draggable never collides with itself, its descendants, or zones that reject it.
-    const targets = Array.from(this.getDroppables().values()).filter(target =>
-      target.element.isConnected && !draggable.element.contains(target.element) && target.canAccept(draggable)
+    const targets = Array.from(this.getDroppables().values()).filter(
+      (target) =>
+        target.element.isConnected &&
+        !draggable.element.contains(target.element) &&
+        target.canAccept(draggable)
     )
     return collisionDetector.api.detect(draggable, targets, position)
   }
@@ -307,7 +310,7 @@ export class DragKitKernel implements Kernel {
       'sort:move': 'beforeSort',
       'sort:end': 'afterSort',
       'sort:add': 'afterSort',
-      'sort:remove': 'afterSort'
+      'sort:remove': 'afterSort',
     }
 
     return hookMap[eventType] ?? null

@@ -2,7 +2,13 @@
  * Array Utilities Tests
  */
 import { describe, it, expect } from 'vitest'
-import { arrayMove, arrayInsert, arrayRemove, arraySwap, arrayFindIndex } from '../../src/utils/array'
+import {
+  arrayMove,
+  arrayInsert,
+  arrayRemove,
+  arraySwap,
+  arrayFindIndex,
+} from '../../src/utils/array'
 
 describe('Array Utilities', () => {
   describe('arrayMove', () => {
@@ -154,31 +160,31 @@ describe('Array Utilities', () => {
   describe('arrayFindIndex', () => {
     it('should find index of matching item', () => {
       const arr = [{ id: 1 }, { id: 2 }, { id: 3 }]
-      const result = arrayFindIndex(arr, item => item.id === 2)
+      const result = arrayFindIndex(arr, (item) => item.id === 2)
       expect(result).toBe(1)
     })
 
     it('should return -1 if not found', () => {
       const arr = [{ id: 1 }, { id: 2 }, { id: 3 }]
-      const result = arrayFindIndex(arr, item => item.id === 99)
+      const result = arrayFindIndex(arr, (item) => item.id === 99)
       expect(result).toBe(-1)
     })
 
     it('should find first matching item', () => {
       const arr = [1, 2, 2, 3]
-      const result = arrayFindIndex(arr, item => item === 2)
+      const result = arrayFindIndex(arr, (item) => item === 2)
       expect(result).toBe(1)
     })
 
     it('should work with empty array', () => {
       const arr: number[] = []
-      const result = arrayFindIndex(arr, item => item === 1)
+      const result = arrayFindIndex(arr, (item) => item === 1)
       expect(result).toBe(-1)
     })
 
     it('should work with strings', () => {
       const arr = ['apple', 'banana', 'cherry']
-      const result = arrayFindIndex(arr, item => item.startsWith('b'))
+      const result = arrayFindIndex(arr, (item) => item.startsWith('b'))
       expect(result).toBe(1)
     })
   })

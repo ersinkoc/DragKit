@@ -2,14 +2,23 @@
  * useDraggable Hook
  * Makes an element draggable
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useMemo,
+  type PointerEvent as ReactPointerEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react'
 import { useDragKitContext } from './context'
 import type {
   DraggableInstance,
   DraggableOptions,
   DragData,
   Position,
-  Transform
+  Transform,
 } from '../../types'
 
 export interface UseDraggableOptions {
@@ -109,7 +118,7 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
             setPosition(event.position)
             setTransform({
               x: event.delta.x,
-              y: event.delta.y
+              y: event.delta.y,
             })
           },
           onDragEnd: () => {
@@ -121,7 +130,7 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
             setIsDragging(false)
             setTransform(null)
             setPosition(null)
-          }
+          },
         }
 
         instanceRef.current = kernel.draggable(node, draggableOptions)
@@ -167,12 +176,9 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
   )
 
   // Pointer down handler
-  const handlePointerDown = useCallback(
-    (_e: ReactPointerEvent) => {
-      // The sensor attached to the element will handle this
-    },
-    []
-  )
+  const handlePointerDown = useCallback((_e: ReactPointerEvent) => {
+    // The sensor attached to the element will handle this
+  }, [])
 
   const attributes = useMemo(
     () => ({
@@ -181,7 +187,7 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
       'aria-roledescription': 'draggable',
       'aria-describedby': instructionsId,
       'aria-disabled': disabled,
-      'data-draggable-id': id
+      'data-draggable-id': id,
     }),
     [id, disabled, instructionsId]
   )
@@ -189,7 +195,7 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
   const listeners = useMemo(
     () => ({
       onPointerDown: handlePointerDown,
-      onKeyDown: handleKeyDown
+      onKeyDown: handleKeyDown,
     }),
     [handlePointerDown, handleKeyDown]
   )
@@ -200,6 +206,6 @@ export function useDraggable(options: UseDraggableOptions): UseDraggableReturn {
     attributes,
     listeners,
     transform,
-    position
+    position,
   }
 }

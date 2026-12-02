@@ -17,5 +17,5 @@ export type {
   UseDroppableReturn,
   UseSortableOptions,
   UseSortableReturn,
-  DragContextState
+  DragContextState,
 } from './types'

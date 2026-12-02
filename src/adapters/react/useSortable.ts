@@ -2,7 +2,16 @@
  * useSortable Hook
  * Makes an element both draggable and droppable for sortable lists
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useMemo,
+  type PointerEvent as ReactPointerEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react'
 import { useDragKitContext } from './context'
 import { useSortableContext } from './SortableContext'
 import { sortableSlot } from '../../utils/geometry'
@@ -12,7 +21,7 @@ import type {
   DraggableOptions,
   DroppableOptions,
   DragData,
-  Transform
+  Transform,
 } from '../../types'
 
 export interface UseSortableOptions {
@@ -91,16 +100,12 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
 
   // Calculate indices
   const index = useMemo(() => items.indexOf(id), [items, id])
-  const activeIndex = useMemo(
-    () => (activeId ? items.indexOf(activeId) : -1),
-    [items, activeId]
-  )
-  const overIndex = useMemo(
-    () => (overId ? items.indexOf(overId) : -1),
-    [items, overId]
-  )
+  const activeIndex = useMemo(() => (activeId ? items.indexOf(activeId) : -1), [items, activeId])
+  const overIndex = useMemo(() => (overId ? items.indexOf(overId) : -1), [items, overId])
   const inputs = useRef({ data, containerId, index, handle, disabled })
-  const registration = useRef<{ draggable: DraggableOptions; droppable: DroppableOptions } | null>(null)
+  const registration = useRef<{ draggable: DraggableOptions; droppable: DroppableOptions } | null>(
+    null
+  )
   useLayoutEffect(() => {
     inputs.current = { data, containerId, index, handle, disabled }
     if (registration.current) {
@@ -156,15 +161,20 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
           }
           const own = sortableSlot(active)
           const neighbourId = items[activeIndex + 1] ?? items[activeIndex - 1]
-          const neighbour = neighbourId === undefined ? undefined : kernel?.getDroppable(neighbourId)?.element
+          const neighbour =
+            neighbourId === undefined ? undefined : kernel?.getDroppable(neighbourId)?.element
           let gap = 0
           if (neighbour) {
             const other = sortableSlot(neighbour)
-            const [first, second] = items[activeIndex + 1] === neighbourId ? [own, other] : [other, own]
+            const [first, second] =
+              items[activeIndex + 1] === neighbourId ? [own, other] : [other, own]
             gap = Math.max(0, horizontal ? second.left - first.right : second.top - first.bottom)
           }
           const size = (horizontal ? own.width : own.height) + gap
-          setTransform({ x: horizontal ? direction * size : 0, y: horizontal ? 0 : direction * size })
+          setTransform({
+            x: horizontal ? direction * size : 0,
+            y: horizontal ? 0 : direction * size,
+          })
         }
         setTransition('transform 200ms ease')
       } else {
@@ -209,7 +219,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
           onDragMove: (event) => {
             setTransform({
               x: event.delta.x,
-              y: event.delta.y
+              y: event.delta.y,
             })
           },
           onDragEnd: () => {
@@ -219,7 +229,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
           onDragCancel: () => {
             setTransform(null)
             setTransition('transform 200ms ease')
-          }
+          },
         }
 
         draggableRef.current = kernel.draggable(node, draggableOptions)
@@ -228,7 +238,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
         const droppableOptions: DroppableOptions = {
           id,
           data: sortableData,
-          disabled
+          disabled,
         }
 
         droppableRef.current = kernel.droppable(node, droppableOptions)
@@ -284,12 +294,9 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
   )
 
   // Pointer down handler
-  const handlePointerDown = useCallback(
-    (_e: ReactPointerEvent) => {
-      // The sensor will handle activation
-    },
-    []
-  )
+  const handlePointerDown = useCallback((_e: ReactPointerEvent) => {
+    // The sensor will handle activation
+  }, [])
 
   const attributes = useMemo(
     () => ({
@@ -298,7 +305,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
       'aria-roledescription': 'sortable',
       'aria-describedby': instructionsId,
       'aria-disabled': disabled,
-      'data-sortable-id': id
+      'data-sortable-id': id,
     }),
     [id, disabled, instructionsId]
   )
@@ -306,7 +313,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
   const listeners = useMemo(
     () => ({
       onPointerDown: handlePointerDown,
-      onKeyDown: handleKeyDown
+      onKeyDown: handleKeyDown,
     }),
     [handlePointerDown, handleKeyDown]
   )
@@ -322,6 +329,6 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
     listeners,
     transform,
     transition,
-    isSorting
+    isSorting,
   }
 }

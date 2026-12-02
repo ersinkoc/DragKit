@@ -30,16 +30,18 @@ describe('Snap Grid Plugin', () => {
       getId: vi.fn().mockReturnValue('drag-1'),
       getElement: vi.fn().mockReturnValue(element),
       setTransform: vi.fn(),
-      resetTransform: vi.fn()
+      resetTransform: vi.fn(),
     }
 
     mockKernel = {
       emit: vi.fn(),
       on: vi.fn().mockImplementation((event: string, handler: (e: any) => void) => {
         eventHandlers[event] = handler
-        return () => { delete eventHandlers[event] }
+        return () => {
+          delete eventHandlers[event]
+        }
       }),
-      getDraggable: vi.fn().mockReturnValue(mockDraggable)
+      getDraggable: vi.fn().mockReturnValue(mockDraggable),
     } as unknown as Kernel
 
     plugin = snapGrid()
@@ -146,7 +148,7 @@ describe('Snap Grid Plugin', () => {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
           position: { x: 100, y: 100 },
-          delta: { x: 0, y: 0 }
+          delta: { x: 0, y: 0 },
         })
       }
 
@@ -160,7 +162,7 @@ describe('Snap Grid Plugin', () => {
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
-          position: { x: 100, y: 100 }
+          position: { x: 100, y: 100 },
         })
       }
 
@@ -178,7 +180,7 @@ describe('Snap Grid Plugin', () => {
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
-          position: { x: 100, y: 100 }
+          position: { x: 100, y: 100 },
         })
       }
 
@@ -197,7 +199,7 @@ describe('Snap Grid Plugin', () => {
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           draggable: mockDraggable,
-          position: { x: 100, y: 100 }
+          position: { x: 100, y: 100 },
         })
       }
 

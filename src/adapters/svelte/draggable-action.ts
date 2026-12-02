@@ -12,17 +12,17 @@ export function draggable(node: HTMLElement, options: DraggableActionOptions): A
   const store = getDragKitStore()
 
   const register = () => {
-    cancel = whenKernel(store, kernel => {
+    cancel = whenKernel(store, (kernel) => {
       try {
         const handleElement = options.handle
-          ? node.querySelector<HTMLElement>(options.handle) ?? undefined
+          ? (node.querySelector<HTMLElement>(options.handle) ?? undefined)
           : undefined
 
         instance = kernel.draggable(node, {
           id: options.id,
           data: options.data,
           disabled: options.disabled,
-          handle: handleElement
+          handle: handleElement,
         })
       } catch (e) {
         // Already registered or error
@@ -64,6 +64,6 @@ export function draggable(node: HTMLElement, options: DraggableActionOptions): A
     },
     destroy() {
       unregister()
-    }
+    },
   }
 }

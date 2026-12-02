@@ -17,9 +17,11 @@ describe('Auto-scroll Plugin', () => {
       emit: vi.fn(),
       on: vi.fn().mockImplementation((event: string, handler: (e: any) => void) => {
         eventHandlers[event] = handler
-        return () => { delete eventHandlers[event] }
+        return () => {
+          delete eventHandlers[event]
+        }
       }),
-      isDragging: vi.fn().mockReturnValue(true)
+      isDragging: vi.fn().mockReturnValue(true),
     } as unknown as Kernel
 
     plugin = autoScroll()
@@ -156,7 +158,7 @@ describe('Auto-scroll Plugin', () => {
 
       // Mock scrollBy if not defined in happy-dom
       if (typeof window.scrollBy !== 'function') {
-        (window as any).scrollBy = vi.fn()
+        ;(window as any).scrollBy = vi.fn()
       }
       const scrollBySpy = vi.spyOn(window, 'scrollBy')
 
@@ -225,12 +227,20 @@ describe('Auto-scroll Plugin', () => {
       rafCallback = null
 
       // Mock window dimensions
-      Object.defineProperty(window, 'innerWidth', { value: 1024, writable: true, configurable: true })
-      Object.defineProperty(window, 'innerHeight', { value: 768, writable: true, configurable: true })
+      Object.defineProperty(window, 'innerWidth', {
+        value: 1024,
+        writable: true,
+        configurable: true,
+      })
+      Object.defineProperty(window, 'innerHeight', {
+        value: 768,
+        writable: true,
+        configurable: true,
+      })
 
       // Mock scrollBy
       if (typeof window.scrollBy !== 'function') {
-        (window as any).scrollBy = vi.fn()
+        ;(window as any).scrollBy = vi.fn()
       } else {
         vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
       }
@@ -318,7 +328,7 @@ describe('Auto-scroll Plugin', () => {
 
     it('should continue scrolling while dragging', () => {
       // Set up to allow continuous scrolling
-      (mockKernel.isDragging as any).mockReturnValue(true)
+      ;(mockKernel.isDragging as any).mockReturnValue(true)
       const rafSpy = vi.mocked(window.requestAnimationFrame)
       rafSpy.mockClear()
 
@@ -336,7 +346,7 @@ describe('Auto-scroll Plugin', () => {
     })
 
     it('should stop scrolling when no longer dragging', () => {
-      (mockKernel.isDragging as any).mockReturnValue(false)
+      ;(mockKernel.isDragging as any).mockReturnValue(false)
       const rafSpy = vi.mocked(window.requestAnimationFrame)
       rafSpy.mockClear()
 
@@ -367,11 +377,19 @@ describe('Auto-scroll Plugin', () => {
         return 1
       })
 
-      Object.defineProperty(window, 'innerWidth', { value: 1024, writable: true, configurable: true })
-      Object.defineProperty(window, 'innerHeight', { value: 768, writable: true, configurable: true })
+      Object.defineProperty(window, 'innerWidth', {
+        value: 1024,
+        writable: true,
+        configurable: true,
+      })
+      Object.defineProperty(window, 'innerHeight', {
+        value: 768,
+        writable: true,
+        configurable: true,
+      })
 
       if (typeof window.scrollBy !== 'function') {
-        (window as any).scrollBy = vi.fn()
+        ;(window as any).scrollBy = vi.fn()
       }
     })
 
@@ -383,7 +401,12 @@ describe('Auto-scroll Plugin', () => {
       Object.defineProperty(scrollableDiv, 'scrollHeight', { value: 500, configurable: true })
       Object.defineProperty(scrollableDiv, 'clientHeight', { value: 200, configurable: true })
       scrollableDiv.getBoundingClientRect = vi.fn().mockReturnValue({
-        top: 0, left: 0, bottom: 200, right: 200, width: 200, height: 200
+        top: 0,
+        left: 0,
+        bottom: 200,
+        right: 200,
+        width: 200,
+        height: 200,
       })
       document.body.appendChild(scrollableDiv)
 
@@ -416,12 +439,12 @@ describe('Auto-scroll Plugin', () => {
         bottom: 200,
         right: 200,
         width: 200,
-        height: 200
+        height: 200,
       })
 
       const customPlugin = autoScroll({
         scrollableElements: [scrollableDiv],
-        scrollWindow: false
+        scrollWindow: false,
       })
       void customPlugin.install(mockKernel)
 
@@ -444,7 +467,12 @@ describe('Auto-scroll Plugin', () => {
       Object.defineProperty(nonScrollableDiv, 'scrollHeight', { value: 100, configurable: true })
       Object.defineProperty(nonScrollableDiv, 'clientHeight', { value: 100, configurable: true })
       nonScrollableDiv.getBoundingClientRect = vi.fn().mockReturnValue({
-        top: 0, left: 0, bottom: 100, right: 100, width: 100, height: 100
+        top: 0,
+        left: 0,
+        bottom: 100,
+        right: 100,
+        width: 100,
+        height: 100,
       })
       document.body.appendChild(nonScrollableDiv)
 
@@ -470,7 +498,12 @@ describe('Auto-scroll Plugin', () => {
       Object.defineProperty(scrollableDiv, 'scrollWidth', { value: 500, configurable: true })
       Object.defineProperty(scrollableDiv, 'clientWidth', { value: 200, configurable: true })
       scrollableDiv.getBoundingClientRect = vi.fn().mockReturnValue({
-        top: 0, left: 0, bottom: 200, right: 200, width: 200, height: 200
+        top: 0,
+        left: 0,
+        bottom: 200,
+        right: 200,
+        width: 200,
+        height: 200,
       })
       document.body.appendChild(scrollableDiv)
 

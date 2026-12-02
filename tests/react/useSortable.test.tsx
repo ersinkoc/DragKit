@@ -11,8 +11,8 @@ vi.mock('../../src/adapters/react/context', () => ({
     kernel: null,
     activeDraggableId: null,
     activeDroppableId: null,
-    isDragging: false
-  })
+    isDragging: false,
+  }),
 }))
 
 // Mock the SortableContext
@@ -22,8 +22,8 @@ vi.mock('../../src/adapters/react/SortableContext', () => ({
     containerId: 'container-1',
     strategy: 'vertical',
     activeId: null,
-    overId: null
-  })
+    overId: null,
+  }),
 }))
 
 import { useDragKitContext } from '../../src/adapters/react/context'
@@ -35,20 +35,21 @@ function layoutKernel(horizontal = false) {
   ;['item-1', 'item-2', 'item-3'].forEach((id, index) => {
     const element = document.createElement('div')
     const offset = index * 40
-    element.getBoundingClientRect = () => new DOMRect(horizontal ? offset : 0, horizontal ? 0 : offset, 30, 30)
+    element.getBoundingClientRect = () =>
+      new DOMRect(horizontal ? offset : 0, horizontal ? 0 : offset, 30, 30)
     elements.set(id, element)
   })
   return {
-    getDraggable: (id: string) => elements.has(id) ? { element: elements.get(id) } : undefined,
-    getDroppable: (id: string) => elements.has(id) ? { element: elements.get(id) } : undefined
+    getDraggable: (id: string) => (elements.has(id) ? { element: elements.get(id) } : undefined),
+    getDroppable: (id: string) => (elements.has(id) ? { element: elements.get(id) } : undefined),
   }
 }
 
 function withKernel(kernel: unknown) {
-  (useDragKitContext as any).mockReturnValue({
+  ;(useDragKitContext as any).mockReturnValue({
     kernel,
     activeDraggableId: null,
-    activeDroppableId: null
+    activeDroppableId: null,
   })
 }
 
@@ -109,11 +110,11 @@ describe('useSortable', () => {
   })
 
   it('should detect isDragging when activeDraggableId matches', () => {
-    (useDragKitContext as any).mockReturnValue({
+    ;(useDragKitContext as any).mockReturnValue({
       kernel: null,
       activeDraggableId: 'item-1',
       activeDroppableId: null,
-      isDragging: true
+      isDragging: true,
     })
 
     const { result } = renderHook(() => useSortable({ id: 'item-1' }))
@@ -122,11 +123,11 @@ describe('useSortable', () => {
   })
 
   it('should detect isOver when activeDroppableId matches', () => {
-    (useDragKitContext as any).mockReturnValue({
+    ;(useDragKitContext as any).mockReturnValue({
       kernel: null,
       activeDraggableId: 'item-2',
       activeDroppableId: 'item-1',
-      isDragging: true
+      isDragging: true,
     })
 
     const { result } = renderHook(() => useSortable({ id: 'item-1' }))
@@ -135,12 +136,12 @@ describe('useSortable', () => {
   })
 
   it('should detect isSorting when activeId is set', () => {
-    (useSortableContext as any).mockReturnValue({
+    ;(useSortableContext as any).mockReturnValue({
       items: ['item-1', 'item-2', 'item-3'],
       containerId: 'container-1',
       strategy: 'vertical',
       activeId: 'item-1',
-      overId: null
+      overId: null,
     })
 
     const { result } = renderHook(() => useSortable({ id: 'item-2' }))
@@ -150,12 +151,12 @@ describe('useSortable', () => {
   })
 
   it('should compute activeIndex and overIndex', () => {
-    (useSortableContext as any).mockReturnValue({
+    ;(useSortableContext as any).mockReturnValue({
       items: ['item-1', 'item-2', 'item-3'],
       containerId: 'container-1',
       strategy: 'vertical',
       activeId: 'item-1',
-      overId: 'item-3'
+      overId: 'item-3',
     })
 
     const { result } = renderHook(() => useSortable({ id: 'item-2' }))
@@ -169,23 +170,23 @@ describe('useSortable', () => {
       getId: () => 'item-1',
       destroy: vi.fn(),
       enable: vi.fn(),
-      disable: vi.fn()
+      disable: vi.fn(),
     })
     const mockDroppable = vi.fn().mockReturnValue({
       getId: () => 'item-1',
       destroy: vi.fn(),
       enable: vi.fn(),
-      disable: vi.fn()
+      disable: vi.fn(),
     })
 
     ;(useDragKitContext as any).mockReturnValue({
       kernel: {
         draggable: mockDraggable,
-        droppable: mockDroppable
+        droppable: mockDroppable,
       },
       activeDraggableId: null,
       activeDroppableId: null,
-      isDragging: false
+      isDragging: false,
     })
 
     const { result } = renderHook(() => useSortable({ id: 'item-1' }))
@@ -206,23 +207,23 @@ describe('useSortable', () => {
       getId: () => 'item-1',
       destroy: destroyDraggable,
       enable: vi.fn(),
-      disable: vi.fn()
+      disable: vi.fn(),
     })
     const mockDroppable = vi.fn().mockReturnValue({
       getId: () => 'item-1',
       destroy: destroyDroppable,
       enable: vi.fn(),
-      disable: vi.fn()
+      disable: vi.fn(),
     })
 
     ;(useDragKitContext as any).mockReturnValue({
       kernel: {
         draggable: mockDraggable,
-        droppable: mockDroppable
+        droppable: mockDroppable,
       },
       activeDraggableId: null,
       activeDroppableId: null,
-      isDragging: false
+      isDragging: false,
     })
 
     const { result } = renderHook(() => useSortable({ id: 'item-1' }))
@@ -244,28 +245,28 @@ describe('useSortable', () => {
     const mockDraggable = vi.fn().mockReturnValue({
       destroy: vi.fn(),
       enable: vi.fn(),
-      disable: vi.fn()
+      disable: vi.fn(),
     })
     const mockDroppable = vi.fn().mockReturnValue({
       destroy: vi.fn(),
       enable: vi.fn(),
-      disable: vi.fn()
+      disable: vi.fn(),
     })
 
     ;(useDragKitContext as any).mockReturnValue({
       kernel: {
         draggable: mockDraggable,
-        droppable: mockDroppable
+        droppable: mockDroppable,
       },
       activeDraggableId: null,
       activeDroppableId: null,
-      isDragging: false
+      isDragging: false,
     })
 
     const { result } = renderHook(() =>
       useSortable({
         id: 'item-1',
-        data: { type: 'custom', value: 42 }
+        data: { type: 'custom', value: 42 },
       })
     )
 
@@ -281,12 +282,12 @@ describe('useSortable', () => {
   })
 
   it('should handle horizontal strategy', () => {
-    (useSortableContext as any).mockReturnValue({
+    ;(useSortableContext as any).mockReturnValue({
       items: ['item-1', 'item-2', 'item-3'],
       containerId: 'container-1',
       strategy: 'horizontal',
       activeId: 'item-1',
-      overId: 'item-3'
+      overId: 'item-3',
     })
 
     const { result } = renderHook(() => useSortable({ id: 'item-2' }))
@@ -299,7 +300,7 @@ describe('useSortable', () => {
 
     const event = {
       key: 'Enter',
-      preventDefault: vi.fn()
+      preventDefault: vi.fn(),
     }
 
     act(() => {
@@ -314,7 +315,7 @@ describe('useSortable', () => {
 
     const event = {
       key: 'Enter',
-      preventDefault: vi.fn()
+      preventDefault: vi.fn(),
     }
 
     act(() => {
@@ -329,7 +330,7 @@ describe('useSortable', () => {
 
     const event = {
       key: ' ',
-      preventDefault: vi.fn()
+      preventDefault: vi.fn(),
     }
 
     act(() => {
@@ -349,22 +350,22 @@ describe('useSortable', () => {
       const mockDraggable = vi.fn().mockReturnValue({
         destroy: vi.fn(),
         enable: enableDraggable,
-        disable: disableDraggable
+        disable: disableDraggable,
       })
       const mockDroppable = vi.fn().mockReturnValue({
         destroy: vi.fn(),
         enable: enableDroppable,
-        disable: disableDroppable
+        disable: disableDroppable,
       })
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: {
           draggable: mockDraggable,
-          droppable: mockDroppable
+          droppable: mockDroppable,
         },
         activeDraggableId: null,
         activeDroppableId: null,
-        isDragging: false
+        isDragging: false,
       })
 
       const { result, rerender } = renderHook(
@@ -393,22 +394,22 @@ describe('useSortable', () => {
       const mockDraggable = vi.fn().mockReturnValue({
         destroy: vi.fn(),
         enable: enableDraggable,
-        disable: disableDraggable
+        disable: disableDraggable,
       })
       const mockDroppable = vi.fn().mockReturnValue({
         destroy: vi.fn(),
         enable: enableDroppable,
-        disable: disableDroppable
+        disable: disableDroppable,
       })
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: {
           draggable: mockDraggable,
-          droppable: mockDroppable
+          droppable: mockDroppable,
         },
         activeDraggableId: null,
         activeDroppableId: null,
-        isDragging: false
+        isDragging: false,
       })
 
       const { result, rerender } = renderHook(
@@ -437,23 +438,23 @@ describe('useSortable', () => {
         return {
           destroy: vi.fn(),
           enable: vi.fn(),
-          disable: vi.fn()
+          disable: vi.fn(),
         }
       })
       const mockDroppable = vi.fn().mockReturnValue({
         destroy: vi.fn(),
         enable: vi.fn(),
-        disable: vi.fn()
+        disable: vi.fn(),
       })
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: {
           draggable: mockDraggable,
-          droppable: mockDroppable
+          droppable: mockDroppable,
         },
         activeDraggableId: null,
         activeDroppableId: null,
-        isDragging: false
+        isDragging: false,
       })
 
       const { result } = renderHook(() => useSortable({ id: 'item-1' }))
@@ -482,23 +483,23 @@ describe('useSortable', () => {
         return {
           destroy: vi.fn(),
           enable: vi.fn(),
-          disable: vi.fn()
+          disable: vi.fn(),
         }
       })
       const mockDroppable = vi.fn().mockReturnValue({
         destroy: vi.fn(),
         enable: vi.fn(),
-        disable: vi.fn()
+        disable: vi.fn(),
       })
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: {
           draggable: mockDraggable,
-          droppable: mockDroppable
+          droppable: mockDroppable,
         },
         activeDraggableId: null,
         activeDroppableId: null,
-        isDragging: false
+        isDragging: false,
       })
 
       const { result } = renderHook(() => useSortable({ id: 'item-1' }))
@@ -523,23 +524,23 @@ describe('useSortable', () => {
         return {
           destroy: vi.fn(),
           enable: vi.fn(),
-          disable: vi.fn()
+          disable: vi.fn(),
         }
       })
       const mockDroppable = vi.fn().mockReturnValue({
         destroy: vi.fn(),
         enable: vi.fn(),
-        disable: vi.fn()
+        disable: vi.fn(),
       })
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: {
           draggable: mockDraggable,
-          droppable: mockDroppable
+          droppable: mockDroppable,
         },
         activeDraggableId: null,
         activeDroppableId: null,
-        isDragging: false
+        isDragging: false,
       })
 
       const { result } = renderHook(() => useSortable({ id: 'item-1' }))
@@ -572,23 +573,23 @@ describe('useSortable', () => {
         return {
           destroy: vi.fn(),
           enable: vi.fn(),
-          disable: vi.fn()
+          disable: vi.fn(),
         }
       })
       const mockDroppable = vi.fn().mockReturnValue({
         destroy: vi.fn(),
         enable: vi.fn(),
-        disable: vi.fn()
+        disable: vi.fn(),
       })
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: {
           draggable: mockDraggable,
-          droppable: mockDroppable
+          droppable: mockDroppable,
         },
         activeDraggableId: null,
         activeDroppableId: null,
-        isDragging: false
+        isDragging: false,
       })
 
       const { result } = renderHook(() => useSortable({ id: 'item-1' }))
@@ -615,12 +616,12 @@ describe('useSortable', () => {
 
   describe('transform calculations during sorting', () => {
     it('should apply transform when item should move up', () => {
-      (useSortableContext as any).mockReturnValue({
+      ;(useSortableContext as any).mockReturnValue({
         items: ['item-1', 'item-2', 'item-3'],
         containerId: 'container-1',
         strategy: 'vertical',
         activeId: 'item-1', // dragging item at index 0
-        overId: 'item-3' // over item at index 2
+        overId: 'item-3', // over item at index 2
       })
 
       // Testing item-2 (index 1) - should move up
@@ -641,12 +642,12 @@ describe('useSortable', () => {
     })
 
     it('should apply transform when item should move down', () => {
-      (useSortableContext as any).mockReturnValue({
+      ;(useSortableContext as any).mockReturnValue({
         items: ['item-1', 'item-2', 'item-3'],
         containerId: 'container-1',
         strategy: 'vertical',
         activeId: 'item-3', // dragging item at index 2
-        overId: 'item-1' // over item at index 0
+        overId: 'item-1', // over item at index 0
       })
 
       // Testing item-2 (index 1) - should move down
@@ -663,12 +664,12 @@ describe('useSortable', () => {
     })
 
     it('should apply horizontal transform for horizontal strategy', () => {
-      (useSortableContext as any).mockReturnValue({
+      ;(useSortableContext as any).mockReturnValue({
         items: ['item-1', 'item-2', 'item-3'],
         containerId: 'container-1',
         strategy: 'horizontal',
         activeId: 'item-1', // dragging item at index 0
-        overId: 'item-3' // over item at index 2
+        overId: 'item-3', // over item at index 2
       })
 
       withKernel(layoutKernel(true))
@@ -679,12 +680,12 @@ describe('useSortable', () => {
     })
 
     it('should not apply transform when not in sorting area', () => {
-      (useSortableContext as any).mockReturnValue({
+      ;(useSortableContext as any).mockReturnValue({
         items: ['item-1', 'item-2', 'item-3'],
         containerId: 'container-1',
         strategy: 'vertical',
         activeId: 'item-1', // dragging item at index 0
-        overId: 'item-2' // over item at index 1
+        overId: 'item-2', // over item at index 1
       })
 
       // Testing item-3 (index 2) - should not move
@@ -700,11 +701,11 @@ describe('useSortable', () => {
     })
 
     it('should not apply transform when isDragging', () => {
-      (useDragKitContext as any).mockReturnValue({
+      ;(useDragKitContext as any).mockReturnValue({
         kernel: null,
         activeDraggableId: 'item-1',
         activeDroppableId: null,
-        isDragging: true
+        isDragging: true,
       })
 
       ;(useSortableContext as any).mockReturnValue({
@@ -712,7 +713,7 @@ describe('useSortable', () => {
         containerId: 'container-1',
         strategy: 'vertical',
         activeId: 'item-1',
-        overId: 'item-3'
+        overId: 'item-3',
       })
 
       const { result } = renderHook(() => useSortable({ id: 'item-1' }))
@@ -723,12 +724,12 @@ describe('useSortable', () => {
     })
 
     it('should clear transform when activeIndex equals overIndex', () => {
-      (useSortableContext as any).mockReturnValue({
+      ;(useSortableContext as any).mockReturnValue({
         items: ['item-1', 'item-2', 'item-3'],
         containerId: 'container-1',
         strategy: 'vertical',
         activeId: 'item-2',
-        overId: 'item-2' // same as active
+        overId: 'item-2', // same as active
       })
 
       const { result } = renderHook(() => useSortable({ id: 'item-1' }))
@@ -744,22 +745,22 @@ describe('useSortable', () => {
       const mockDraggable = vi.fn().mockReturnValue({
         destroy: destroyDraggable,
         enable: vi.fn(),
-        disable: vi.fn()
+        disable: vi.fn(),
       })
       const mockDroppable = vi.fn().mockReturnValue({
         destroy: destroyDroppable,
         enable: vi.fn(),
-        disable: vi.fn()
+        disable: vi.fn(),
       })
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: {
           draggable: mockDraggable,
-          droppable: mockDroppable
+          droppable: mockDroppable,
         },
         activeDraggableId: null,
         activeDroppableId: null,
-        isDragging: false
+        isDragging: false,
       })
 
       const { result, unmount } = renderHook(() => useSortable({ id: 'item-1' }))
@@ -782,28 +783,28 @@ describe('useSortable', () => {
       const mockDraggable = vi.fn().mockReturnValue({
         destroy: vi.fn(),
         enable: vi.fn(),
-        disable: vi.fn()
+        disable: vi.fn(),
       })
       const mockDroppable = vi.fn().mockReturnValue({
         destroy: vi.fn(),
         enable: vi.fn(),
-        disable: vi.fn()
+        disable: vi.fn(),
       })
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: {
           draggable: mockDraggable,
-          droppable: mockDroppable
+          droppable: mockDroppable,
         },
         activeDraggableId: null,
         activeDroppableId: null,
-        isDragging: false
+        isDragging: false,
       })
 
       const { result } = renderHook(() =>
         useSortable({
           id: 'item-1',
-          handle: '.drag-handle'
+          handle: '.drag-handle',
         })
       )
 
@@ -815,7 +816,7 @@ describe('useSortable', () => {
       expect(mockDraggable).toHaveBeenCalledWith(
         element,
         expect.objectContaining({
-          handle: '.drag-handle'
+          handle: '.drag-handle',
         })
       )
     })

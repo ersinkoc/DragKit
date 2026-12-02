@@ -2,7 +2,7 @@
  * DragOverlay Component
  * Renders a visual overlay during drag operations
  */
-import type React from 'react';
+import type React from 'react'
 import { useEffect, useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useDragKitContext } from './context'
@@ -37,7 +37,7 @@ export function DragOverlay({
   style,
   dropAnimation = { duration: 250, easing: 'ease' },
   zIndex = 9999,
-  adjustScale = false
+  adjustScale = false,
 }: DragOverlayProps) {
   const { kernel, activeDraggableId } = useDragKitContext()
 
@@ -129,18 +129,19 @@ export function DragOverlay({
           transform: initialRect
             ? `translate3d(${initialRect.left + transform.x}px, ${initialRect.top + transform.y}px, 0)`
             : `translate3d(${position.x}px, ${position.y}px, 0)`,
-          transition: isAnimating && dropAnimation
-            ? `transform ${dropAnimation.duration ?? 250}ms ${dropAnimation.easing ?? 'ease'}`
-            : undefined
+          transition:
+            isAnimating && dropAnimation
+              ? `transform ${dropAnimation.duration ?? 250}ms ${dropAnimation.easing ?? 'ease'}`
+              : undefined,
         }
       : {}),
     ...(initialRect && adjustScale
       ? {
           width: initialRect.width,
-          height: initialRect.height
+          height: initialRect.height,
         }
       : {}),
-    ...style
+    ...style,
   }
 
   const overlay = (

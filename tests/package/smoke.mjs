@@ -19,15 +19,25 @@ assert.equal(typeof plugins.keyboardSensor, 'function')
 // A minimal document is enough to create a kernel without any element.
 globalThis.document = { addEventListener() {}, removeEventListener() {} }
 const kernel = await core.createDragKit()
-assert.deepEqual(kernel.listPlugins().map(p => p.name), [
-  'drag-manager', 'drop-manager', 'collision-detector', 'pointer-sensor', 'touch-sensor', 'sortable-engine'
-])
+assert.deepEqual(
+  kernel.listPlugins().map((p) => p.name),
+  [
+    'drag-manager',
+    'drop-manager',
+    'collision-detector',
+    'pointer-sensor',
+    'touch-sensor',
+    'sortable-engine',
+  ]
+)
 // Entry points share one copy of the kernel: adapters create the same class.
 const store = svelte.createDragKitStore()
 const shared = await store.ready
 assert.ok(shared instanceof core.DragKitKernel, 'svelte adapter kernel is a core DragKitKernel')
 // Plugins from the plugins entry run inside a core kernel.
-const withPlugins = await core.createDragKit({ plugins: [plugins.autoScroll(), plugins.constraints()] })
+const withPlugins = await core.createDragKit({
+  plugins: [plugins.autoScroll(), plugins.constraints()],
+})
 assert.ok(withPlugins.getPlugin('auto-scroll'))
 store.destroy()
 await kernel.destroy()

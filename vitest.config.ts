@@ -18,15 +18,15 @@ export default defineConfig({
         'src/**/index.ts',
         'src/types.ts',
         'src/adapters/svelte/types.ts',
-        'src/adapters/vue/types.ts'
+        'src/adapters/vue/types.ts',
       ],
       // Enforced: `vitest run --coverage` fails below these.
       thresholds: {
         lines: 95,
         functions: 95,
         branches: 82,
-        statements: 94
-      }
-    }
-  }
+        statements: 94,
+      },
+    },
+  },
 })

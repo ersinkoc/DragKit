@@ -19,7 +19,7 @@ export const pointerSensorPlugin: Plugin & { sensor?: PointerSensor } = {
   uninstall() {
     this.sensor?.detach()
     delete this.sensor
-  }
+  },
 }
 
 /** Movement (px) that aborts a pending `delay` activation when no `distance` is set. */
@@ -50,7 +50,7 @@ class PointerSensor {
   constructor(private kernel: Kernel) {
     document.addEventListener('pointerdown', this.down)
     // A drag cancelled elsewhere (its draggable was destroyed) ends the gesture.
-    this.unsubscribe = kernel.on('drag:cancel', event => {
+    this.unsubscribe = kernel.on('drag:cancel', (event) => {
       if (this.gesture?.draggable === event.draggable) this.finish()
     })
   }
@@ -70,12 +70,24 @@ class PointerSensor {
   }
 
   private down = (event: PointerEvent): void => {
-    if (this.gesture || event.button !== 0 || event.defaultPrevented || !(event.target instanceof Element)) return
+    if (
+      this.gesture ||
+      event.button !== 0 ||
+      event.defaultPrevented ||
+      !(event.target instanceof Element)
+    )
+      return
     if (!this.accepts(event.pointerType) || this.kernel.isDragging()) return
     const element = event.target.closest<HTMLElement>('[data-draggable-id]')
     if (!element) return
     const draggable = this.kernel.getDraggable(element.dataset.draggableId ?? '')
-    if (!draggable || draggable.element !== element || draggable.isDisabled() || draggable.isDragging()) return
+    if (
+      !draggable ||
+      draggable.element !== element ||
+      draggable.isDisabled() ||
+      draggable.isDragging()
+    )
+      return
     const handle = draggable.options.handle
     const grip = typeof handle === 'string' ? element.querySelector(handle) : handle
     if (handle && !grip?.contains(event.target)) return
@@ -91,7 +103,7 @@ class PointerSensor {
       timer: null,
       event,
       origin: null,
-      scroll: { x: 0, y: 0 }
+      scroll: { x: 0, y: 0 },
     }
     this.listeners = new AbortController()
     const { signal } = this.listeners
@@ -115,14 +127,23 @@ class PointerSensor {
     if (!gesture || gesture.active) return
     if (gesture.timer !== null) clearTimeout(gesture.timer)
     gesture.timer = null
-    if (this.kernel.isDragging() || this.kernel.getDraggable(gesture.draggable.id) !== gesture.draggable) {
+    if (
+      this.kernel.isDragging() ||
+      this.kernel.getDraggable(gesture.draggable.id) !== gesture.draggable
+    ) {
       this.finish()
       return
     }
     gesture.active = true
     const { draggable, start, event } = gesture
     gesture.origin = slotOf(draggable.element)
-    const dragStart = { type: 'drag:start' as const, draggable, position: start, timestamp: Date.now(), originalEvent: event }
+    const dragStart = {
+      type: 'drag:start' as const,
+      draggable,
+      position: start,
+      timestamp: Date.now(),
+      originalEvent: event,
+    }
     this.kernel.emit(dragStart)
     draggable.options.onDragStart?.(dragStart)
   }
@@ -181,16 +202,18 @@ class PointerSensor {
     const axis = draggable.options.axis
     let delta = {
       x: axis === 'y' ? 0 : position.x - start.x + scroll.x,
-      y: axis === 'x' ? 0 : position.y - start.y + scroll.y
+      y: axis === 'x' ? 0 : position.y - start.y + scroll.y,
     }
     // Measured now, not at drag start: the page, the list or the bounds may have scrolled.
-    const box = draggable.options.bounds && resolveBounds(draggable.options.bounds, draggable.element)
+    const box =
+      draggable.options.bounds && resolveBounds(draggable.options.bounds, draggable.element)
     if (box) delta = clampDelta(delta, slotOf(draggable.element), box)
     if (delta.x !== 0 || delta.y !== 0) gesture.moved = true
     draggable.setTransform(delta)
-    const droppable = position.x === start.x && position.y === start.y && !scroll.x && !scroll.y
-      ? null
-      : this.kernel.detectCollision(draggable, position)
+    const droppable =
+      position.x === start.x && position.y === start.y && !scroll.x && !scroll.y
+        ? null
+        : this.kernel.detectCollision(draggable, position)
     if (replay || originalEvent.type === 'pointermove') {
       gesture.event = originalEvent
       const move = { ...base, type: 'drag:move' as const, delta, scroll }
@@ -211,7 +234,10 @@ class PointerSensor {
     if (droppable) droppable.options.onDrop?.({ ...end, droppable })
   }
 
-  private cancel(reason: 'escape' | 'blur' | 'programmatic', originalEvent: PointerEvent | null): void {
+  private cancel(
+    reason: 'escape' | 'blur' | 'programmatic',
+    originalEvent: PointerEvent | null
+  ): void {
     const gesture = this.gesture
     if (!gesture) return
     if (!gesture.active) {
@@ -221,7 +247,12 @@ class PointerSensor {
     const { draggable, start } = gesture
     const timestamp = Date.now()
     if (this.over) {
-      changeDropTarget(this.kernel, { draggable, position: start, timestamp, originalEvent }, this.over, null)
+      changeDropTarget(
+        this.kernel,
+        { draggable, position: start, timestamp, originalEvent },
+        this.over,
+        null
+      )
     }
     this.finish()
     const cancel = { type: 'drag:cancel' as const, draggable, timestamp, originalEvent, reason }

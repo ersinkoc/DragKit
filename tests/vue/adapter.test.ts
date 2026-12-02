@@ -10,7 +10,7 @@ import {
   useDragContext,
   useDraggable,
   useDroppable,
-  useSortable
+  useSortable,
 } from '../../src/adapters/vue'
 import { getKernel } from '../../src/adapters/vue/plugin'
 import { createDragKit } from '../../src'
@@ -28,7 +28,7 @@ afterEach(() => {
 
 const flush = async () => {
   for (let i = 0; i < 5; i++) {
-    await new Promise(resolve => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 0))
     await nextTick()
   }
 }
@@ -48,12 +48,14 @@ const box = (root: HTMLElement, selector: string, left: number, top: number, siz
 describe('createDragKitPlugin', () => {
   it('provides the kernel once it is ready and exposes $dragkit', async () => {
     let injected: { value: Kernel | null } | null = null
-    mount(defineComponent({
-      setup() {
-        injected = injectDragKit()
-        return () => h('div')
-      }
-    }))
+    mount(
+      defineComponent({
+        setup() {
+          injected = injectDragKit()
+          return () => h('div')
+        },
+      })
+    )
     expect(injected!.value).toBeNull()
     await flush()
     expect(injected!.value).toBe(app!.config.globalProperties.$dragkit)
@@ -73,7 +75,11 @@ describe('createDragKitPlugin', () => {
   it('wraps app.unmount on Vue versions without app.onUnmount', async () => {
     const plugin = createDragKitPlugin()
     const unmount = vi.fn()
-    const legacyApp = { provide: vi.fn(), unmount, config: { globalProperties: {} as Record<string, unknown> } }
+    const legacyApp = {
+      provide: vi.fn(),
+      unmount,
+      config: { globalProperties: {} as Record<string, unknown> },
+    }
     await plugin.install(legacyApp as unknown as App)
     const kernel = legacyApp.config.globalProperties.$dragkit as Kernel
     const destroy = vi.spyOn(kernel, 'destroy')
@@ -86,12 +92,15 @@ describe('createDragKitPlugin', () => {
   it('warns when no kernel was provided or installed', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     let fallback: { value: Kernel | null } | null = null
-    mount(defineComponent({
-      setup() {
-        fallback = injectDragKit()
-        return () => h('div')
-      }
-    }), false)
+    mount(
+      defineComponent({
+        setup() {
+          fallback = injectDragKit()
+          return () => h('div')
+        },
+      }),
+      false
+    )
     expect(fallback!.value).toBeNull()
     expect(warn).toHaveBeenCalled()
   })
@@ -103,14 +112,17 @@ describe('createDragKitPlugin', () => {
       setup() {
         injected = injectDragKit().value
         return () => h('span')
-      }
+      },
     })
-    mount(defineComponent({
-      setup() {
-        provideDragKit(kernel)
-        return () => h(Child)
-      }
-    }), false)
+    mount(
+      defineComponent({
+        setup() {
+          provideDragKit(kernel)
+          return () => h(Child)
+        },
+      }),
+      false
+    )
     expect(injected).toBe(kernel)
     await kernel.destroy()
   })
@@ -122,26 +134,42 @@ describe('useDraggable / useDroppable', () => {
     const state = reactive(options)
     const Component = defineComponent({
       setup() {
-        const drag = useDraggable({ id: 'item', data: { type: 'card' }, get disabled() { return state.disabled } })
-        const drop = useDroppable({ id: 'zone', accept: state.accept, get disabled() { return state.disabled } })
+        const drag = useDraggable({
+          id: 'item',
+          data: { type: 'card' },
+          get disabled() {
+            return state.disabled
+          },
+        })
+        const drop = useDroppable({
+          id: 'zone',
+          accept: state.accept,
+          get disabled() {
+            return state.disabled
+          },
+        })
         context = useDragContext()
         return () => [
-          h('div', {
-            ref: drag.setNodeRef as any,
-            id: 'drag',
-            ...drag.attributes.value,
-            'data-dragging': String(drag.isDragging.value),
-            'data-transform': drag.transform.value ? `${drag.transform.value.x}` : ''
-          }, 'drag'),
+          h(
+            'div',
+            {
+              ref: drag.setNodeRef as any,
+              id: 'drag',
+              ...drag.attributes.value,
+              'data-dragging': String(drag.isDragging.value),
+              'data-transform': drag.transform.value ? `${drag.transform.value.x}` : '',
+            },
+            'drag'
+          ),
           h('div', {
             ref: drop.setNodeRef as any,
             id: 'drop',
             'data-over': String(drop.isOver.value),
             'data-can-drop': String(drop.canDrop.value),
-            'data-active': drop.active.value?.id ?? ''
-          })
+            'data-active': drop.active.value?.id ?? '',
+          }),
         ]
-      }
+      },
     })
     return { Component, state, context: () => context! }
   }
@@ -209,11 +237,12 @@ describe('useDraggable / useDroppable', () => {
     const Component = defineComponent({
       setup() {
         const drag = useDraggable({ id: 'item' })
-        return () => h('div', { ref: drag.setNodeRef as any, id: 'drag' }, [
-          h('span', { ref: drag.setHandleRef as any, id: 'grip' }, 'grip'),
-          h('span', { id: 'body' }, 'body')
-        ])
-      }
+        return () =>
+          h('div', { ref: drag.setNodeRef as any, id: 'drag' }, [
+            h('span', { ref: drag.setHandleRef as any, id: 'grip' }, 'grip'),
+            h('span', { id: 'body' }, 'body'),
+          ])
+      },
     })
     const root = mount(Component)
     await flush()
@@ -231,10 +260,11 @@ describe('useDraggable / useDroppable', () => {
     const Component = defineComponent({
       setup() {
         const drag = useDraggable({ id: 'item' })
-        return () => show.value
-          ? h('div', { ref: drag.setNodeRef as any, id: 'a', key: 'a' })
-          : h('p', { ref: drag.setNodeRef as any, id: 'b', key: 'b' })
-      }
+        return () =>
+          show.value
+            ? h('div', { ref: drag.setNodeRef as any, id: 'a', key: 'a' })
+            : h('p', { ref: drag.setNodeRef as any, id: 'b', key: 'b' })
+      },
     })
     const root = mount(Component)
     await flush()
@@ -255,8 +285,11 @@ describe('useDraggable / useDroppable', () => {
       setup() {
         const a = useDraggable({ id: 'same' })
         const b = useDraggable({ id: 'same' })
-        return () => [h('div', { ref: a.setNodeRef as any }), h('div', { ref: b.setNodeRef as any })]
-      }
+        return () => [
+          h('div', { ref: a.setNodeRef as any }),
+          h('div', { ref: b.setNodeRef as any }),
+        ]
+      },
     })
     mount(Twice)
     await flush()
@@ -270,12 +303,31 @@ describe('useSortable', () => {
     const Row = defineComponent({
       props: { id: { type: String, required: true } },
       setup(props) {
-        const sortable = useSortable({ id: props.id, get disabled() { return disabled.value } })
+        const sortable = useSortable({
+          id: props.id,
+          get disabled() {
+            return disabled.value
+          },
+        })
         states[props.id] = sortable
-        return () => h('div', { ref: sortable.setNodeRef as any, id: props.id, ...sortable.attributes.value }, props.id)
-      }
+        return () =>
+          h(
+            'div',
+            { ref: sortable.setNodeRef as any, id: props.id, ...sortable.attributes.value },
+            props.id
+          )
+      },
     })
-    return { Component: defineComponent({ setup: () => () => h('section', ids.map(id => h(Row, { id, key: id }))) }), states }
+    return {
+      Component: defineComponent({
+        setup: () => () =>
+          h(
+            'section',
+            ids.map((id) => h(Row, { id, key: id }))
+          ),
+      }),
+      states,
+    }
   }
 
   it('drops onto the hovered item and settles the transition afterwards', async () => {
@@ -290,7 +342,7 @@ describe('useSortable', () => {
       expect(states.b!.index.value).toBe(1)
       const kernel = app!.config.globalProperties.$dragkit as Kernel
       const drops: Array<string | null> = []
-      kernel.on('drag:end', event => drops.push(event.droppable?.id ?? null))
+      kernel.on('drag:end', (event) => drops.push(event.droppable?.id ?? null))
       pointer('pointerdown', a, 40, 20)
       pointer('pointermove', document, 40, 70)
       expect(states.a!.isDragging.value).toBe(true)
@@ -306,7 +358,16 @@ describe('useSortable', () => {
       pointer('pointerdown', a, 40, 20)
       key(document.body, 'Escape')
       expect(states.a!.isDragging.value).toBe(false)
-      kernel.emit({ type: 'sort:end', sortable: {} as any, item: 'a', oldIndex: 0, newIndex: 0, items: [], timestamp: 0, originalEvent: null })
+      kernel.emit({
+        type: 'sort:end',
+        sortable: {} as any,
+        item: 'a',
+        oldIndex: 0,
+        newIndex: 0,
+        items: [],
+        timestamp: 0,
+        originalEvent: null,
+      })
       expect(states.a!.index.value).toBe(0)
     } finally {
       vi.useRealTimers()
@@ -338,14 +399,17 @@ describe('useSortable', () => {
       setup() {
         const sortable = useSortable({ id: 'a' })
         return () => h('div', { ref: sortable.setNodeRef as any })
-      }
+      },
     })
-    mount(defineComponent({
-      setup() {
-        provideDragKit(kernel)
-        return () => h(Row)
-      }
-    }), false)
+    mount(
+      defineComponent({
+        setup() {
+          provideDragKit(kernel)
+          return () => h(Row)
+        },
+      }),
+      false
+    )
     await flush()
     expect(warn).toHaveBeenCalled()
     expect(kernel.getDraggable('a')).toBeUndefined()

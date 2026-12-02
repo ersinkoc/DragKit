@@ -29,7 +29,7 @@ describe('Drag Manager Plugin', () => {
 
       const instance = kernel.draggable(element, {
         id: 'data-drag',
-        data: { type: 'card', index: 0 }
+        data: { type: 'card', index: 0 },
       })
 
       expect(instance.data.type).toBe('card')
@@ -116,7 +116,7 @@ describe('Drag Manager Plugin', () => {
 
       const instance = kernel.draggable(element, {
         id: 'disabled-drag',
-        disabled: true
+        disabled: true,
       })
 
       expect(instance.isDisabled()).toBe(true)
@@ -127,13 +127,25 @@ describe('Drag Manager Plugin', () => {
 
       const draggable = kernel.draggable(element, {
         id: 'class-drag',
-        dragClass: 'custom-drag-class'
+        dragClass: 'custom-drag-class',
       })
 
       expect(element.classList.contains('custom-drag-class')).toBe(false)
-      kernel.emit({ type: 'drag:start', draggable, position: { x: 0, y: 0 }, timestamp: Date.now(), originalEvent: null })
+      kernel.emit({
+        type: 'drag:start',
+        draggable,
+        position: { x: 0, y: 0 },
+        timestamp: Date.now(),
+        originalEvent: null,
+      })
       expect(element.classList.contains('custom-drag-class')).toBe(true)
-      kernel.emit({ type: 'drag:cancel', draggable, reason: 'escape', timestamp: Date.now(), originalEvent: null })
+      kernel.emit({
+        type: 'drag:cancel',
+        draggable,
+        reason: 'escape',
+        timestamp: Date.now(),
+        originalEvent: null,
+      })
       expect(element.classList.contains('custom-drag-class')).toBe(false)
     })
   })
@@ -208,10 +220,16 @@ describe('Drag Manager Plugin', () => {
 
       const instance = kernel.draggable(element, {
         id: 'class-destroy',
-        dragClass: 'my-drag-class'
+        dragClass: 'my-drag-class',
       })
 
-      kernel.emit({ type: 'drag:start', draggable: instance, position: { x: 0, y: 0 }, timestamp: Date.now(), originalEvent: null })
+      kernel.emit({
+        type: 'drag:start',
+        draggable: instance,
+        position: { x: 0, y: 0 },
+        timestamp: Date.now(),
+        originalEvent: null,
+      })
       expect(element.classList.contains('my-drag-class')).toBe(true)
 
       instance.destroy()
@@ -229,7 +247,7 @@ describe('Drag Manager Plugin', () => {
         timestamp: Date.now(),
         originalEvent: null,
         draggable: instance,
-        position: { x: 0, y: 0 }
+        position: { x: 0, y: 0 },
       })
 
       expect(kernel.getActiveDraggable()).toBe(instance)
@@ -250,7 +268,7 @@ describe('Drag Manager Plugin', () => {
         timestamp: Date.now(),
         originalEvent: null,
         draggable: instance,
-        position: { x: 0, y: 0 }
+        position: { x: 0, y: 0 },
       })
 
       expect(kernel.getActiveDraggable()).toBe(instance)
@@ -266,7 +284,7 @@ describe('Drag Manager Plugin', () => {
         timestamp: Date.now(),
         originalEvent: null,
         draggable: instance,
-        position: { x: 0, y: 0 }
+        position: { x: 0, y: 0 },
       })
 
       kernel.emit({
@@ -276,7 +294,7 @@ describe('Drag Manager Plugin', () => {
         draggable: instance,
         droppable: null,
         position: { x: 100, y: 100 },
-        dropped: false
+        dropped: false,
       })
 
       expect(kernel.getActiveDraggable()).toBeNull()
@@ -292,7 +310,7 @@ describe('Drag Manager Plugin', () => {
         timestamp: Date.now(),
         originalEvent: null,
         draggable: instance,
-        position: { x: 0, y: 0 }
+        position: { x: 0, y: 0 },
       })
 
       kernel.emit({
@@ -300,7 +318,7 @@ describe('Drag Manager Plugin', () => {
         timestamp: Date.now(),
         originalEvent: null,
         draggable: instance,
-        reason: 'escape'
+        reason: 'escape',
       })
 
       expect(kernel.getActiveDraggable()).toBeNull()

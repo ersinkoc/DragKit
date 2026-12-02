@@ -48,7 +48,7 @@ export class EventBus {
     if (!handlers) return
 
     // Call each handler with error handling
-    handlers.forEach(handler => {
+    handlers.forEach((handler) => {
       try {
         handler(event)
       } catch (error) {

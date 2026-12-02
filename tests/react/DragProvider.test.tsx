@@ -197,9 +197,7 @@ describe('DragProvider', () => {
     it('should subscribe to kernel events after initialization', async () => {
       function EventTest() {
         const { kernel } = useDragKitContext()
-        return (
-          <div data-testid="kernel-ready">{kernel ? 'ready' : 'loading'}</div>
-        )
+        return <div data-testid="kernel-ready">{kernel ? 'ready' : 'loading'}</div>
       }
 
       render(
@@ -220,9 +218,7 @@ describe('DragProvider', () => {
       function KernelCapture() {
         const { kernel, activeDraggableId } = useDragKitContext()
         kernelRef = kernel
-        return (
-          <div data-testid="active-id">{activeDraggableId || 'none'}</div>
-        )
+        return <div data-testid="active-id">{activeDraggableId || 'none'}</div>
       }
 
       render(
@@ -247,7 +243,7 @@ describe('DragProvider', () => {
         draggable,
         position: { x: 0, y: 0 },
         timestamp: Date.now(),
-        originalEvent: null
+        originalEvent: null,
       })
 
       await waitFor(() => {
@@ -294,7 +290,7 @@ describe('DragProvider', () => {
         draggable,
         position: { x: 0, y: 0 },
         timestamp: Date.now(),
-        originalEvent: null
+        originalEvent: null,
       })
 
       await waitFor(() => {
@@ -309,7 +305,7 @@ describe('DragProvider', () => {
         position: { x: 100, y: 100 },
         dropped: false,
         timestamp: Date.now(),
-        originalEvent: null
+        originalEvent: null,
       })
 
       await waitFor(() => {
@@ -357,7 +353,7 @@ describe('DragProvider', () => {
         draggable,
         position: { x: 0, y: 0 },
         timestamp: Date.now(),
-        originalEvent: null
+        originalEvent: null,
       })
 
       await waitFor(() => {
@@ -370,7 +366,7 @@ describe('DragProvider', () => {
         draggable,
         position: { x: 50, y: 50 },
         timestamp: Date.now(),
-        originalEvent: null
+        originalEvent: null,
       })
 
       await waitFor(() => {
@@ -413,7 +409,7 @@ describe('DragProvider', () => {
         draggable,
         position: { x: 0, y: 0 },
         timestamp: Date.now(),
-        originalEvent: null
+        originalEvent: null,
       })
 
       // Move
@@ -423,7 +419,7 @@ describe('DragProvider', () => {
         position: { x: 50, y: 50 },
         delta: { x: 50, y: 50 },
         timestamp: Date.now(),
-        originalEvent: null
+        originalEvent: null,
       })
 
       await waitFor(() => {
@@ -439,9 +435,7 @@ describe('DragProvider', () => {
       function KernelCapture() {
         const { kernel, activeDroppableId } = useDragKitContext()
         kernelRef = kernel
-        return (
-          <div data-testid="active-drop">{activeDroppableId || 'none'}</div>
-        )
+        return <div data-testid="active-drop">{activeDroppableId || 'none'}</div>
       }
 
       render(
@@ -467,7 +461,7 @@ describe('DragProvider', () => {
         draggable,
         position: { x: 0, y: 0 },
         timestamp: Date.now(),
-        originalEvent: null
+        originalEvent: null,
       })
 
       // Emit drag:over with explicit id property
@@ -477,14 +471,17 @@ describe('DragProvider', () => {
         droppable: { id: droppable.id },
         position: { x: 50, y: 50 },
         timestamp: Date.now(),
-        originalEvent: null
+        originalEvent: null,
       })
 
       // Check if the event was emitted properly
-      await waitFor(() => {
-        // The activeDroppableId should be set when drag:over event is emitted with a droppable
-        expect(screen.getByTestId('active-drop').textContent).toBe('drop-zone')
-      }, { timeout: 2000 })
+      await waitFor(
+        () => {
+          // The activeDroppableId should be set when drag:over event is emitted with a droppable
+          expect(screen.getByTestId('active-drop').textContent).toBe('drop-zone')
+        },
+        { timeout: 2000 }
+      )
 
       draggable.destroy()
       droppable.destroy()
@@ -496,9 +493,7 @@ describe('DragProvider', () => {
       function KernelCapture() {
         const { kernel, activeDroppableId } = useDragKitContext()
         kernelRef = kernel
-        return (
-          <div data-testid="active-drop">{activeDroppableId || 'none'}</div>
-        )
+        return <div data-testid="active-drop">{activeDroppableId || 'none'}</div>
       }
 
       render(
@@ -523,7 +518,7 @@ describe('DragProvider', () => {
         droppable: null,
         position: { x: 50, y: 50 },
         timestamp: Date.now(),
-        originalEvent: null
+        originalEvent: null,
       })
 
       await waitFor(() => {

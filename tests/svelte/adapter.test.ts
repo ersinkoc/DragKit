@@ -10,7 +10,7 @@ import {
   droppable,
   getDragKitStore,
   sortableItem,
-  type DragKitStore
+  type DragKitStore,
 } from '../../src/adapters/svelte'
 import { whenKernel } from '../../src/adapters/svelte/store'
 import { key, layout, pointer } from '../helpers/dom'
@@ -38,7 +38,13 @@ describe('createDragKitStore', () => {
     expect(store.getKernel()).toBeNull()
     const kernel = await store.ready
     expect(store.getKernel()).toBe(kernel)
-    expect(get(store)).toEqual({ isDragging: false, activeId: null, activeDraggable: null, activeDroppable: null, overDroppableId: null })
+    expect(get(store)).toEqual({
+      isDragging: false,
+      activeId: null,
+      activeDraggable: null,
+      activeDroppable: null,
+      overDroppableId: null,
+    })
   })
 
   it('tracks the active item through a drop', async () => {
@@ -148,7 +154,12 @@ describe('sortable store', () => {
     pointer('pointermove', document, 50, 116)
     expect(get(list).overIndex).toBe(2)
     pointer('pointerup', document, 50, 116)
-    expect(get(list)).toEqual({ items: ['b', 'c', 'a'], activeId: null, overIndex: null, isDragging: false })
+    expect(get(list)).toEqual({
+      items: ['b', 'c', 'a'],
+      activeId: null,
+      overIndex: null,
+      isDragging: false,
+    })
     list.destroy()
   })
 

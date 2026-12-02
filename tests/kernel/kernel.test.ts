@@ -27,7 +27,7 @@ describe('DragKitKernel', () => {
     it('should create kernel with custom options', async () => {
       const k = await createDragKit({
         collision: 'center',
-        autoScroll: true
+        autoScroll: true,
       })
 
       const options = k.getOptions()
@@ -38,12 +38,12 @@ describe('DragKitKernel', () => {
     it('should load core plugins on initialization', async () => {
       const plugins = kernel.listPlugins()
 
-      expect(plugins.some(p => p.name === 'drag-manager')).toBe(true)
-      expect(plugins.some(p => p.name === 'drop-manager')).toBe(true)
-      expect(plugins.some(p => p.name === 'collision-detector')).toBe(true)
-      expect(plugins.some(p => p.name === 'pointer-sensor')).toBe(true)
-      expect(plugins.some(p => p.name === 'touch-sensor')).toBe(true)
-      expect(plugins.some(p => p.name === 'sortable-engine')).toBe(true)
+      expect(plugins.some((p) => p.name === 'drag-manager')).toBe(true)
+      expect(plugins.some((p) => p.name === 'drop-manager')).toBe(true)
+      expect(plugins.some((p) => p.name === 'collision-detector')).toBe(true)
+      expect(plugins.some((p) => p.name === 'pointer-sensor')).toBe(true)
+      expect(plugins.some((p) => p.name === 'touch-sensor')).toBe(true)
+      expect(plugins.some((p) => p.name === 'sortable-engine')).toBe(true)
     })
   })
 
@@ -52,7 +52,7 @@ describe('DragKitKernel', () => {
       const element = document.createElement('div')
 
       const instance = kernel.draggable(element, {
-        id: 'test-draggable'
+        id: 'test-draggable',
       })
 
       expect(instance.id).toBe('test-draggable')
@@ -89,7 +89,7 @@ describe('DragKitKernel', () => {
       const element = document.createElement('div')
 
       const instance = kernel.droppable(element, {
-        id: 'test-droppable'
+        id: 'test-droppable',
       })
 
       expect(instance.id).toBe('test-droppable')
@@ -142,7 +142,7 @@ describe('DragKitKernel', () => {
         timestamp: Date.now(),
         originalEvent: null,
         draggable,
-        position: { x: 0, y: 0 }
+        position: { x: 0, y: 0 },
       })
 
       expect(handler).toHaveBeenCalled()
@@ -162,7 +162,7 @@ describe('DragKitKernel', () => {
         timestamp: Date.now(),
         originalEvent: null,
         draggable,
-        position: { x: 0, y: 0 }
+        position: { x: 0, y: 0 },
       })
 
       expect(handler).not.toHaveBeenCalled()
@@ -172,7 +172,7 @@ describe('DragKitKernel', () => {
   describe('configuration', () => {
     it('should update configuration', () => {
       kernel.configure({
-        collision: 'pointer'
+        collision: 'pointer',
       })
 
       const options = kernel.getOptions()
@@ -212,7 +212,7 @@ describe('DragKitKernel', () => {
         detach: vi.fn(),
         isActive: vi.fn().mockReturnValue(false),
         activate: vi.fn(),
-        deactivate: vi.fn()
+        deactivate: vi.fn(),
       }
 
       expect(() => kernel.addSensor(mockSensor as unknown as Sensor)).not.toThrow()
@@ -259,13 +259,13 @@ describe('DragKitKernel', () => {
         version: '1.0.0',
         type: 'optional' as const,
         install: vi.fn(),
-        uninstall: vi.fn()
+        uninstall: vi.fn(),
       }
 
       await kernel.register(customPlugin)
 
       const plugins = kernel.listPlugins()
-      expect(plugins.some(p => p.name === 'custom-plugin')).toBe(true)
+      expect(plugins.some((p) => p.name === 'custom-plugin')).toBe(true)
     })
 
     it('should unregister a plugin', async () => {
@@ -274,14 +274,14 @@ describe('DragKitKernel', () => {
         version: '1.0.0',
         type: 'optional' as const,
         install: vi.fn(),
-        uninstall: vi.fn()
+        uninstall: vi.fn(),
       }
 
       await kernel.register(customPlugin)
-      expect(kernel.listPlugins().some(p => p.name === 'to-unregister')).toBe(true)
+      expect(kernel.listPlugins().some((p) => p.name === 'to-unregister')).toBe(true)
 
       await kernel.unregister('to-unregister')
-      expect(kernel.listPlugins().some(p => p.name === 'to-unregister')).toBe(false)
+      expect(kernel.listPlugins().some((p) => p.name === 'to-unregister')).toBe(false)
     })
 
     it('should get a plugin by name', () => {
@@ -311,7 +311,7 @@ describe('DragKitKernel', () => {
         originalEvent: null,
         draggable,
         position: { x: 0, y: 0 },
-        delta: { x: 0, y: 0 }
+        delta: { x: 0, y: 0 },
       })
 
       expect(handler).not.toHaveBeenCalled()
@@ -341,12 +341,12 @@ describe('DragKitKernel', () => {
           moveItem: () => {},
           enable: () => {},
           disable: () => {},
-          destroy: () => {}
+          destroy: () => {},
         },
         item: 'item-1',
         oldIndex: 0,
         newIndex: 1,
-        items: ['item-1', 'item-2']
+        items: ['item-1', 'item-2'],
       } as any)
 
       expect(handler).toHaveBeenCalled()
@@ -359,7 +359,7 @@ describe('DragKitKernel', () => {
 
       const sortable = kernel.sortable(container, {
         id: 'sortable-1',
-        items: ['item-1', 'item-2']
+        items: ['item-1', 'item-2'],
       })
 
       expect(sortable).toBeDefined()
@@ -372,7 +372,7 @@ describe('DragKitKernel', () => {
       const grid = kernel.sortableGrid(container, {
         id: 'grid-1',
         items: ['item-1', 'item-2', 'item-3'],
-        columns: 3
+        columns: 3,
       })
 
       expect(grid).toBeDefined()
@@ -401,15 +401,15 @@ describe('DragKitKernel', () => {
         version: '1.0.0',
         type: 'optional' as const,
         install: vi.fn(),
-        uninstall: vi.fn()
+        uninstall: vi.fn(),
       }
 
       const k = await createDragKit({
-        plugins: [customPlugin]
+        plugins: [customPlugin],
       })
 
       const plugins = k.listPlugins()
-      expect(plugins.some(p => p.name === 'user-plugin')).toBe(true)
+      expect(plugins.some((p) => p.name === 'user-plugin')).toBe(true)
       expect(customPlugin.install).toHaveBeenCalled()
     })
   })

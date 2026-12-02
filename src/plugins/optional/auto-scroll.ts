@@ -24,7 +24,9 @@ interface AutoScrollAPI {
 
 interface ScrollableInfo {
   element: HTMLElement | Window
-  rect: DOMRect | { top: number; left: number; bottom: number; right: number; width: number; height: number }
+  rect:
+    | DOMRect
+    | { top: number; left: number; bottom: number; right: number; width: number; height: number }
 }
 
 class AutoScrollImpl implements AutoScrollAPI {
@@ -69,7 +71,7 @@ class AutoScrollImpl implements AutoScrollAPI {
   }
 
   detach(): void {
-    this.unsubscribers.forEach(unsub => unsub())
+    this.unsubscribers.forEach((unsub) => unsub())
     this.unsubscribers = []
     this.stopScroll()
   }
@@ -123,8 +125,8 @@ class AutoScrollImpl implements AutoScrollAPI {
         if (element === window) {
           window.scrollBy(scrollAmount.x, scrollAmount.y)
         } else {
-          (element as HTMLElement).scrollLeft += scrollAmount.x;
-          (element as HTMLElement).scrollTop += scrollAmount.y
+          ;(element as HTMLElement).scrollLeft += scrollAmount.x
+          ;(element as HTMLElement).scrollTop += scrollAmount.y
         }
         scrolled = true
       }
@@ -146,19 +148,19 @@ class AutoScrollImpl implements AutoScrollAPI {
 
     // Vertical scrolling
     if (distanceFromTop < this.threshold && distanceFromTop > 0) {
-      const intensity = 1 - (distanceFromTop / this.threshold)
+      const intensity = 1 - distanceFromTop / this.threshold
       amount.y = -this.calculateSpeed(intensity)
     } else if (distanceFromBottom < this.threshold && distanceFromBottom > 0) {
-      const intensity = 1 - (distanceFromBottom / this.threshold)
+      const intensity = 1 - distanceFromBottom / this.threshold
       amount.y = this.calculateSpeed(intensity)
     }
 
     // Horizontal scrolling
     if (distanceFromLeft < this.threshold && distanceFromLeft > 0) {
-      const intensity = 1 - (distanceFromLeft / this.threshold)
+      const intensity = 1 - distanceFromLeft / this.threshold
       amount.x = -this.calculateSpeed(intensity)
     } else if (distanceFromRight < this.threshold && distanceFromRight > 0) {
-      const intensity = 1 - (distanceFromRight / this.threshold)
+      const intensity = 1 - distanceFromRight / this.threshold
       amount.x = this.calculateSpeed(intensity)
     }
 
@@ -182,27 +184,27 @@ class AutoScrollImpl implements AutoScrollAPI {
           bottom: window.innerHeight,
           right: window.innerWidth,
           width: window.innerWidth,
-          height: window.innerHeight
-        }
+          height: window.innerHeight,
+        },
       })
     }
 
     if (this.scrollableElements === 'auto') {
       // Find scrollable elements automatically
       const elements = document.querySelectorAll('[data-droppable-id]')
-      elements.forEach(el => {
+      elements.forEach((el) => {
         if (this.isScrollable(el as HTMLElement)) {
           scrollables.push({
             element: el as HTMLElement,
-            rect: el.getBoundingClientRect()
+            rect: el.getBoundingClientRect(),
           })
         }
       })
     } else {
-      this.scrollableElements.forEach(el => {
+      this.scrollableElements.forEach((el) => {
         scrollables.push({
           element: el,
-          rect: el.getBoundingClientRect()
+          rect: el.getBoundingClientRect(),
         })
       })
     }
@@ -216,7 +218,10 @@ class AutoScrollImpl implements AutoScrollAPI {
     const overflowX = style.overflowX
 
     return (
-      (overflowY === 'auto' || overflowY === 'scroll' || overflowX === 'auto' || overflowX === 'scroll') &&
+      (overflowY === 'auto' ||
+        overflowY === 'scroll' ||
+        overflowX === 'auto' ||
+        overflowX === 'scroll') &&
       (element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth)
     )
   }
@@ -241,7 +246,7 @@ export function autoScroll(options: AutoScrollOptions = {}): Plugin & { api?: Au
         instance.detach()
         instance = null
       }
-    }
+    },
   }
 }
 

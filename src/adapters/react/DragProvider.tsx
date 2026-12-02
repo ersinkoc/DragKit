@@ -1,7 +1,7 @@
 /**
  * DragKit React Provider
  */
-import type React from 'react';
+import type React from 'react'
 import { useEffect, useState, useMemo } from 'react'
 import { DragKitContext, type DragKitContextValue } from './context'
 import { type DragKitKernel, createDragKit } from '../../kernel'
@@ -14,7 +14,7 @@ import type {
   DragCancelEvent,
   CollisionAlgorithm,
   CollisionFn,
-  AutoScrollOptions
+  AutoScrollOptions,
 } from '../../types'
 
 export interface DragProviderProps {
@@ -62,7 +62,7 @@ export function DragProvider({
   onDragStart,
   onDragMove,
   onDragEnd,
-  onDragCancel
+  onDragCancel,
 }: DragProviderProps) {
   const [kernel, setKernel] = useState<DragKitKernel | null>(null)
   const [instructionsId] = useState(() => `dragkit-instructions-${++providers}`)
@@ -80,7 +80,7 @@ export function DragProvider({
         autoScroll,
         accessibility,
         animation,
-        plugins: accessibility ? [keyboardSensor({ directionalTargets: true })] : []
+        plugins: accessibility ? [keyboardSensor({ directionalTargets: true })] : [],
       }
 
       kernelInstance = await createDragKit(options)
@@ -166,7 +166,7 @@ export function DragProvider({
       kernel,
       activeDraggableId,
       activeDroppableId,
-      instructionsId: accessibility ? instructionsId : undefined
+      instructionsId: accessibility ? instructionsId : undefined,
     }),
     [kernel, activeDraggableId, activeDroppableId, accessibility, instructionsId]
   )
@@ -178,7 +178,11 @@ export function DragProvider({
   return (
     <DragKitContext.Provider value={contextValue}>
       {children}
-      {accessibility && <div id={instructionsId} style={{ display: 'none' }}>{INSTRUCTIONS}</div>}
+      {accessibility && (
+        <div id={instructionsId} style={{ display: 'none' }}>
+          {INSTRUCTIONS}
+        </div>
+      )}
     </DragKitContext.Provider>
   )
 }

@@ -28,12 +28,10 @@ export function getScrollParent(element: HTMLElement): HTMLElement | null {
  * Scroll element into view smoothly
  */
 export function scrollIntoView(element: HTMLElement, _container?: HTMLElement): void {
-  
-
   element.scrollIntoView({
     behavior: 'smooth',
     block: 'nearest',
-    inline: 'nearest'
+    inline: 'nearest',
   })
 }
 
@@ -44,13 +42,13 @@ export function getScrollPosition(element: HTMLElement | Window = window): Posit
   if (element === window) {
     return {
       x: window.scrollX || window.pageXOffset,
-      y: window.scrollY || window.pageYOffset
+      y: window.scrollY || window.pageYOffset,
     }
   }
 
   return {
     x: (element as HTMLElement).scrollLeft,
-    y: (element as HTMLElement).scrollTop
+    y: (element as HTMLElement).scrollTop,
   }
 }
 
@@ -65,10 +63,10 @@ export function setScrollPosition(
     window.scrollTo(position.x ?? window.scrollX, position.y ?? window.scrollY)
   } else {
     if (position.x !== undefined) {
-      (element as HTMLElement).scrollLeft = position.x
+      ;(element as HTMLElement).scrollLeft = position.x
     }
     if (position.y !== undefined) {
-      (element as HTMLElement).scrollTop = position.y
+      ;(element as HTMLElement).scrollTop = position.y
     }
   }
 }

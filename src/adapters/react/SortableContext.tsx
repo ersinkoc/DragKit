@@ -2,7 +2,7 @@
  * SortableContext Component
  * Provides context for sortable items within a container
  */
-import type React from 'react';
+import type React from 'react'
 import { createContext, useContext, useMemo } from 'react'
 import { DragKitContext } from './context'
 
@@ -53,7 +53,7 @@ export function SortableContext({
   children,
   items,
   id,
-  strategy = 'vertical'
+  strategy = 'vertical',
 }: SortableContextProps) {
   // Use the context directly (with default values) instead of the throwing hook
   const context = useContext(DragKitContext)
@@ -81,7 +81,7 @@ export function SortableContext({
       containerId: id,
       strategy,
       activeId,
-      overId
+      overId,
     }),
     [items, id, strategy, activeId, overId]
   )

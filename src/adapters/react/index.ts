@@ -36,5 +36,5 @@ export type {
   DropEvent,
   DraggableOptions,
   DroppableOptions,
-  SortableOptions
+  SortableOptions,
 } from '../../types'

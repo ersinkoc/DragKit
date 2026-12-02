@@ -20,20 +20,35 @@ if (typeof globalThis.DOMMatrixReadOnly === 'undefined') {
       }
     }
   }
-  (globalThis as Record<string, unknown>).DOMMatrixReadOnly = TranslateMatrix
+  ;(globalThis as Record<string, unknown>).DOMMatrixReadOnly = TranslateMatrix
 }
 
 // happy-dom 12 exposes no DOMRect constructor either.
 if (typeof globalThis.DOMRect === 'undefined') {
   class Rect {
-    constructor(public x = 0, public y = 0, public width = 0, public height = 0) {}
-    get left() { return Math.min(this.x, this.x + this.width) }
-    get top() { return Math.min(this.y, this.y + this.height) }
-    get right() { return Math.max(this.x, this.x + this.width) }
-    get bottom() { return Math.max(this.y, this.y + this.height) }
-    toJSON() { return { x: this.x, y: this.y, width: this.width, height: this.height } }
+    constructor(
+      public x = 0,
+      public y = 0,
+      public width = 0,
+      public height = 0
+    ) {}
+    get left() {
+      return Math.min(this.x, this.x + this.width)
+    }
+    get top() {
+      return Math.min(this.y, this.y + this.height)
+    }
+    get right() {
+      return Math.max(this.x, this.x + this.width)
+    }
+    get bottom() {
+      return Math.max(this.y, this.y + this.height)
+    }
+    toJSON() {
+      return { x: this.x, y: this.y, width: this.width, height: this.height }
+    }
   }
-  (globalThis as Record<string, unknown>).DOMRect = Rect
+  ;(globalThis as Record<string, unknown>).DOMRect = Rect
 }
 
 export {}

@@ -14,7 +14,7 @@ describe('PluginRegistry', () => {
     mockKernel = {
       on: vi.fn(() => vi.fn()),
       off: vi.fn(),
-      emit: vi.fn()
+      emit: vi.fn(),
     } as unknown as Kernel
     registry.setKernel(mockKernel)
   })
@@ -29,7 +29,7 @@ describe('PluginRegistry', () => {
       version: '1.0.0',
       type: 'optional',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
     }
 
     await registry.register(plugin)
@@ -44,7 +44,7 @@ describe('PluginRegistry', () => {
       version: '1.0.0',
       type: 'optional',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
     }
 
     await registry.register(plugin)
@@ -60,7 +60,7 @@ describe('PluginRegistry', () => {
       version: '1.0.0',
       type: 'core',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
     }
 
     const plugin2: Plugin = {
@@ -68,7 +68,7 @@ describe('PluginRegistry', () => {
       version: '2.0.0',
       type: 'optional',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
     }
 
     await registry.register(plugin1)
@@ -81,13 +81,13 @@ describe('PluginRegistry', () => {
       name: 'plugin-1',
       version: '1.0.0',
       type: 'core',
-      enabled: true
+      enabled: true,
     })
     expect(plugins).toContainEqual({
       name: 'plugin-2',
       version: '2.0.0',
       type: 'optional',
-      enabled: true
+      enabled: true,
     })
   })
 
@@ -97,7 +97,7 @@ describe('PluginRegistry', () => {
       version: '1.0.0',
       type: 'optional',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
     }
 
     await registry.register(plugin)
@@ -114,8 +114,8 @@ describe('PluginRegistry', () => {
       install: vi.fn(),
       uninstall: vi.fn(),
       hooks: {
-        afterDragStart: hookFn
-      }
+        afterDragStart: hookFn,
+      },
     }
 
     await registry.register(plugin)
@@ -125,7 +125,7 @@ describe('PluginRegistry', () => {
       timestamp: Date.now(),
       originalEvent: null,
       draggable: {} as any,
-      position: { x: 0, y: 0 }
+      position: { x: 0, y: 0 },
     }
 
     registry.runHook('afterDragStart', event)
@@ -139,7 +139,7 @@ describe('PluginRegistry', () => {
       version: '1.0.0',
       type: 'optional',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
     }
 
     const plugin2: Plugin = {
@@ -147,7 +147,7 @@ describe('PluginRegistry', () => {
       version: '1.0.0',
       type: 'optional',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
     }
 
     await registry.register(plugin1)
@@ -166,7 +166,7 @@ describe('PluginRegistry', () => {
       version: '1.0.0',
       type: 'optional',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
     }
 
     await expect(newRegistry.register(plugin)).rejects.toThrow('Kernel not initialized')
@@ -178,7 +178,7 @@ describe('PluginRegistry', () => {
       version: '1.0.0',
       type: 'optional',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
     }
 
     await registry.register(plugin)
@@ -195,7 +195,7 @@ describe('PluginRegistry', () => {
       version: '1.0.0',
       type: 'optional',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
     }
 
     await registry.register(plugin)
@@ -218,8 +218,8 @@ describe('PluginRegistry', () => {
       install: vi.fn(),
       uninstall: vi.fn(),
       hooks: {
-        afterDragStart: hookFn
-      }
+        afterDragStart: hookFn,
+      },
     }
 
     await registry.register(plugin)
@@ -230,7 +230,7 @@ describe('PluginRegistry', () => {
       timestamp: Date.now(),
       originalEvent: null,
       draggable: {} as any,
-      position: { x: 0, y: 0 }
+      position: { x: 0, y: 0 },
     }
 
     registry.runHook('afterDragStart', event)
@@ -248,8 +248,8 @@ describe('PluginRegistry', () => {
       install: vi.fn(),
       uninstall: vi.fn(),
       hooks: {
-        beforeDragStart: hookFn1
-      }
+        beforeDragStart: hookFn1,
+      },
     }
 
     const plugin2: Plugin = {
@@ -259,8 +259,8 @@ describe('PluginRegistry', () => {
       install: vi.fn(),
       uninstall: vi.fn(),
       hooks: {
-        beforeDragStart: hookFn2
-      }
+        beforeDragStart: hookFn2,
+      },
     }
 
     await registry.register(plugin1)
@@ -271,7 +271,7 @@ describe('PluginRegistry', () => {
       timestamp: Date.now(),
       originalEvent: null,
       draggable: {} as any,
-      position: { x: 0, y: 0 }
+      position: { x: 0, y: 0 },
     }
 
     const result = registry.runHook('beforeDragStart', event.draggable, event as unknown as Event)
@@ -293,8 +293,8 @@ describe('PluginRegistry', () => {
       install: vi.fn(),
       uninstall: vi.fn(),
       hooks: {
-        afterDragEnd: errorHook
-      }
+        afterDragEnd: errorHook,
+      },
     }
 
     await registry.register(plugin)
@@ -306,7 +306,7 @@ describe('PluginRegistry', () => {
       draggable: {} as any,
       droppable: null,
       position: { x: 0, y: 0 },
-      dropped: false
+      dropped: false,
     }
 
     registry.runHook('afterDragEnd', event)
@@ -323,7 +323,7 @@ describe('PluginRegistry', () => {
       version: '1.0.0',
       type: 'optional',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
     }
 
     await registry.register(plugin)
@@ -338,7 +338,7 @@ describe('PluginRegistry', () => {
       version: '1.0.0',
       type: 'optional',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
     }
 
     await registry.register(plugin)
@@ -363,7 +363,7 @@ describe('PluginRegistry', () => {
       version: '1.0.0',
       type: 'optional',
       install: vi.fn(),
-      uninstall: vi.fn()
+      uninstall: vi.fn(),
       // No hooks property
     }
 
@@ -374,7 +374,7 @@ describe('PluginRegistry', () => {
       timestamp: Date.now(),
       originalEvent: null,
       draggable: {} as any,
-      position: { x: 0, y: 0 }
+      position: { x: 0, y: 0 },
     }
 
     // Should not throw

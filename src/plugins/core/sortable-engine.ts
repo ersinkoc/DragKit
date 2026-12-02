@@ -19,7 +19,7 @@ import type {
   SortableGridOptions,
   SortableGridInstance,
   SortableGroup,
-  Unsubscribe
+  Unsubscribe,
 } from '../../types'
 import { getCenter, getDistance, pointInside, slotOf } from '../../utils/geometry'
 
@@ -31,7 +31,6 @@ interface SortableEngineAPI {
 }
 
 const ITEM_ATTRIBUTE = 'data-item-id'
-
 
 /** Where the content of a list container is: its box minus its scroll offset. */
 function contentOrigin(container: HTMLElement): Position {
@@ -86,14 +85,15 @@ class SortableInstanceImpl implements SortableInstance {
   /** The element of an item, matched by attribute value (ids need no CSS escaping). */
   getItemElement(id: string): HTMLElement | undefined {
     for (const element of this.container.querySelectorAll<HTMLElement>(`[${ITEM_ATTRIBUTE}]`)) {
-      if (element.getAttribute(ITEM_ATTRIBUTE) === id && this.ownerOf(element) === this) return element
+      if (element.getAttribute(ITEM_ATTRIBUTE) === id && this.ownerOf(element) === this)
+        return element
     }
     return undefined
   }
 
   getItemElements(): HTMLElement[] {
     return this.options.items
-      .map(id => this.getItemElement(id))
+      .map((id) => this.getItemElement(id))
       .filter((element): element is HTMLElement => element !== undefined)
   }
 
@@ -139,12 +139,12 @@ class SortableInstanceImpl implements SortableInstance {
 
   enable(): void {
     this.options.disabled = false
-    this.owned.forEach(draggable => draggable.enable())
+    this.owned.forEach((draggable) => draggable.enable())
   }
 
   disable(): void {
     this.options.disabled = true
-    this.owned.forEach(draggable => draggable.disable())
+    this.owned.forEach((draggable) => draggable.disable())
   }
 
   /** Register draggables for new items and release the ones that left. */
@@ -165,7 +165,7 @@ class SortableInstanceImpl implements SortableInstance {
         id,
         handle: this.options.handle,
         disabled: this.options.disabled,
-        data: { sortable: { containerId: this.id } }
+        data: { sortable: { containerId: this.id } },
       })
       this.owned.set(id, draggable)
     }
@@ -207,7 +207,7 @@ class SortableGridInstanceImpl extends SortableInstanceImpl implements SortableG
     const columns = this.options.columns
     return {
       row: Math.floor(index / columns),
-      column: index % columns
+      column: index % columns,
     }
   }
 }
@@ -233,19 +233,25 @@ class SortableEngine implements SortableEngineAPI {
 
   constructor(private kernel: Kernel) {
     this.unsubscribers = [
-      kernel.on('drag:start', event => this.start(event.draggable, event.position, event.originalEvent)),
-      kernel.on('drag:move', event => this.move(event.position, event.originalEvent)),
-      kernel.on('drag:end', event => this.end(event.position, event.originalEvent)),
-      kernel.on('drag:cancel', () => this.abort())
+      kernel.on('drag:start', (event) =>
+        this.start(event.draggable, event.position, event.originalEvent)
+      ),
+      kernel.on('drag:move', (event) => this.move(event.position, event.originalEvent)),
+      kernel.on('drag:end', (event) => this.end(event.position, event.originalEvent)),
+      kernel.on('drag:cancel', () => this.abort()),
     ]
   }
 
   createSortable(container: HTMLElement, options: SortableOptions): SortableInstance {
-    return this.add(new SortableInstanceImpl(this.claim(options.id), container, options, this.kernel))
+    return this.add(
+      new SortableInstanceImpl(this.claim(options.id), container, options, this.kernel)
+    )
   }
 
   createSortableGrid(container: HTMLElement, options: SortableGridOptions): SortableGridInstance {
-    return this.add(new SortableGridInstanceImpl(this.claim(options.id), container, options, this.kernel))
+    return this.add(
+      new SortableGridInstanceImpl(this.claim(options.id), container, options, this.kernel)
+    )
   }
 
   get(id: string): SortableInstance | undefined {
@@ -258,9 +264,9 @@ class SortableEngine implements SortableEngineAPI {
 
   destroy(): void {
     this.abort()
-    this.unsubscribers.forEach(unsubscribe => unsubscribe())
+    this.unsubscribers.forEach((unsubscribe) => unsubscribe())
     this.unsubscribers = []
-    Array.from(this.sortables.values()).forEach(sortable => sortable.destroy())
+    Array.from(this.sortables.values()).forEach((sortable) => sortable.destroy())
   }
 
   private claim(id: string): string {
@@ -270,7 +276,8 @@ class SortableEngine implements SortableEngineAPI {
 
   private add<T extends SortableInstanceImpl>(sortable: T): T {
     sortable.onDestroy = () => {
-      if (this.session && (this.session.source === sortable || this.session.target === sortable)) this.abort()
+      if (this.session && (this.session.source === sortable || this.session.target === sortable))
+        this.abort()
       if (this.sortables.get(sortable.id) === sortable) this.sortables.delete(sortable.id)
     }
     this.sortables.set(sortable.id, sortable)
@@ -279,14 +286,21 @@ class SortableEngine implements SortableEngineAPI {
 
   private sortableOf(draggable: DraggableInstance): SortableInstanceImpl | null {
     for (const sortable of this.sortables.values()) {
-      if (sortable.options.items.includes(draggable.id) && sortable.getItemElement(draggable.id) === draggable.element) {
+      if (
+        sortable.options.items.includes(draggable.id) &&
+        sortable.getItemElement(draggable.id) === draggable.element
+      ) {
         return sortable
       }
     }
     return null
   }
 
-  private start(draggable: DraggableInstance, position: Position, originalEvent: Session['originalEvent']): void {
+  private start(
+    draggable: DraggableInstance,
+    position: Position,
+    originalEvent: Session['originalEvent']
+  ): void {
     this.abort()
     const source = this.sortableOf(draggable)
     if (!source || source.options.disabled) return
@@ -301,11 +315,19 @@ class SortableEngine implements SortableEngineAPI {
       position,
       slots: new Map(),
       displaced: new Set(),
-      originalEvent
+      originalEvent,
     }
     const { chosenClass, ghostClass, dragClass } = source.options
-    for (const name of [chosenClass, ghostClass, dragClass]) if (name) draggable.element.classList.add(name)
-    const event = { type: 'sort:start' as const, sortable: source, item: draggable.id, index: oldIndex, timestamp: Date.now(), originalEvent }
+    for (const name of [chosenClass, ghostClass, dragClass])
+      if (name) draggable.element.classList.add(name)
+    const event = {
+      type: 'sort:start' as const,
+      sortable: source,
+      item: draggable.id,
+      index: oldIndex,
+      timestamp: Date.now(),
+      originalEvent,
+    }
     this.kernel.emit(event)
     source.options.onSortStart?.(event)
   }
@@ -315,7 +337,11 @@ class SortableEngine implements SortableEngineAPI {
     let slot = session.slots.get(element)
     if (!slot) {
       const container = element.parentElement?.closest<HTMLElement>('[data-sortable-id]') ?? null
-      slot = { rect: slotOf(element), container, origin: container ? contentOrigin(container) : { x: 0, y: 0 } }
+      slot = {
+        rect: slotOf(element),
+        container,
+        origin: container ? contentOrigin(container) : { x: 0, y: 0 },
+      }
       session.slots.set(element, slot)
     }
     if (!slot.container) return slot.rect
@@ -375,7 +401,11 @@ class SortableEngine implements SortableEngineAPI {
     if (target.isGrid) {
       // Every slot, including the dragged item's own, is a possible landing cell.
       const cells = target.options.items
-        .map(id => target === this.session!.source && id === this.session!.item ? this.session!.element : target.getItemElement(id))
+        .map((id) =>
+          target === this.session!.source && id === this.session!.item
+            ? this.session!.element
+            : target.getItemElement(id)
+        )
         .filter((element): element is HTMLElement => element !== undefined)
       if (target !== this.session!.source) return this.nearest(cells, position, others.length)
       return this.nearest(cells, position, cells.length - 1)
@@ -418,18 +448,29 @@ class SortableEngine implements SortableEngineAPI {
     const related = others[Math.min(newIndex, others.length - 1)]?.element ?? target.container
     const sameList = target === session.source
     const check = target.options.onMove ?? session.source.options.onMove
-    if (check?.({
-      dragged: this.kernel.getDraggable(session.item)!,
-      related,
-      sortable: target,
-      willInsertAfter: sameList ? newIndex > session.oldIndex : newIndex >= others.length
-    }) === false) return
+    if (
+      check?.({
+        dragged: this.kernel.getDraggable(session.item)!,
+        related,
+        sortable: target,
+        willInsertAfter: sameList ? newIndex > session.oldIndex : newIndex >= others.length,
+      }) === false
+    )
+      return
 
     const oldIndex = session.newIndex
     session.target = target
     session.newIndex = newIndex
     this.preview()
-    const event = { type: 'sort:move' as const, sortable: target, item: session.item, oldIndex, newIndex, timestamp: Date.now(), originalEvent }
+    const event = {
+      type: 'sort:move' as const,
+      sortable: target,
+      item: session.item,
+      oldIndex,
+      newIndex,
+      timestamp: Date.now(),
+      originalEvent,
+    }
     this.kernel.emit(event)
     target.options.onSortMove?.(event)
   }
@@ -451,13 +492,20 @@ class SortableEngine implements SortableEngineAPI {
 
     if (target.isGrid) {
       const cells = target.options.items
-        .map(id => target === source && id === session.item ? session.element : target.getItemElement(id))
+        .map((id) =>
+          target === source && id === session.item ? session.element : target.getItemElement(id)
+        )
         .filter((element): element is HTMLElement => element !== undefined)
       const from = target === source ? cells.indexOf(session.element) : cells.length
       const to = session.newIndex
       cells.forEach((element, index) => {
         if (element === session.element) return
-        const shift = from < to && index > from && index <= to ? -1 : to < from && index >= to && index < from ? 1 : 0
+        const shift =
+          from < to && index > from && index <= to
+            ? -1
+            : to < from && index >= to && index < from
+              ? 1
+              : 0
         const destination = cells[index + shift]
         if (!shift || !destination) return
         const a = this.slot(element)
@@ -476,20 +524,27 @@ class SortableEngine implements SortableEngineAPI {
       }
       const step = (gap: number) => extent + gap
       if (target === source) {
-        const all = source.getItemElements().map(element => ({ element }))
+        const all = source.getItemElements().map((element) => ({ element }))
         const size = step(gapAfter(all))
         others.forEach(({ element }, index) => {
           // `index` is the position among the other items; items between the
           // old and new index move one step toward the old slot.
-          const shift = session.oldIndex < session.newIndex
-            ? (index >= session.oldIndex && index < session.newIndex ? -1 : 0)
-            : (index >= session.newIndex && index < session.oldIndex ? 1 : 0)
-          if (shift) offsets.set(element, horizontal ? { x: shift * size, y: 0 } : { x: 0, y: shift * size })
+          const shift =
+            session.oldIndex < session.newIndex
+              ? index >= session.oldIndex && index < session.newIndex
+                ? -1
+                : 0
+              : index >= session.newIndex && index < session.oldIndex
+                ? 1
+                : 0
+          if (shift)
+            offsets.set(element, horizontal ? { x: shift * size, y: 0 } : { x: 0, y: shift * size })
         })
       } else {
         const size = step(gapAfter(others))
         others.forEach(({ element }, index) => {
-          if (index >= session.newIndex) offsets.set(element, horizontal ? { x: size, y: 0 } : { x: 0, y: size })
+          if (index >= session.newIndex)
+            offsets.set(element, horizontal ? { x: size, y: 0 } : { x: 0, y: size })
         })
       }
     }
@@ -516,7 +571,8 @@ class SortableEngine implements SortableEngineAPI {
       translate(element, null)
     }
     const { chosenClass, ghostClass, dragClass } = session.source.options
-    for (const name of [chosenClass, ghostClass, dragClass]) if (name) session.element.classList.remove(name)
+    for (const name of [chosenClass, ghostClass, dragClass])
+      if (name) session.element.classList.remove(name)
     this.session = null
   }
 
@@ -537,17 +593,25 @@ class SortableEngine implements SortableEngineAPI {
 
     const timestamp = Date.now()
     const oldIndex = source.options.items.indexOf(item)
-    const destination = target.options.items.filter(id => id !== item)
+    const destination = target.options.items.filter((id) => id !== item)
     newIndex = Math.max(0, Math.min(newIndex, destination.length))
     destination.splice(newIndex, 0, item)
 
     // Moving a node blurs it; give focus back so keyboard users keep their place.
-    const focused = document.activeElement instanceof HTMLElement && element.contains(document.activeElement)
-      ? document.activeElement
-      : null
+    const focused =
+      document.activeElement instanceof HTMLElement && element.contains(document.activeElement)
+        ? document.activeElement
+        : null
     // Place the element before the element of the next item (or after the previous one).
-    const next = destination.slice(newIndex + 1).map(id => target.getItemElement(id)).find(Boolean)
-    const previous = destination.slice(0, newIndex).reverse().map(id => target.getItemElement(id)).find(Boolean)
+    const next = destination
+      .slice(newIndex + 1)
+      .map((id) => target.getItemElement(id))
+      .find(Boolean)
+    const previous = destination
+      .slice(0, newIndex)
+      .reverse()
+      .map((id) => target.getItemElement(id))
+      .find(Boolean)
     if (next) next.before(element)
     else if (previous) previous.after(element)
     else target.container.appendChild(element)
@@ -556,7 +620,7 @@ class SortableEngine implements SortableEngineAPI {
     if (target === source) {
       source.options.items = destination
     } else {
-      source.options.items = source.options.items.filter(id => id !== item)
+      source.options.items = source.options.items.filter((id) => id !== item)
       target.options.items = destination
       // The draggable now belongs to the destination list.
       const draggable = source.owned.get(item)
@@ -566,10 +630,26 @@ class SortableEngine implements SortableEngineAPI {
         draggable.options.handle = target.options.handle
         draggable.options.data = { sortable: { containerId: target.id } }
       }
-      const removed = { type: 'sort:remove' as const, sortable: source, item, index: oldIndex, to: target, timestamp, originalEvent }
+      const removed = {
+        type: 'sort:remove' as const,
+        sortable: source,
+        item,
+        index: oldIndex,
+        to: target,
+        timestamp,
+        originalEvent,
+      }
       this.kernel.emit(removed)
       source.options.onRemove?.(removed)
-      const added = { type: 'sort:add' as const, sortable: target, item, index: newIndex, from: source, timestamp, originalEvent }
+      const added = {
+        type: 'sort:add' as const,
+        sortable: target,
+        item,
+        index: newIndex,
+        from: source,
+        timestamp,
+        originalEvent,
+      }
       this.kernel.emit(added)
       target.options.onAdd?.(added)
     }
@@ -583,7 +663,7 @@ class SortableEngine implements SortableEngineAPI {
       items: [...source.options.items],
       to: target,
       timestamp,
-      originalEvent
+      originalEvent,
     }
     this.kernel.emit(sortEnd)
     source.options.onSortEnd?.(sortEnd)
@@ -600,6 +680,6 @@ export const sortableEnginePlugin: Plugin & { api?: SortableEngineAPI } = {
   },
 
   uninstall() {
-    (this.api as SortableEngine | undefined)?.destroy()
-  }
+    ;(this.api as SortableEngine | undefined)?.destroy()
+  },
 }

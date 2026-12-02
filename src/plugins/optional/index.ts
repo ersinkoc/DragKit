@@ -4,7 +4,12 @@
  */
 
 export { keyboardSensor } from './keyboard-sensor'
-export type { KeyboardSensorOptions, KeyboardCodes, KeyboardSensorAPI, KeyboardAnnouncements } from './keyboard-sensor'
+export type {
+  KeyboardSensorOptions,
+  KeyboardCodes,
+  KeyboardSensorAPI,
+  KeyboardAnnouncements,
+} from './keyboard-sensor'
 
 export { autoScroll } from './auto-scroll'
 export type { AutoScrollOptions, AutoScrollAPI } from './auto-scroll'
@@ -18,7 +23,7 @@ export type {
   NestedSortableAPI,
   NestedSortableInstance,
   NestedItem,
-  NestChangeEvent
+  NestChangeEvent,
 } from './nested-sortable'
 
 export { snapGrid } from './snap-grid'

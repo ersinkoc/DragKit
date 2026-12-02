@@ -11,8 +11,8 @@ vi.mock('../../src/adapters/react/context', () => ({
     kernel: null,
     activeDraggableId: null,
     activeDroppableId: null,
-    isDragging: false
-  })
+    isDragging: false,
+  }),
 }))
 
 import { useDragKitContext } from '../../src/adapters/react/context'
@@ -31,11 +31,11 @@ describe('DragOverlay', () => {
   })
 
   it('should render nothing when not dragging', () => {
-    (useDragKitContext as any).mockReturnValue({
+    ;(useDragKitContext as any).mockReturnValue({
       kernel: null,
       activeDraggableId: null,
       activeDroppableId: null,
-      isDragging: false
+      isDragging: false,
     })
 
     const { container } = render(<DragOverlay>Dragged Item</DragOverlay>)
@@ -44,11 +44,11 @@ describe('DragOverlay', () => {
   })
 
   it('should render overlay when dragging', () => {
-    (useDragKitContext as any).mockReturnValue({
+    ;(useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
-      isDragging: true
+      isDragging: true,
     })
 
     render(<DragOverlay>Dragged Item</DragOverlay>)
@@ -58,11 +58,11 @@ describe('DragOverlay', () => {
   })
 
   it('should accept custom className', () => {
-    (useDragKitContext as any).mockReturnValue({
+    ;(useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
-      isDragging: true
+      isDragging: true,
     })
 
     render(<DragOverlay className="custom-overlay">Content</DragOverlay>)
@@ -72,11 +72,11 @@ describe('DragOverlay', () => {
   })
 
   it('should apply default transition style', () => {
-    (useDragKitContext as any).mockReturnValue({
+    ;(useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
-      isDragging: true
+      isDragging: true,
     })
 
     render(<DragOverlay>Content</DragOverlay>)
@@ -86,28 +86,24 @@ describe('DragOverlay', () => {
   })
 
   it('should use custom dropAnimation', () => {
-    (useDragKitContext as any).mockReturnValue({
+    ;(useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
-      isDragging: true
+      isDragging: true,
     })
 
-    render(
-      <DragOverlay dropAnimation={{ duration: 500, easing: 'ease-in' }}>
-        Content
-      </DragOverlay>
-    )
+    render(<DragOverlay dropAnimation={{ duration: 500, easing: 'ease-in' }}>Content</DragOverlay>)
 
     expect(screen.getByText('Content')).toBeDefined()
   })
 
   it('should render nothing when no children provided', () => {
-    (useDragKitContext as any).mockReturnValue({
+    ;(useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
-      isDragging: true
+      isDragging: true,
     })
 
     const { container } = render(<DragOverlay />)
@@ -116,11 +112,11 @@ describe('DragOverlay', () => {
   })
 
   it('should apply custom zIndex', () => {
-    (useDragKitContext as any).mockReturnValue({
+    ;(useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
-      isDragging: true
+      isDragging: true,
     })
 
     render(<DragOverlay zIndex={5000}>Content</DragOverlay>)
@@ -132,11 +128,11 @@ describe('DragOverlay', () => {
   })
 
   it('should apply custom style', () => {
-    (useDragKitContext as any).mockReturnValue({
+    ;(useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
-      isDragging: true
+      isDragging: true,
     })
 
     render(<DragOverlay style={{ opacity: '0.5' }}>Content</DragOverlay>)
@@ -147,11 +143,11 @@ describe('DragOverlay', () => {
   })
 
   it('should have correct accessibility attributes', () => {
-    (useDragKitContext as any).mockReturnValue({
+    ;(useDragKitContext as any).mockReturnValue({
       kernel: { on: vi.fn().mockReturnValue(() => {}) },
       activeDraggableId: 'drag-1',
       activeDroppableId: null,
-      isDragging: true
+      isDragging: true,
     })
 
     render(<DragOverlay>Content</DragOverlay>)
@@ -169,14 +165,14 @@ describe('DragOverlay', () => {
         on: vi.fn((event: string, handler: (e: any) => void) => {
           eventHandlers[event] = handler
           return () => {}
-        })
+        }),
       }
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: mockKernel,
         activeDraggableId: 'drag-1',
         activeDroppableId: null,
-        isDragging: true
+        isDragging: true,
       })
 
       render(<DragOverlay>Content</DragOverlay>)
@@ -188,9 +184,9 @@ describe('DragOverlay', () => {
       if (eventHandlers['drag:start']) {
         eventHandlers['drag:start']({
           draggable: {
-            element: document.createElement('div')
+            element: document.createElement('div'),
           },
-          position: { x: 100, y: 200 }
+          position: { x: 100, y: 200 },
         })
       }
 
@@ -204,14 +200,14 @@ describe('DragOverlay', () => {
         on: vi.fn((event: string, handler: (e: any) => void) => {
           eventHandlers[event] = handler
           return () => {}
-        })
+        }),
       }
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: mockKernel,
         activeDraggableId: 'drag-1',
         activeDroppableId: null,
-        isDragging: true
+        isDragging: true,
       })
 
       render(<DragOverlay>Content</DragOverlay>)
@@ -223,7 +219,7 @@ describe('DragOverlay', () => {
       if (eventHandlers['drag:move']) {
         eventHandlers['drag:move']({
           position: { x: 150, y: 250 },
-          delta: { x: 50, y: 50 }
+          delta: { x: 50, y: 50 },
         })
       }
 
@@ -238,21 +234,17 @@ describe('DragOverlay', () => {
         on: vi.fn((event: string, handler: (e: any) => void) => {
           eventHandlers[event] = handler
           return () => {}
-        })
+        }),
       }
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: mockKernel,
         activeDraggableId: 'drag-1',
         activeDroppableId: null,
-        isDragging: true
+        isDragging: true,
       })
 
-      render(
-        <DragOverlay dropAnimation={{ duration: 250, easing: 'ease' }}>
-          Content
-        </DragOverlay>
-      )
+      render(<DragOverlay dropAnimation={{ duration: 250, easing: 'ease' }}>Content</DragOverlay>)
 
       // Verify drag:end handler is registered
       expect(mockKernel.on).toHaveBeenCalledWith('drag:end', expect.any(Function))
@@ -274,21 +266,17 @@ describe('DragOverlay', () => {
         on: vi.fn((event: string, handler: (e: any) => void) => {
           eventHandlers[event] = handler
           return () => {}
-        })
+        }),
       }
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: mockKernel,
         activeDraggableId: 'drag-1',
         activeDroppableId: null,
-        isDragging: true
+        isDragging: true,
       })
 
-      render(
-        <DragOverlay dropAnimation={null}>
-          Content
-        </DragOverlay>
-      )
+      render(<DragOverlay dropAnimation={null}>Content</DragOverlay>)
 
       // Call the handler
       if (eventHandlers['drag:end']) {
@@ -305,14 +293,14 @@ describe('DragOverlay', () => {
         on: vi.fn((event: string, handler: (e: any) => void) => {
           eventHandlers[event] = handler
           return () => {}
-        })
+        }),
       }
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: mockKernel,
         activeDraggableId: 'drag-1',
         activeDroppableId: null,
-        isDragging: true
+        isDragging: true,
       })
 
       render(<DragOverlay>Content</DragOverlay>)
@@ -333,7 +321,7 @@ describe('DragOverlay', () => {
         start: vi.fn(),
         move: vi.fn(),
         end: vi.fn(),
-        cancel: vi.fn()
+        cancel: vi.fn(),
       }
       const mockKernel = {
         on: vi.fn((event: string) => {
@@ -342,14 +330,14 @@ describe('DragOverlay', () => {
           if (event === 'drag:end') return unsubFns.end
           if (event === 'drag:cancel') return unsubFns.cancel
           return () => {}
-        })
+        }),
       }
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: mockKernel,
         activeDraggableId: 'drag-1',
         activeDroppableId: null,
-        isDragging: true
+        isDragging: true,
       })
 
       const { unmount } = render(<DragOverlay>Content</DragOverlay>)
@@ -369,14 +357,14 @@ describe('DragOverlay', () => {
         on: vi.fn((event: string, handler: (e: any) => void) => {
           eventHandlers[event] = handler
           return () => {}
-        })
+        }),
       }
 
       ;(useDragKitContext as any).mockReturnValue({
         kernel: mockKernel,
         activeDraggableId: 'drag-1',
         activeDroppableId: null,
-        isDragging: true
+        isDragging: true,
       })
 
       render(<DragOverlay adjustScale={true}>Content</DragOverlay>)
@@ -384,13 +372,13 @@ describe('DragOverlay', () => {
       // Simulate drag:start with element
       const mockElement = document.createElement('div')
       Object.defineProperty(mockElement, 'getBoundingClientRect', {
-        value: () => ({ width: 100, height: 50 })
+        value: () => ({ width: 100, height: 50 }),
       })
 
       if (eventHandlers['drag:start']) {
         eventHandlers['drag:start']({
           draggable: { element: mockElement },
-          position: { x: 100, y: 200 }
+          position: { x: 100, y: 200 },
         })
       }
 

@@ -59,7 +59,7 @@ export function getRelativePosition(element: HTMLElement, relativeTo: HTMLElemen
 
   return {
     x: elementRect.left - relativeRect.left,
-    y: elementRect.top - relativeRect.top
+    y: elementRect.top - relativeRect.top,
   }
 }
 
@@ -80,10 +80,10 @@ export function cloneElement(element: HTMLElement): HTMLElement {
     'font',
     'color',
     'background',
-    'box-shadow'
+    'box-shadow',
   ]
 
-  stylesToCopy.forEach(prop => {
+  stylesToCopy.forEach((prop) => {
     clone.style[prop as unknown as number] = computedStyle.getPropertyValue(prop)
   })
 
@@ -114,7 +114,7 @@ export function getElementByDataAttribute(
 export function hasScrollbar(element: HTMLElement): { vertical: boolean; horizontal: boolean } {
   return {
     vertical: element.scrollHeight > element.clientHeight,
-    horizontal: element.scrollWidth > element.clientWidth
+    horizontal: element.scrollWidth > element.clientWidth,
   }
 }
 
@@ -124,6 +124,6 @@ export function hasScrollbar(element: HTMLElement): { vertical: boolean; horizon
 export function getViewportSize(): { width: number; height: number } {
   return {
     width: window.innerWidth || document.documentElement.clientWidth,
-    height: window.innerHeight || document.documentElement.clientHeight
+    height: window.innerHeight || document.documentElement.clientHeight,
   }
 }

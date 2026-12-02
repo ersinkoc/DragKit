@@ -15,7 +15,7 @@ export interface DragKitContextValue {
 export const DragKitContext = createContext<DragKitContextValue>({
   kernel: null,
   activeDraggableId: null,
-  activeDroppableId: null
+  activeDroppableId: null,
 })
 
 export function useDragKitContext(): DragKitContextValue {

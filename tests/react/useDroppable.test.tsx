@@ -21,10 +21,9 @@ function createWrapper() {
 describe('useDroppable', () => {
   describe('basic functionality', () => {
     it('should return setNodeRef function', async () => {
-      const { result } = renderHook(
-        () => useDroppable({ id: 'test-drop' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDroppable({ id: 'test-drop' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.setNodeRef).toBeDefined()
@@ -33,10 +32,9 @@ describe('useDroppable', () => {
     })
 
     it('should return isOver as false initially', async () => {
-      const { result } = renderHook(
-        () => useDroppable({ id: 'test-drop' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDroppable({ id: 'test-drop' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.isOver).toBe(false)
@@ -44,10 +42,9 @@ describe('useDroppable', () => {
     })
 
     it('should return isActive as false initially', async () => {
-      const { result } = renderHook(
-        () => useDroppable({ id: 'test-drop' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDroppable({ id: 'test-drop' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.isActive).toBe(false)
@@ -57,25 +54,23 @@ describe('useDroppable', () => {
 
   describe('attributes', () => {
     it('should return correct data attributes', async () => {
-      const { result } = renderHook(
-        () => useDroppable({ id: 'attr-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDroppable({ id: 'attr-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.attributes).toMatchObject({
           'data-droppable-id': 'attr-test',
           'data-droppable-disabled': false,
-          'aria-dropeffect': 'move'
+          'aria-dropeffect': 'move',
         })
       })
     })
 
     it('should set aria-dropeffect to none when disabled', async () => {
-      const { result } = renderHook(
-        () => useDroppable({ id: 'disabled-test', disabled: true }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDroppable({ id: 'disabled-test', disabled: true }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.attributes['data-droppable-disabled']).toBe(true)
@@ -86,10 +81,9 @@ describe('useDroppable', () => {
 
   describe('node registration', () => {
     it('should register element with kernel when setNodeRef is called', async () => {
-      const { result } = renderHook(
-        () => useDroppable({ id: 'register-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDroppable({ id: 'register-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.setNodeRef).toBeDefined()
@@ -106,10 +100,9 @@ describe('useDroppable', () => {
     })
 
     it('should unregister element when setNodeRef is called with null', async () => {
-      const { result } = renderHook(
-        () => useDroppable({ id: 'unregister-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDroppable({ id: 'unregister-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.setNodeRef).toBeDefined()
@@ -135,10 +128,11 @@ describe('useDroppable', () => {
   describe('options', () => {
     it('should accept custom data', async () => {
       const { result } = renderHook(
-        () => useDroppable({
-          id: 'data-test',
-          data: { zone: 'trash' }
-        }),
+        () =>
+          useDroppable({
+            id: 'data-test',
+            data: { zone: 'trash' },
+          }),
         { wrapper: createWrapper() }
       )
 
@@ -149,10 +143,11 @@ describe('useDroppable', () => {
 
     it('should accept string type filter', async () => {
       const { result } = renderHook(
-        () => useDroppable({
-          id: 'accept-test',
-          accept: 'card'
-        }),
+        () =>
+          useDroppable({
+            id: 'accept-test',
+            accept: 'card',
+          }),
         { wrapper: createWrapper() }
       )
 
@@ -163,10 +158,11 @@ describe('useDroppable', () => {
 
     it('should accept array type filter', async () => {
       const { result } = renderHook(
-        () => useDroppable({
-          id: 'accept-array-test',
-          accept: ['card', 'file']
-        }),
+        () =>
+          useDroppable({
+            id: 'accept-array-test',
+            accept: ['card', 'file'],
+          }),
         { wrapper: createWrapper() }
       )
 
@@ -177,10 +173,11 @@ describe('useDroppable', () => {
 
     it('should accept function type filter', async () => {
       const { result } = renderHook(
-        () => useDroppable({
-          id: 'accept-fn-test',
-          accept: (draggable) => draggable.data.type === 'special'
-        }),
+        () =>
+          useDroppable({
+            id: 'accept-fn-test',
+            accept: (draggable) => draggable.data.type === 'special',
+          }),
         { wrapper: createWrapper() }
       )
 
@@ -218,10 +215,9 @@ describe('useDroppable', () => {
 
     it('should enable instance when disabled prop changes to false', async () => {
       let disabled = true
-      const { result, rerender } = renderHook(
-        () => useDroppable({ id: 'enable-test', disabled }),
-        { wrapper: createWrapper() }
-      )
+      const { result, rerender } = renderHook(() => useDroppable({ id: 'enable-test', disabled }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.setNodeRef).toBeDefined()
@@ -244,10 +240,9 @@ describe('useDroppable', () => {
 
   describe('cleanup on unmount', () => {
     it('should destroy instance on unmount', async () => {
-      const { result, unmount } = renderHook(
-        () => useDroppable({ id: 'cleanup-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result, unmount } = renderHook(() => useDroppable({ id: 'cleanup-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.setNodeRef).toBeDefined()
@@ -270,10 +265,9 @@ describe('useDroppable', () => {
 
   describe('re-registration on node change', () => {
     it('should re-register when node changes', async () => {
-      const { result } = renderHook(
-        () => useDroppable({ id: 're-register-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDroppable({ id: 're-register-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.setNodeRef).toBeDefined()
@@ -301,10 +295,9 @@ describe('useDroppable', () => {
 
   describe('isOver state tracking', () => {
     it('should update isOver when activeDroppableId from context matches', async () => {
-      const { result } = renderHook(
-        () => useDroppable({ id: 'over-state-test' }),
-        { wrapper: createWrapper() }
-      )
+      const { result } = renderHook(() => useDroppable({ id: 'over-state-test' }), {
+        wrapper: createWrapper(),
+      })
 
       await waitFor(() => {
         expect(result.current.isOver).toBe(false)

@@ -28,7 +28,7 @@ describe('Drag Devtools Plugin', () => {
       getId: vi.fn().mockReturnValue('drag-1'),
       getElement: vi.fn().mockReturnValue(document.createElement('div')),
       setTransform: vi.fn(),
-      resetTransform: vi.fn()
+      resetTransform: vi.fn(),
     }
 
     const mockDroppable: DroppableInstance = {
@@ -39,13 +39,15 @@ describe('Drag Devtools Plugin', () => {
       isOver: vi.fn().mockReturnValue(false),
       isDisabled: vi.fn().mockReturnValue(false),
       canAccept: vi.fn().mockReturnValue(true),
-      getRect: vi.fn().mockReturnValue({ left: 0, top: 0, right: 200, bottom: 200, width: 200, height: 200 }),
+      getRect: vi
+        .fn()
+        .mockReturnValue({ left: 0, top: 0, right: 200, bottom: 200, width: 200, height: 200 }),
       enable: vi.fn(),
       disable: vi.fn(),
       destroy: vi.fn(),
       getId: vi.fn().mockReturnValue('drop-1'),
       getElement: vi.fn().mockReturnValue(document.createElement('div')),
-      setOver: vi.fn()
+      setOver: vi.fn(),
     }
 
     const draggables = new Map([['drag-1', mockDraggable]])
@@ -55,12 +57,14 @@ describe('Drag Devtools Plugin', () => {
       emit: vi.fn(),
       on: vi.fn().mockImplementation((event: string, handler: (e: any) => void) => {
         eventHandlers[event] = handler
-        return () => { delete eventHandlers[event] }
+        return () => {
+          delete eventHandlers[event]
+        }
       }),
       getDraggables: vi.fn().mockReturnValue(draggables),
       getDroppables: vi.fn().mockReturnValue(droppables),
       isDragging: vi.fn().mockReturnValue(false),
-      getActiveDraggable: vi.fn().mockReturnValue(null)
+      getActiveDraggable: vi.fn().mockReturnValue(null),
     } as unknown as Kernel
 
     plugin = dragDevtools()
@@ -69,7 +73,7 @@ describe('Drag Devtools Plugin', () => {
   afterEach(() => {
     void plugin.uninstall()
     // Clean up any panel elements
-    document.querySelectorAll('[data-devtools-panel]').forEach(el => el.remove())
+    document.querySelectorAll('[data-devtools-panel]').forEach((el) => el.remove())
   })
 
   describe('plugin metadata', () => {
@@ -128,7 +132,10 @@ describe('Drag Devtools Plugin', () => {
     it('should clear event log', () => {
       // Trigger some events first
       if (eventHandlers['drag:start']) {
-        eventHandlers['drag:start']({ type: 'drag:start', draggable: mockKernel.getDraggables().get('drag-1') })
+        eventHandlers['drag:start']({
+          type: 'drag:start',
+          draggable: mockKernel.getDraggables().get('drag-1'),
+        })
       }
 
       plugin.api!.clearLog()
@@ -152,7 +159,7 @@ describe('Drag Devtools Plugin', () => {
         eventHandlers['drag:start']({
           type: 'drag:start',
           draggable: mockKernel.getDraggables().get('drag-1'),
-          timestamp: Date.now()
+          timestamp: Date.now(),
         })
       }
 
@@ -168,12 +175,12 @@ describe('Drag Devtools Plugin', () => {
           draggable: mockKernel.getDraggables().get('drag-1'),
           droppable: null,
           dropped: false,
-          timestamp: Date.now()
+          timestamp: Date.now(),
         })
       }
 
       const log = plugin.api!.getEventLog()
-      expect(log.some(e => e.type === 'drag:end')).toBe(true)
+      expect(log.some((e) => e.type === 'drag:end')).toBe(true)
     })
   })
 
@@ -209,7 +216,7 @@ describe('Drag Devtools Plugin', () => {
             draggable: mockKernel.getDraggables().get('drag-1'),
             position: { x: i, y: i },
             delta: { x: 1, y: 1 },
-            timestamp: Date.now()
+            timestamp: Date.now(),
           })
         }
       }
@@ -227,12 +234,14 @@ describe('Drag Devtools Plugin', () => {
     })
 
     it('should toggle panel on Ctrl+Shift+D', () => {
-      document.dispatchEvent(new KeyboardEvent('keydown', {
-        key: 'D',
-        ctrlKey: true,
-        shiftKey: true,
-        bubbles: true
-      }))
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'D',
+          ctrlKey: true,
+          shiftKey: true,
+          bubbles: true,
+        })
+      )
 
       expect(plugin.api!.isVisible()).toBe(true)
     })
@@ -250,7 +259,7 @@ describe('Drag Devtools Plugin', () => {
           type: 'drag:start',
           draggable: mockKernel.getDraggables().get('drag-1'),
           position: { x: 100, y: 100 },
-          timestamp: Date.now()
+          timestamp: Date.now(),
         })
       }
 
@@ -260,7 +269,7 @@ describe('Drag Devtools Plugin', () => {
           draggable: mockKernel.getDraggables().get('drag-1'),
           position: { x: 150, y: 150 },
           delta: { x: 50, y: 50 },
-          timestamp: Date.now()
+          timestamp: Date.now(),
         })
       }
 
@@ -271,7 +280,7 @@ describe('Drag Devtools Plugin', () => {
           droppable: mockKernel.getDroppables().get('drop-1'),
           dropped: true,
           position: { x: 200, y: 200 },
-          timestamp: Date.now()
+          timestamp: Date.now(),
         })
       }
 
@@ -296,10 +305,10 @@ describe('Drag Devtools Plugin', () => {
         'drag:cancel',
         'drop:enter',
         'drop:leave',
-        'drop:drop'
+        'drop:drop',
       ]
 
-      eventTypes.forEach(type => {
+      eventTypes.forEach((type) => {
         if (eventHandlers[type]) {
           eventHandlers[type]({
             type,
@@ -308,7 +317,7 @@ describe('Drag Devtools Plugin', () => {
             position: { x: 100, y: 100 },
             delta: { x: 10, y: 10 },
             dropped: type === 'drop:drop',
-            timestamp: Date.now()
+            timestamp: Date.now(),
           })
         }
       })
@@ -319,7 +328,7 @@ describe('Drag Devtools Plugin', () => {
       expect(log.length).toBe(7)
 
       // Verify all event types are logged
-      const types = log.map(e => e.type)
+      const types = log.map((e) => e.type)
       expect(types).toContain('drag:start')
       expect(types).toContain('drag:move')
       expect(types).toContain('drag:end')
@@ -334,7 +343,7 @@ describe('Drag Devtools Plugin', () => {
       if (eventHandlers['drag:start']) {
         eventHandlers['drag:start']({
           type: 'unknown:event',
-          timestamp: Date.now()
+          timestamp: Date.now(),
         })
       }
 
@@ -367,7 +376,7 @@ describe('Drag Devtools Plugin', () => {
           type: 'drag:start',
           draggable: mockKernel.getDraggables().get('drag-1'),
           position: { x: 100, y: 100 },
-          timestamp: Date.now()
+          timestamp: Date.now(),
         })
       }
 
@@ -439,7 +448,7 @@ describe('Drag Devtools Plugin', () => {
           position: { x: 100, y: 100 },
           delta: { x: 50, y: 50 },
           dropped: true,
-          timestamp: Date.now()
+          timestamp: Date.now(),
         })
       }
 

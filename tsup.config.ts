@@ -4,7 +4,7 @@ import { version } from './package.json'
 // Single config - builds sequentially to avoid race conditions
 export default defineConfig({
   entry: {
-    'index': 'src/index.ts',
+    index: 'src/index.ts',
     'plugins/index': 'src/plugins/index.ts',
     'react/index': 'src/adapters/react/index.ts',
     'vue/index': 'src/adapters/vue/index.ts',
@@ -24,7 +24,7 @@ export default defineConfig({
   esbuildOptions(options) {
     options.jsx = 'automatic'
     options.banner = {
-      js: `/**\n * @oxog/dragkit v${version}\n * Zero-dependency drag & drop toolkit\n * MIT License\n */`
+      js: `/**\n * @oxog/dragkit v${version}\n * Zero-dependency drag & drop toolkit\n * MIT License\n */`,
     }
-  }
+  },
 })

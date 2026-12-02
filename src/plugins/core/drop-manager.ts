@@ -9,7 +9,7 @@ import type {
   DroppableOptions,
   DroppableInstance,
   DraggableInstance,
-  DropData
+  DropData,
 } from '../../types'
 
 class DroppableInstanceImpl implements DroppableInstance {
@@ -157,13 +157,13 @@ class DropManager implements DropManagerAPI {
   }
 
   getAccepting(draggable: DraggableInstance): DroppableInstance[] {
-    return Array.from(this.droppables.values()).filter(droppable =>
+    return Array.from(this.droppables.values()).filter((droppable) =>
       droppable.canAccept(draggable)
     )
   }
 
   getActive(): DroppableInstance | null {
-    return this.activeId ? this.droppables.get(this.activeId) ?? null : null
+    return this.activeId ? (this.droppables.get(this.activeId) ?? null) : null
   }
 
   setActive(id: string | null): void {
@@ -182,24 +182,28 @@ export const dropManagerPlugin: Plugin & { api?: DropManagerAPI } = {
     let highlighted: DroppableInstance[] = []
 
     // activeClass marks every zone that accepts the item being dragged.
-    kernel.on('drag:start', event => {
-      highlighted = manager.getAccepting(event.draggable).filter(droppable => droppable.options.activeClass)
-      for (const droppable of highlighted) droppable.element.classList.add(droppable.options.activeClass!)
+    kernel.on('drag:start', (event) => {
+      highlighted = manager
+        .getAccepting(event.draggable)
+        .filter((droppable) => droppable.options.activeClass)
+      for (const droppable of highlighted)
+        droppable.element.classList.add(droppable.options.activeClass!)
     })
     const clear = () => {
       for (const droppable of highlighted) {
-        if (droppable.options.activeClass) droppable.element.classList.remove(droppable.options.activeClass)
+        if (droppable.options.activeClass)
+          droppable.element.classList.remove(droppable.options.activeClass)
       }
       highlighted = []
     }
     kernel.on('drag:end', clear)
     kernel.on('drag:cancel', clear)
-    kernel.on('drag:over', event => manager.setActive(event.droppable?.id ?? null))
+    kernel.on('drag:over', (event) => manager.setActive(event.droppable?.id ?? null))
     kernel.on('drag:end', () => manager.setActive(null))
     kernel.on('drag:cancel', () => manager.setActive(null))
   },
 
   uninstall() {
     for (const droppable of this.api?.getAll().values() ?? []) droppable.destroy()
-  }
+  },
 }

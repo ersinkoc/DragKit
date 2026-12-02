@@ -21,7 +21,7 @@ const files = [
   { name: 'Plugins', path: join(rootDir, 'dist/plugins/index.js'), limit: 15 * 1024 },
   { name: 'React Adapter', path: join(rootDir, 'dist/react/index.js'), limit: 14 * 1024 },
   { name: 'Vue Adapter', path: join(rootDir, 'dist/vue/index.js'), limit: 11 * 1024 },
-  { name: 'Svelte Adapter', path: join(rootDir, 'dist/svelte/index.js'), limit: 11 * 1024 }
+  { name: 'Svelte Adapter', path: join(rootDir, 'dist/svelte/index.js'), limit: 11 * 1024 },
 ]
 
 const staticImport = /(?:from|import)\s*["'](\.{1,2}\/[^"']+)["']/g
@@ -62,7 +62,7 @@ for (const { name, path, limit } of files) {
     console.log(`❌ ${name.padEnd(20)} cannot read ${path}: ${error.message}`)
     continue
   }
-  const size = gzipSync(Buffer.concat(paths.map(file => readFileSync(file)))).length
+  const size = gzipSync(Buffer.concat(paths.map((file) => readFileSync(file)))).length
   const sizeKB = (size / 1024).toFixed(2)
   const limitKB = (limit / 1024).toFixed(0)
   const percentage = ((size / limit) * 100).toFixed(1)
@@ -75,8 +75,12 @@ for (const { name, path, limit } of files) {
     `${status} ${name.padEnd(20)} ${color}${sizeKB.padStart(8)} KB${reset} / ${limitKB} KB (${percentage}%)`
   )
   for (const lazy of lazyChunks(paths)) {
-    const lazySize = gzipSync(Buffer.concat([...graph(lazy)].map(file => readFileSync(file)))).length
-    console.log(`   + on demand ${lazy.slice(rootDir.length + 1).padEnd(32)} ${(lazySize / 1024).toFixed(2)} KB`)
+    const lazySize = gzipSync(
+      Buffer.concat([...graph(lazy)].map((file) => readFileSync(file)))
+    ).length
+    console.log(
+      `   + on demand ${lazy.slice(rootDir.length + 1).padEnd(32)} ${(lazySize / 1024).toFixed(2)} KB`
+    )
   }
 
   if (size > limit) {

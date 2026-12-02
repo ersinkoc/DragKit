@@ -44,7 +44,7 @@ describe('click after drag', () => {
     pointer('pointerdown', element, 10, 10)
     pointer('pointermove', document, 60, 10)
     pointer('pointerup', element, 60, 10)
-    await new Promise(resolve => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 0))
     element.click()
     expect(onClick).toHaveBeenCalledTimes(1)
   })

@@ -13,7 +13,8 @@ export function directionalTarget(
   let bestDistance = Infinity
   for (const target of droppables) {
     const element = target.element
-    if (!element.isConnected || draggable.element.contains(element) || !target.canAccept(draggable)) continue
+    if (!element.isConnected || draggable.element.contains(element) || !target.canAccept(draggable))
+      continue
     const bounds = sortableSlot(element, target.getRect())
     if (!bounds.width || !bounds.height) continue
     const visibility = element.ownerDocument.defaultView?.getComputedStyle(element).visibility

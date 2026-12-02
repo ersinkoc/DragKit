@@ -37,7 +37,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
     'data-sortable-id': options.id,
     'aria-grabbed': isDragging.value ? 'true' : 'false',
     tabindex: '0',
-    role: 'listitem'
+    role: 'listitem',
   }))
 
   const listeners = computed(() => ({
@@ -72,7 +72,12 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
     }, 200)
   }
 
-  const instance = bindToKernel<{ element: HTMLElement; draggable: DraggableInstance; droppable: DroppableInstance; destroy(): void }>(
+  const instance = bindToKernel<{
+    element: HTMLElement
+    draggable: DraggableInstance
+    droppable: DroppableInstance
+    destroy(): void
+  }>(
     kernelRef,
     node,
     (kernel, element) => {
@@ -81,7 +86,7 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
         id: options.id,
         data,
         disabled: options.disabled,
-        handle: handleNode.value ?? undefined
+        handle: handleNode.value ?? undefined,
       })
       let droppable: DroppableInstance
       try {
@@ -98,44 +103,47 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
         destroy() {
           draggable.destroy()
           droppable.destroy()
-        }
+        },
       }
     },
-    kernel => [
-      kernel.on('drag:start', event => {
+    (kernel) => [
+      kernel.on('drag:start', (event) => {
         if (event.draggable.getId() === options.id) {
           stopSettle()
           isDragging.value = true
           isSorting.value = true
         }
       }),
-      kernel.on('drag:move', event => {
+      kernel.on('drag:move', (event) => {
         if (event.draggable.getId() === options.id) transform.value = event.draggable.getTransform()
       }),
-      kernel.on('drag:end', event => {
+      kernel.on('drag:end', (event) => {
         if (event.draggable.getId() === options.id) finish()
       }),
-      kernel.on('drag:cancel', event => {
+      kernel.on('drag:cancel', (event) => {
         if (event.draggable.getId() === options.id) finish()
       }),
       kernel.on('sort:end', updateIndex),
-      stopSettle
+      stopSettle,
     ]
   )
 
   // Watch for disabled changes
-  watch(() => options.disabled, (newDisabled: boolean | undefined) => {
-    isDisabled.value = newDisabled ?? false
-    const current = instance.value
-    if (!current) return
-    if (newDisabled) {
-      current.draggable.disable()
-      current.droppable.disable()
-    } else {
-      current.draggable.enable()
-      current.droppable.enable()
+  watch(
+    () => options.disabled,
+    (newDisabled: boolean | undefined) => {
+      isDisabled.value = newDisabled ?? false
+      const current = instance.value
+      if (!current) return
+      if (newDisabled) {
+        current.draggable.disable()
+        current.droppable.disable()
+      } else {
+        current.draggable.enable()
+        current.droppable.enable()
+      }
     }
-  })
+  )
 
   return {
     setNodeRef,
@@ -148,6 +156,6 @@ export function useSortable(options: UseSortableOptions): UseSortableReturn {
     node,
     index,
     isSorting,
-    transition
+    transition,
   }
 }

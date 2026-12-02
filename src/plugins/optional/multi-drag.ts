@@ -63,7 +63,7 @@ class MultiDragImpl implements MultiDragAPI {
         const activeTransform = activeDraggable.getTransform()
 
         if (activeTransform) {
-          this.originalDraggables.forEach(draggable => {
+          this.originalDraggables.forEach((draggable) => {
             if (draggable.getId() !== activeDraggable.getId()) {
               draggable.setTransform(activeTransform)
             }
@@ -73,7 +73,7 @@ class MultiDragImpl implements MultiDragAPI {
     })
 
     const reset = (event: { draggable: DraggableInstance }) => {
-      this.originalDraggables.forEach(draggable => {
+      this.originalDraggables.forEach((draggable) => {
         if (draggable !== event.draggable) draggable.resetTransform()
       })
       this.originalDraggables = []
@@ -87,7 +87,7 @@ class MultiDragImpl implements MultiDragAPI {
   detach(): void {
     document.removeEventListener('click', this.handleClick)
     document.removeEventListener('keydown', this.handleKeyDown)
-    this.unsubscribers.forEach(unsub => unsub())
+    this.unsubscribers.forEach((unsub) => unsub())
     this.unsubscribers = []
     this.clearSelection()
   }
@@ -121,7 +121,7 @@ class MultiDragImpl implements MultiDragAPI {
     const draggables = this.kernel.getDraggables()
     const ids = Array.from(draggables.keys()).slice(0, this.maxSelections)
 
-    ids.forEach(id => {
+    ids.forEach((id) => {
       this.selected.add(id)
       this.updateElementClass(id, true)
     })
@@ -132,7 +132,7 @@ class MultiDragImpl implements MultiDragAPI {
   clearSelection(): void {
     const previousSelection = [...this.selected]
 
-    this.selected.forEach(id => {
+    this.selected.forEach((id) => {
       this.updateElementClass(id, false)
     })
     this.selected.clear()
@@ -153,7 +153,7 @@ class MultiDragImpl implements MultiDragAPI {
   private getSelectedDraggables(): DraggableInstance[] {
     const draggables: DraggableInstance[] = []
 
-    this.selected.forEach(id => {
+    this.selected.forEach((id) => {
       const draggable = this.kernel.getDraggable(id)
       if (draggable) {
         draggables.push(draggable)
@@ -247,7 +247,7 @@ export function multiDrag(options: MultiDragOptions = {}): Plugin & { api?: Mult
         instance.detach()
         instance = null
       }
-    }
+    },
   }
 }
 
