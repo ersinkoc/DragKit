@@ -48,7 +48,7 @@ export function Playground() {
   // The examples import the published package from npm.
   const customSetup = {
     dependencies: {
-      '@oxog/dragkit': '^1.3.0',
+      '@oxog/dragkit': '^1.4.1',
     },
   }
 
