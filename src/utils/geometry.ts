@@ -83,6 +83,14 @@ export function getCorners(rect: DOMRect): Position[] {
   ]
 }
 
+/** The layout box of an element without the inline translate DragKit applied to it. */
+export function slotOf(element: HTMLElement): DOMRect {
+  const rect = element.getBoundingClientRect()
+  const match = /translate(?:3d)?\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(element.style.transform)
+  if (!match) return rect
+  return new DOMRect(rect.left - Number(match[1]), rect.top - Number(match[2]), rect.width, rect.height)
+}
+
 /** Grid preview translations do not move the underlying drop slot. */
 export function sortableSlot(element: HTMLElement, rect = element.getBoundingClientRect()): DOMRect {
   let { x, y } = rect

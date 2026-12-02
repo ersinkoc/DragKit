@@ -5,7 +5,7 @@
 
 import type { Plugin, Kernel, Position, DraggableInstance, DroppableInstance } from '../../types'
 import { changeDropTarget } from './drop-target'
-import { clampDelta, resolveBounds } from '../../utils/geometry'
+import { clampDelta, resolveBounds, slotOf } from '../../utils/geometry'
 
 export const pointerSensorPlugin: Plugin & { sensor?: PointerSensor } = {
   name: 'pointer-sensor',
@@ -32,10 +32,13 @@ interface Gesture {
   transform: string
   active: boolean
   moved: boolean
-  rect: DOMRect | null
-  bounds: DOMRect | null
   timer: ReturnType<typeof setTimeout> | null
+  /** pointerdown, then the latest pointermove (replayed when the page scrolls under a still pointer). */
   event: PointerEvent
+  /** Untransformed box of the element when the drag started. */
+  origin: DOMRect | null
+  /** How far scrolling has moved the element since the drag started. */
+  scroll: Position
 }
 
 class PointerSensor {
@@ -85,10 +88,10 @@ class PointerSensor {
       transform: element.style.transform,
       active: false,
       moved: false,
-      rect: null,
-      bounds: null,
       timer: null,
-      event
+      event,
+      origin: null,
+      scroll: { x: 0, y: 0 }
     }
     this.listeners = new AbortController()
     const { signal } = this.listeners
@@ -97,6 +100,8 @@ class PointerSensor {
     document.addEventListener('pointercancel', this.update, { signal })
     document.addEventListener('keydown', this.keydown, { signal })
     window.addEventListener('blur', this.blur, { signal })
+    // Scroll events do not bubble: capture them from every scroll container.
+    document.addEventListener('scroll', this.scrolled, { signal, capture: true })
 
     if (delay > 0) {
       this.gesture.timer = setTimeout(() => this.activate(), delay)
@@ -116,11 +121,7 @@ class PointerSensor {
     }
     gesture.active = true
     const { draggable, start, event } = gesture
-    const bounds = draggable.options.bounds
-    if (bounds) {
-      gesture.rect = draggable.element.getBoundingClientRect()
-      gesture.bounds = resolveBounds(bounds, draggable.element)
-    }
+    gesture.origin = slotOf(draggable.element)
     const dragStart = { type: 'drag:start' as const, draggable, position: start, timestamp: Date.now(), originalEvent: event }
     this.kernel.emit(dragStart)
     draggable.options.onDragStart?.(dragStart)
@@ -136,14 +137,27 @@ class PointerSensor {
     this.cancel('blur', null)
   }
 
-  private update = (originalEvent: PointerEvent): void => {
+  /** A container scrolled under the pointer: move the element along and re-evaluate the drop target. */
+  private scrolled = (): void => {
+    const gesture = this.gesture
+    // `origin` is set once the drag is active.
+    if (!gesture?.origin) return
+    const now = slotOf(gesture.draggable.element)
+    const scroll = { x: gesture.origin.left - now.left, y: gesture.origin.top - now.top }
+    if (scroll.x === gesture.scroll.x && scroll.y === gesture.scroll.y) return
+    gesture.scroll = scroll
+    this.update(gesture.event, true)
+  }
+
+  /** Pointer input; `replay` re-applies the last pointer position after a scroll. */
+  private update = (originalEvent: PointerEvent, replay = false): void => {
     const gesture = this.gesture
     if (!gesture || gesture.pointerId !== originalEvent.pointerId) return
     if (originalEvent.type === 'pointercancel') {
       this.cancel('programmatic', originalEvent)
       return
     }
-    const { draggable, start } = gesture
+    const { draggable, start, scroll } = gesture
     const position = { x: originalEvent.clientX, y: originalEvent.clientY }
 
     if (!gesture.active) {
@@ -166,17 +180,20 @@ class PointerSensor {
     const base = { draggable, position, timestamp, originalEvent }
     const axis = draggable.options.axis
     let delta = {
-      x: axis === 'y' ? 0 : position.x - start.x,
-      y: axis === 'x' ? 0 : position.y - start.y
+      x: axis === 'y' ? 0 : position.x - start.x + scroll.x,
+      y: axis === 'x' ? 0 : position.y - start.y + scroll.y
     }
-    if (gesture.rect && gesture.bounds) delta = clampDelta(delta, gesture.rect, gesture.bounds)
+    // Measured now, not at drag start: the page, the list or the bounds may have scrolled.
+    const box = draggable.options.bounds && resolveBounds(draggable.options.bounds, draggable.element)
+    if (box) delta = clampDelta(delta, slotOf(draggable.element), box)
     if (delta.x !== 0 || delta.y !== 0) gesture.moved = true
     draggable.setTransform(delta)
-    const droppable = position.x === start.x && position.y === start.y
+    const droppable = position.x === start.x && position.y === start.y && !scroll.x && !scroll.y
       ? null
       : this.kernel.detectCollision(draggable, position)
-    if (originalEvent.type === 'pointermove') {
-      const move = { ...base, type: 'drag:move' as const, delta }
+    if (replay || originalEvent.type === 'pointermove') {
+      gesture.event = originalEvent
+      const move = { ...base, type: 'drag:move' as const, delta, scroll }
       this.kernel.emit(move)
       draggable.options.onDragMove?.(move)
       changeDropTarget(this.kernel, base, this.over, droppable)

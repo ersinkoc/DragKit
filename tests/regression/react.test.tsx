@@ -88,6 +88,36 @@ describe('React adapter', () => {
     act(() => { pointer('pointerup', document, 100, 50) })
   })
 
+  it('keeps DragOverlay under a still pointer while the page scrolls', async () => {
+    kernel = null
+    render(
+      <DragProvider>
+        <CaptureKernel />
+        <Card />
+        <DragOverlay dropAnimation={null}><span>preview</span></DragOverlay>
+      </DragProvider>
+    )
+    await ready()
+    const card = screen.getByTestId('card')
+    let scrollY = 0
+    const painted = layout(card, { left: 30, top: 40, width: 100, height: 40 }).getBoundingClientRect
+    card.getBoundingClientRect = () => {
+      const rect = painted()
+      return new DOMRect(rect.left, rect.top - scrollY, rect.width, rect.height)
+    }
+    act(() => { pointer('pointerdown', card, 50, 50) })
+    act(() => { pointer('pointermove', document, 100, 50) })
+    act(() => {
+      scrollY = 200
+      document.dispatchEvent(new Event('scroll'))
+    })
+    const overlay = screen.getByText('preview').parentElement as HTMLElement
+    expect(overlay.style.transform).toBe('translate3d(80px, 40px, 0)')
+    // The card itself follows the scroll so it stays under the pointer.
+    expect(card.getBoundingClientRect().top).toBe(40)
+    act(() => { pointer('pointerup', document, 100, 50) })
+  })
+
   it('does not let the previous drop animation wipe the next drag', async () => {
     kernel = null
     render(

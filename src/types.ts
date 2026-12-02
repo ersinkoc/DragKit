@@ -269,7 +269,13 @@ export interface DragMoveEvent extends BaseDragEvent {
   type: 'drag:move'
   draggable: DraggableInstance
   position: Position
+  /** Translation that keeps the element under the pointer (includes `scroll`). */
   delta: Position
+  /**
+   * How far scrolling has moved the dragged element since the drag started
+   * (pointer sensor). `delta - scroll` is the pointer movement on screen.
+   */
+  scroll?: Position
 }
 
 export interface DragOverEvent extends BaseDragEvent {

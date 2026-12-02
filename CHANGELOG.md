@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- When the page or a list scrolled under a still pointer (for example with
+  `autoScroll`), the dragged element scrolled away from the pointer and nothing was
+  re-evaluated until the pointer moved again. The pointer sensor now follows scroll
+  events during a drag: it emits `drag:move` with a `delta` that keeps the element under
+  the pointer, so the sortable preview and the drop target update right away.
+  `drag:move` has a new optional `scroll` field (the part of `delta` that comes from
+  scrolling); `DragOverlay`, which is fixed to the viewport, uses `delta - scroll`.
+- The `bounds` option clamped with the element and bounds boxes measured when the drag
+  started, so after the page or a list scrolled during the drag the element stopped
+  short of the bounds or left them. Both boxes are now measured on every move.
+- `kernel.destroy()` uninstalled all plugins at once, in registration order, so the core
+  plugins were gone before optional plugins cleaned up: for example `multiDrag` left its
+  selection class on the selected elements. Plugins are now uninstalled one at a time,
+  newest first; a failing uninstall no longer stops the others (its error is still
+  thrown).
+
 ## [1.2.1] - 2026-12-02
 
 ### Fixed

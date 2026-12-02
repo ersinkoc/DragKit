@@ -79,7 +79,9 @@ export function DragOverlay({
 
     const unsubMove = kernel.on('drag:move', (event) => {
       setPosition(event.position)
-      setTransform(event.delta)
+      // The overlay is fixed to the viewport: page or list scrolling does not move it.
+      const scroll = event.scroll ?? { x: 0, y: 0 }
+      setTransform({ x: event.delta.x - scroll.x, y: event.delta.y - scroll.y })
     })
 
     const unsubEnd = kernel.on('drag:end', () => {

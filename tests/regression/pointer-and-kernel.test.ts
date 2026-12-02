@@ -264,6 +264,62 @@ describe('pointer gesture behaviour', () => {
   })
 })
 
+describe('scrolling during a drag', () => {
+  it('keeps the element under a still pointer and re-evaluates the drop target', async () => {
+    kernel = await createDragKit()
+    let scrollY = 0
+    const scrolled = (element: HTMLElement) => {
+      const painted = element.getBoundingClientRect
+      element.getBoundingClientRect = () => {
+        const rect = painted()
+        return new DOMRect(rect.left, rect.top - scrollY, rect.width, rect.height)
+      }
+      return element
+    }
+    const element = scrolled(card('a'))
+    const zone = scrolled(card('zone', { left: 0, top: 300, width: 200, height: 100 }))
+    kernel.draggable(element, { id: 'a' })
+    const onDragEnter = vi.fn()
+    kernel.droppable(zone, { id: 'zone', onDragEnter })
+    const moves: Array<{ delta: { x: number; y: number }; scroll?: { x: number; y: number } }> = []
+    kernel.on('drag:move', event => moves.push({ delta: event.delta, scroll: event.scroll }))
+    pointer('pointerdown', element, 10, 10)
+    pointer('pointermove', document, 10, 60)
+    scrollY = 250
+    document.dispatchEvent(new Event('scroll'))
+    expect(moves.at(-1)).toEqual({ delta: { x: 0, y: 300 }, scroll: { x: 0, y: 250 } })
+    expect(element.getBoundingClientRect().top).toBe(50)
+    expect(onDragEnter).toHaveBeenCalledTimes(1)
+    pointer('pointerup', document, 10, 60)
+  })
+
+  it('clamps to bounds measured after the scroll, not at drag start', async () => {
+    kernel = await createDragKit()
+    let scrollTop = 0
+    const parent = document.createElement('div')
+    Object.defineProperty(parent, 'scrollTop', { get: () => scrollTop })
+    layout(parent, { left: 0, top: 0, width: 200, height: 300 })
+    const element = layout(document.createElement('div'), { left: 0, top: 0, width: 50, height: 50 })
+    const painted = element.getBoundingClientRect
+    element.getBoundingClientRect = () => {
+      const rect = painted()
+      return new DOMRect(rect.left, rect.top - scrollTop, rect.width, rect.height)
+    }
+    parent.appendChild(element)
+    document.body.appendChild(parent)
+    kernel.draggable(element, { id: 'a', bounds: 'parent' })
+    pointer('pointerdown', element, 25, 25)
+    pointer('pointermove', document, 25, 125)
+    scrollTop = 200
+    parent.dispatchEvent(new Event('scroll'))
+    // Still under the pointer (y=125), which is inside the parent box.
+    expect(element.getBoundingClientRect().top).toBe(100)
+    pointer('pointermove', document, 25, 500)
+    expect(element.getBoundingClientRect().top).toBe(250)
+    pointer('pointerup', document, 25, 500)
+  })
+})
+
 describe('kernel API', () => {
   it('detectCollision without a position skips the draggable itself and non-accepting zones', async () => {
     kernel = await createDragKit()
@@ -285,6 +341,17 @@ describe('kernel API', () => {
     expect(element.hasAttribute('data-draggable-id')).toBe(false)
     expect(element.hasAttribute('draggable')).toBe(false)
     expect(zone.hasAttribute('data-droppable-id')).toBe(false)
+  })
+
+  it('destroy uninstalls plugins newest first, so optional plugins clean up with the core still there', async () => {
+    const plugin = multiDrag({ selectionClass: 'picked' })
+    kernel = await createDragKit({ plugins: [plugin] })
+    const element = card('a')
+    kernel.draggable(element, { id: 'a' })
+    plugin.api!.select('a')
+    await kernel.destroy()
+    kernel = null
+    expect(element.classList.contains('picked')).toBe(false)
   })
 
   it('removeSensor detaches sensors added with addSensor', async () => {

@@ -141,8 +141,14 @@ export class PluginRegistry {
    * Uninstall all plugins
    */
   async uninstallAll(): Promise<void> {
-    const promises = Array.from(this.plugins.keys()).map(name => this.unregister(name))
-    await Promise.all(promises)
+    // One at a time, newest first: a plugin may still use the plugins it was
+    // installed on top of (core managers, sensors) while it cleans up.
+    // A failing uninstall does not stop the others; the first error is rethrown.
+    let failure: { error: unknown } | undefined
+    for (const name of Array.from(this.plugins.keys()).reverse()) {
+      await this.unregister(name).catch((error: unknown) => { failure ??= { error } })
+    }
+    if (failure) throw failure.error
   }
 
   /**

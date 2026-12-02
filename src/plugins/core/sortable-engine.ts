@@ -21,7 +21,7 @@ import type {
   SortableGroup,
   Unsubscribe
 } from '../../types'
-import { getCenter, getDistance, pointInside } from '../../utils/geometry'
+import { getCenter, getDistance, pointInside, slotOf } from '../../utils/geometry'
 
 interface SortableEngineAPI {
   createSortable(container: HTMLElement, options: SortableOptions): SortableInstance
@@ -32,13 +32,6 @@ interface SortableEngineAPI {
 
 const ITEM_ATTRIBUTE = 'data-item-id'
 
-/** The untransformed layout box of an element. */
-function slotOf(element: HTMLElement): DOMRect {
-  const rect = element.getBoundingClientRect()
-  const match = /translate(?:3d)?\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(element.style.transform)
-  if (!match) return rect
-  return new DOMRect(rect.left - Number(match[1]), rect.top - Number(match[2]), rect.width, rect.height)
-}
 
 /** Where the content of a list container is: its box minus its scroll offset. */
 function contentOrigin(container: HTMLElement): Position {
