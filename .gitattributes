@@ -1,5 +1,8 @@
+# LF line endings everywhere, also on Windows checkouts (Prettier checks endOfLine: lf)
+* text=auto eol=lf
+
 # Auto detect text files and perform LF normalization
-* text=auto
+# (superseded above) * text=auto
 
 # TypeScript
 *.ts text eol=lf
