@@ -158,8 +158,12 @@ class PointerSensor {
     this.cancel('blur', null)
   }
 
-  /** A container scrolled under the pointer: move the element along and re-evaluate the drop target. */
-  private scrolled = (): void => {
+  /**
+   * A container scrolled under the pointer: move the element along and re-evaluate the drop target.
+   * Also called by auto-scroll right after it scrolls, so the element does not trail the
+   * pointer by a frame (the browser fires `scroll` only in the next frame).
+   */
+  scrolled = (): void => {
     const gesture = this.gesture
     // `origin` is set once the drag is active.
     if (!gesture?.origin) return

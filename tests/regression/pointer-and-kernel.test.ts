@@ -344,7 +344,106 @@ describe('scrolling during a drag', () => {
   })
 })
 
+describe('auto-scroll during a drag', () => {
+  /** A list that scrolls, with `scrollHeight` under the test's control. */
+  function scroller(height: { value: number }) {
+    const list = layout(document.createElement('div'), {
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 200,
+    })
+    Object.defineProperty(list, 'scrollHeight', { get: () => height.value })
+    Object.defineProperty(list, 'clientHeight', { value: 200 })
+    document.body.appendChild(list)
+    return list
+  }
+
+  function frames() {
+    const callbacks: FrameRequestCallback[] = []
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      callbacks.push(callback)
+      return callbacks.length
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+    return {
+      run(count: number) {
+        for (let i = 0; i < count; i++) callbacks.shift()?.(0)
+      },
+      pending: () => callbacks.length,
+    }
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('stops at the scroll extent measured at drag start, though the dragged element grows it', async () => {
+    const height = { value: 500 }
+    const list = scroller(height)
+    const raf = frames()
+    kernel = await createDragKit({
+      autoScroll: { scrollableElements: [list], scrollWindow: false, speed: 40 },
+    })
+    const element = card('a')
+    kernel.draggable(element, { id: 'a' })
+    pointer('pointerdown', element, 10, 10)
+    pointer('pointermove', document, 100, 190)
+    // In a browser the translated element follows the scroll and extends the content.
+    height.value = 50000
+    raf.run(100)
+    expect(list.scrollTop).toBe(300)
+    // Nothing left to scroll: the frame loop ends.
+    expect(raf.pending()).toBe(0)
+    pointer('pointerup', document, 100, 190)
+  })
+
+  it('moves the element along in the frame it scrolls, not after the next scroll event', async () => {
+    const list = scroller({ value: 500 })
+    const raf = frames()
+    kernel = await createDragKit({
+      autoScroll: { scrollableElements: [list], scrollWindow: false, speed: 40 },
+    })
+    const element = card('a')
+    const painted = element.getBoundingClientRect
+    element.getBoundingClientRect = () => {
+      const rect = painted()
+      return new DOMRect(rect.left, rect.top - list.scrollTop, rect.width, rect.height)
+    }
+    list.appendChild(element)
+    kernel.draggable(element, { id: 'a' })
+    const moves: number[] = []
+    kernel.on('drag:move', (event) => moves.push(event.delta.y))
+    pointer('pointerdown', element, 10, 10)
+    pointer('pointermove', document, 100, 190)
+    raf.run(1)
+    const scrolled = list.scrollTop
+    expect(scrolled).toBeGreaterThan(0)
+    // No scroll event was dispatched, yet the element already follows the scroll.
+    expect(moves.at(-1)).toBe(180 + scrolled)
+    expect(element.getBoundingClientRect().top).toBe(180)
+    // One frame loop only, however many drag:move events the scroll caused.
+    expect(raf.pending()).toBe(1)
+    pointer('pointerup', document, 100, 190)
+  })
+})
+
 describe('kernel API', () => {
+  it('keeps an inline transform of the app when a draggable or the kernel is destroyed', async () => {
+    kernel = await createDragKit()
+    const a = card('a')
+    const b = card('b')
+    a.style.transform = 'rotate(5deg)'
+    b.style.transform = 'scale(2)'
+    kernel.draggable(a, { id: 'a' }).destroy()
+    expect(a.style.transform).toBe('rotate(5deg)')
+    kernel.draggable(b, { id: 'b' })
+    pointer('pointerdown', b, 10, 10)
+    pointer('pointermove', document, 60, 10)
+    await kernel.destroy()
+    expect(b.style.transform).toBe('scale(2)')
+  })
+
   it('detectCollision without a position skips the draggable itself and non-accepting zones', async () => {
     kernel = await createDragKit()
     const element = card('item', { left: 0, top: 0, width: 100, height: 40 })

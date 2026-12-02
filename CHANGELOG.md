@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Auto-scroll ran past the end of a list or the page while an item was held at the edge:
+  the dragged element follows the scroll, its translate grew the scrollable area, and
+  that let auto-scroll go on forever. Auto-scroll now stops at the scroll extent measured
+  when the drag started.
+- During auto-scroll the dragged element trailed the still pointer by one scroll step,
+  because the browser fires `scroll` only in the next frame. Auto-scroll now moves the
+  element along (and re-evaluates the sortable index and drop target) in the frame it
+  scrolls.
+- Destroying a draggable, or the kernel, cleared the element's inline `transform` even
+  when DragKit had not set it (for example a `rotate()` of the app); only DragKit's own
+  translate is cleared now.
+
+### Added
+
+- Real-browser test suite (`npm run test:browser`, Vitest browser mode with Playwright
+  Chromium, run in CI by `.github/workflows/browser.yml`): mouse and touch drags, pointer
+  capture loss, auto-scroll under a still pointer, keyboard sorting focus, `bounds` after
+  scrolling, and cleanup when the kit or the dragged item is destroyed mid-drag.
+
 ## [1.3.0] - 2026-12-02
 
 ### Fixed

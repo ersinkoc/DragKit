@@ -104,7 +104,8 @@ class DraggableInstanceImpl implements DraggableInstance {
     }
     for (const [grip, value] of this.touchActions) grip.style.touchAction = value
     this.touchActions = []
-    this.resetTransform()
+    // Only clear a translate this instance applied: an inline transform of the app stays.
+    if (this.transformValue) this.resetTransform()
 
     // Call the destroy callback to unregister from manager
     if (this.onDestroyCallback) {

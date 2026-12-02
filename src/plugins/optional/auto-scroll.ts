@@ -4,6 +4,7 @@
  */
 
 import type { Plugin, Kernel, Position } from '../../types'
+import type { pointerSensorPlugin } from '../core/pointer-sensor'
 
 export interface AutoScrollOptions {
   speed?: number
@@ -40,6 +41,12 @@ class AutoScrollImpl implements AutoScrollAPI {
   private animationFrame: number | null = null
   private lastPosition: Position | null = null
   private unsubscribers: (() => void)[] = []
+  /**
+   * How far each scroller could scroll when the drag started. The dragged element's
+   * translate grows the scrollable area as it follows the scroll, so the live
+   * `scrollHeight` would let auto-scroll run past the content forever.
+   */
+  private limits = new Map<HTMLElement | Window, Position>()
 
   constructor(
     private kernel: Kernel,
@@ -54,6 +61,13 @@ class AutoScrollImpl implements AutoScrollAPI {
   }
 
   attach(): void {
+    const unsubStart = this.kernel.on('drag:start', () => {
+      this.limits.clear()
+      for (const { element } of this.getScrollableElements()) {
+        this.limits.set(element, this.scrollLimit(element))
+      }
+    })
+
     const unsubMove = this.kernel.on('drag:move', (event) => {
       this.lastPosition = event.position
       this.scheduleScroll()
@@ -61,19 +75,22 @@ class AutoScrollImpl implements AutoScrollAPI {
 
     const unsubEnd = this.kernel.on('drag:end', () => {
       this.stopScroll()
+      this.limits.clear()
     })
 
     const unsubCancel = this.kernel.on('drag:cancel', () => {
       this.stopScroll()
+      this.limits.clear()
     })
 
-    this.unsubscribers = [unsubMove, unsubEnd, unsubCancel]
+    this.unsubscribers = [unsubStart, unsubMove, unsubEnd, unsubCancel]
   }
 
   detach(): void {
     this.unsubscribers.forEach((unsub) => unsub())
     this.unsubscribers = []
     this.stopScroll()
+    this.limits.clear()
   }
 
   enable(): void {
@@ -120,6 +137,17 @@ class AutoScrollImpl implements AutoScrollAPI {
 
     for (const { element, rect } of scrollables) {
       const scrollAmount = this.calculateScrollAmount(this.lastPosition, rect)
+      const limit = this.limits.get(element)
+      if (limit) {
+        const current =
+          element === window
+            ? { x: window.scrollX, y: window.scrollY }
+            : { x: (element as HTMLElement).scrollLeft, y: (element as HTMLElement).scrollTop }
+        if (scrollAmount.x > 0)
+          scrollAmount.x = Math.min(scrollAmount.x, Math.max(0, limit.x - current.x))
+        if (scrollAmount.y > 0)
+          scrollAmount.y = Math.min(scrollAmount.y, Math.max(0, limit.y - current.y))
+      }
 
       if (scrollAmount.x !== 0 || scrollAmount.y !== 0) {
         if (element === window) {
@@ -135,6 +163,20 @@ class AutoScrollImpl implements AutoScrollAPI {
     if (scrolled && this.kernel.isDragging()) {
       this.animationFrame = requestAnimationFrame(() => this.performScroll())
     }
+    // Keep the dragged element under the pointer in this frame, not after the next `scroll`
+    // event. Called after the next frame is scheduled: the `drag:move` it emits must not
+    // schedule a second loop.
+    if (scrolled)
+      this.kernel.getPlugin?.<typeof pointerSensorPlugin>('pointer-sensor')?.sensor?.scrolled()
+  }
+
+  private scrollLimit(element: HTMLElement | Window): Position {
+    if (element === window) {
+      const root = document.documentElement
+      return { x: root.scrollWidth - window.innerWidth, y: root.scrollHeight - window.innerHeight }
+    }
+    const { scrollWidth, clientWidth, scrollHeight, clientHeight } = element as HTMLElement
+    return { x: scrollWidth - clientWidth, y: scrollHeight - clientHeight }
   }
 
   private calculateScrollAmount(position: Position, rect: ScrollableInfo['rect']): Position {
