@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-02
+
 ### Fixed
 
 - Auto-scroll ran past the end of a list or the page while an item was held at the edge:

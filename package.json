@@ -1,6 +1,6 @@
 {
   "name": "@oxog/dragkit",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Zero-dependency drag & drop toolkit with micro-kernel plugin architecture",
   "keywords": [
     "drag",
