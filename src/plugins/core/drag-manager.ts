@@ -146,6 +146,10 @@ class DragManager implements DragManagerAPI {
       this.draggables.delete(options.id)
       if (this.activeId === options.id) {
         this.activeId = null
+        // The item went away mid-drag: cancel the drag so sensors, drop zones and the cursor reset.
+        const cancel = { type: 'drag:cancel' as const, draggable: instance, timestamp: Date.now(), originalEvent: null, reason: 'programmatic' as const }
+        this.kernel.emit(cancel)
+        instance.options.onDragCancel?.(cancel)
       }
     })
 

@@ -42,13 +42,19 @@ class PointerSensor {
   private gesture: Gesture | null = null
   private over: DroppableInstance | null = null
   private listeners: AbortController | null = null
+  private unsubscribe: () => void
 
   constructor(private kernel: Kernel) {
     document.addEventListener('pointerdown', this.down)
+    // A drag cancelled elsewhere (its draggable was destroyed) ends the gesture.
+    this.unsubscribe = kernel.on('drag:cancel', event => {
+      if (this.gesture?.draggable === event.draggable) this.finish()
+    })
   }
 
   detach(): void {
     document.removeEventListener('pointerdown', this.down)
+    this.unsubscribe()
     this.cancel('programmatic', null)
     this.finish()
   }
@@ -104,7 +110,7 @@ class PointerSensor {
     if (!gesture || gesture.active) return
     if (gesture.timer !== null) clearTimeout(gesture.timer)
     gesture.timer = null
-    if (this.kernel.isDragging()) {
+    if (this.kernel.isDragging() || this.kernel.getDraggable(gesture.draggable.id) !== gesture.draggable) {
       this.finish()
       return
     }

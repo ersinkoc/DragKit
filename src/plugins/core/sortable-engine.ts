@@ -40,6 +40,22 @@ function slotOf(element: HTMLElement): DOMRect {
   return new DOMRect(rect.left - Number(match[1]), rect.top - Number(match[2]), rect.width, rect.height)
 }
 
+/** Where the content of a list container is: its box minus its scroll offset. */
+function contentOrigin(container: HTMLElement): Position {
+  const rect = container.getBoundingClientRect()
+  return { x: rect.left - container.scrollLeft, y: rect.top - container.scrollTop }
+}
+
+/**
+ * A slot measured during a drag, with the content origin of the list that
+ * holds it, so the slot follows the list when the page or the list scrolls.
+ */
+interface Slot {
+  rect: DOMRect
+  container: HTMLElement | null
+  origin: Position
+}
+
 function translate(element: HTMLElement, offset: Position | null): void {
   element.style.transform = offset ? `translate3d(${offset.x}px, ${offset.y}px, 0)` : ''
 }
@@ -212,7 +228,7 @@ interface Session {
   target: SortableInstanceImpl
   newIndex: number
   position: Position | null
-  slots: Map<HTMLElement, DOMRect>
+  slots: Map<HTMLElement, Slot>
   displaced: Set<HTMLElement>
   originalEvent: PointerEvent | TouchEvent | KeyboardEvent | null
 }
@@ -303,12 +319,20 @@ class SortableEngine implements SortableEngineAPI {
 
   private slot(element: HTMLElement): DOMRect {
     const session = this.session!
-    let rect = session.slots.get(element)
-    if (!rect) {
-      rect = slotOf(element)
-      session.slots.set(element, rect)
+    let slot = session.slots.get(element)
+    if (!slot) {
+      const container = element.parentElement?.closest<HTMLElement>('[data-sortable-id]') ?? null
+      slot = { rect: slotOf(element), container, origin: container ? contentOrigin(container) : { x: 0, y: 0 } }
+      session.slots.set(element, slot)
     }
-    return rect
+    if (!slot.container) return slot.rect
+    // Slots are measured once per drag (neighbours are mid-transition later);
+    // shift them by however far the list content has scrolled since.
+    const origin = contentOrigin(slot.container)
+    const dx = origin.x - slot.origin.x
+    const dy = origin.y - slot.origin.y
+    if (dx === 0 && dy === 0) return slot.rect
+    return new DOMRect(slot.rect.left + dx, slot.rect.top + dy, slot.rect.width, slot.rect.height)
   }
 
   /** Items of `sortable` that still have an element, without the dragged item. */
@@ -524,12 +548,17 @@ class SortableEngine implements SortableEngineAPI {
     newIndex = Math.max(0, Math.min(newIndex, destination.length))
     destination.splice(newIndex, 0, item)
 
+    // Moving a node blurs it; give focus back so keyboard users keep their place.
+    const focused = document.activeElement instanceof HTMLElement && element.contains(document.activeElement)
+      ? document.activeElement
+      : null
     // Place the element before the element of the next item (or after the previous one).
     const next = destination.slice(newIndex + 1).map(id => target.getItemElement(id)).find(Boolean)
     const previous = destination.slice(0, newIndex).reverse().map(id => target.getItemElement(id)).find(Boolean)
     if (next) next.before(element)
     else if (previous) previous.after(element)
     else target.container.appendChild(element)
+    if (focused && document.activeElement !== focused) focused.focus({ preventScroll: true })
 
     if (target === source) {
       source.options.items = destination

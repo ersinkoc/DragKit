@@ -75,6 +75,7 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
   private announcer: HTMLElement | null = null
   private announcements: KeyboardAnnouncements | null
   private gesture: AbortController | null = null
+  private unsubscribe: (() => void) | null = null
 
   constructor(
     private kernel: Kernel,
@@ -89,11 +90,17 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
 
   attach(_kernel: Kernel): void {
     document.addEventListener('keydown', this.handleKeyDown)
+    // A drag cancelled elsewhere (its draggable was destroyed) ends the gesture.
+    this.unsubscribe = this.kernel.on('drag:cancel', event => {
+      if (this.active && event.draggable === this.currentDraggable) this.deactivate()
+    })
     this.createAnnouncer()
   }
 
   detach(): void {
     document.removeEventListener('keydown', this.handleKeyDown)
+    this.unsubscribe?.()
+    this.unsubscribe = null
     if (this.active) this.cancel('programmatic')
     this.removeAnnouncer()
   }

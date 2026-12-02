@@ -263,6 +263,50 @@ describe('sortable drop position', () => {
     pointer('pointerup', document, 100, 140)
     expect(sortable.getItems()).toEqual(['b', 'c', 'a'])
   })
+
+  it('follows the list when it scrolls during the drag (auto-scroll)', async () => {
+    kernel = await createDragKit()
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']
+    // A 100px tall scrolling list of 40px rows with an 8px gap.
+    const container = document.createElement('ul')
+    let scrollTop = 0
+    Object.defineProperty(container, 'scrollTop', { get: () => scrollTop })
+    layout(container, { left: 0, top: 0, width: 200, height: 100 })
+    ids.forEach((id, index) => {
+      const row = document.createElement('li')
+      row.dataset.itemId = id
+      const box = layout(row, { left: 0, top: index * 48, width: 200, height: 40 })
+      const painted = box.getBoundingClientRect
+      row.getBoundingClientRect = () => {
+        const rect = painted()
+        return new DOMRect(rect.left, rect.top - scrollTop, rect.width, rect.height)
+      }
+      container.appendChild(row)
+    })
+    document.body.appendChild(container)
+    const sortable = kernel.sortable(container, { id: 'l', items: ids })
+    pointer('pointerdown', item(container, 'a'), 100, 20)
+    pointer('pointermove', document, 100, 55)
+    pointer('pointermove', document, 100, 90)
+    // The list scrolls 240px under a still pointer: y=90 is now content y=330.
+    scrollTop = 240
+    pointer('pointerup', document, 100, 90)
+    expect(sortable.getItems()).toEqual(['b', 'c', 'd', 'e', 'f', 'g', 'a', 'h', 'i', 'j'])
+  })
+
+  it('keeps focus on an item moved with the keyboard', async () => {
+    kernel = await createDragKit({ plugins: [keyboardSensor({ moveDistance: 50 })] })
+    const container = list(['a', 'b', 'c'])
+    const sortable = kernel.sortable(container, { id: 'l', items: ['a', 'b', 'c'] })
+    const a = item(container, 'a')
+    a.tabIndex = 0
+    a.focus()
+    key(a, 'Space')
+    key(a, 'ArrowDown')
+    key(a, 'Space')
+    expect(sortable.getItems()).toEqual(['b', 'a', 'c'])
+    expect(document.activeElement).toBe(a)
+  })
 })
 
 describe('sortable grid', () => {

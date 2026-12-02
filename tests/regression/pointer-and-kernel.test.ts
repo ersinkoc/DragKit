@@ -212,6 +212,56 @@ describe('pointer gesture behaviour', () => {
     expect(onDragStartB).not.toHaveBeenCalled()
     expect(kernel.getActiveDraggable()?.id).toBe('a')
   })
+
+  it('cancels the drag when the dragged draggable is destroyed mid-drag', async () => {
+    kernel = await createDragKit()
+    const tracker = trackListeners(document)
+    try {
+      const element = card('a')
+      const zone = card('zone', { left: 200, top: 0, width: 100, height: 100 })
+      const log: string[] = []
+      const draggable = kernel.draggable(element, {
+        id: 'a',
+        cursorGrabbing: true,
+        onDragCancel: event => log.push(`cancel:${event.reason}`),
+        onDragEnd: () => log.push('end')
+      })
+      kernel.droppable(zone, { id: 'zone', activeClass: 'can-drop', onDrop: () => log.push('drop') })
+      pointer('pointerdown', element, 10, 10)
+      pointer('pointermove', document, 250, 50)
+      draggable.destroy()
+      expect(log).toEqual(['cancel:programmatic'])
+      expect(document.body.style.cursor).toBe('')
+      expect(zone.classList.contains('can-drop')).toBe(false)
+      expect(tracker.active()).toEqual([])
+      pointer('pointerup', document, 250, 50)
+      expect(log).toEqual(['cancel:programmatic'])
+    } finally {
+      tracker.restore()
+    }
+  })
+
+  it('frees the keyboard sensor when the dragged draggable is destroyed', async () => {
+    kernel = await createDragKit({ plugins: [keyboardSensor()] })
+    const a = card('a')
+    const b = card('b', { left: 0, top: 100, width: 100, height: 40 })
+    a.tabIndex = 0
+    b.tabIndex = 0
+    const events: string[] = []
+    for (const type of ['drag:start', 'drag:end', 'drag:cancel'] as const) {
+      kernel.on(type, event => events.push(`${type}:${event.draggable.id}`))
+    }
+    const draggable = kernel.draggable(a, { id: 'a' })
+    kernel.draggable(b, { id: 'b' })
+    a.focus()
+    key(a, 'Space')
+    draggable.destroy()
+    key(a, 'Space')
+    b.focus()
+    key(b, 'Space')
+    key(b, 'Space')
+    expect(events).toEqual(['drag:start:a', 'drag:cancel:a', 'drag:start:b', 'drag:end:b'])
+  })
 })
 
 describe('kernel API', () => {

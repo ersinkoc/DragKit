@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Sortable lists dropped an item at the wrong position when the list or the page
+  scrolled during the drag (for example with `autoScroll`): item positions measured
+  at the start of the drag were not adjusted for the scroll. They now follow the
+  scroll of the list and of its ancestors.
+- Dropping a sortable item moved its element in the DOM, which took keyboard focus
+  away from it: after every keyboard sort, focus fell back to the page. Focus now
+  stays on the moved item (or the element inside it that had focus).
+- Destroying the draggable that is being dragged (for example a React item unmounted
+  mid-drag) did not end the drag: the grabbing cursor and drop-zone classes stayed,
+  the pointer gesture kept its document listeners, and the next release fired
+  `onDragEnd`/`onDrop` for the destroyed draggable. The drag is now cancelled
+  (`drag:cancel` with reason `programmatic`) and the pointer and keyboard sensors
+  release it.
+
 ## [1.2.0] - 2026-12-02
 
 ### Fixed
