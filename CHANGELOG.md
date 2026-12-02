@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A keyboard drag cleared the element's inline `transform` when it ended (drop, cancel,
+  or the draggable or kernel destroyed mid-drag), even when DragKit had not set it (for
+  example a `scale()` of the app). The keyboard sensor now restores the transform the
+  element had before the drag, like the pointer sensor.
+
 ## [1.4.0] - 2026-12-02
 
 ### Fixed

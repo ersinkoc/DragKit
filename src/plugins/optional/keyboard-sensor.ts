@@ -86,6 +86,8 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
   private currentDraggable: DraggableInstance | null = null
   private currentPosition: Position = { x: 0, y: 0 }
   private startPosition: Position = { x: 0, y: 0 }
+  /** Inline transform of the element before the drag (the app's own), restored afterwards. */
+  private transform = ''
   private over: DroppableInstance | null = null
   private moveDistance: number
   private codes: Required<KeyboardCodes>
@@ -134,6 +136,7 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
 
     this.active = true
     this.currentDraggable = draggable
+    this.transform = element.style.transform
     this.currentPosition = getCenter(element.getBoundingClientRect())
     this.startPosition = this.currentPosition
 
@@ -155,6 +158,11 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
   }
 
   deactivate(): void {
+    // Only DragKit's translate is removed: an inline transform of the app comes back.
+    if (this.active && this.currentDraggable) {
+      this.currentDraggable.element.style.transform = this.transform
+    }
+    this.transform = ''
     this.gesture?.abort()
     this.gesture = null
     this.over?.setOver(false)

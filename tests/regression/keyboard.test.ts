@@ -40,6 +40,32 @@ describe('keyboard sensor (fixed-step mode)', () => {
     key(element, 'Escape')
   })
 
+  it('restores an inline transform of the app after a drop, a cancel or a destroy mid-drag', async () => {
+    kernel = await createDragKit({ plugins: [keyboardSensor({ moveDistance: 10 })] })
+    const element = box('card', 0, 0)
+    element.style.transform = 'scale(2)'
+    const draggable = kernel.draggable(element, { id: 'card' })
+    for (const end of ['Space', 'Escape']) {
+      key(element, 'Space')
+      key(element, 'ArrowRight')
+      expect(element.style.transform).toContain('translate')
+      key(element, end)
+      expect(element.style.transform).toBe('scale(2)')
+    }
+    key(element, 'Space')
+    key(element, 'ArrowRight')
+    draggable.destroy()
+    expect(element.style.transform).toBe('scale(2)')
+    const other = box('other', 0, 100)
+    other.style.transform = 'scale(3)'
+    kernel.draggable(other, { id: 'other' })
+    key(other, 'Space')
+    key(other, 'ArrowDown')
+    await kernel.destroy()
+    kernel = null
+    expect(other.style.transform).toBe('scale(3)')
+  })
+
   it('does not hijack Space/Enter typed into controls inside a draggable', async () => {
     kernel = await createDragKit({ plugins: [keyboardSensor()] })
     const element = box('card', 0, 0)

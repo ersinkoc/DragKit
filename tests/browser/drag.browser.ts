@@ -303,6 +303,29 @@ test('keyboard sorting keeps focus on the moved item', async () => {
   expect(end).toHaveBeenCalledTimes(2)
 })
 
+test('a keyboard drag restores the inline transform of the app', async () => {
+  fixture(
+    `<div id="box" tabindex="0" style="position:absolute;left:20px;top:20px;width:80px;height:80px;transform:scale(1)"></div>`
+  )
+  const kernel = await kit({ plugins: [keyboardSensor({ moveDistance: 20 })] })
+  const box = byId('box')
+  kernel.draggable(box, { id: 'box' })
+  box.focus()
+  for (const end of ['[Space]', '{Escape}']) {
+    await userEvent.keyboard('[Space][ArrowRight][ArrowDown]')
+    expect(kernel.isDragging()).toBe(true)
+    expect(box.getBoundingClientRect().left).toBeCloseTo(40, 0)
+    await userEvent.keyboard(end)
+    expect(kernel.isDragging()).toBe(false)
+    expect(box.style.transform).toBe('scale(1)')
+    expect(box.getBoundingClientRect().left).toBeCloseTo(20, 0)
+    expect(document.activeElement).toBe(box)
+  }
+  await userEvent.keyboard('[Space][ArrowRight]')
+  await kernel.destroy()
+  expect(box.style.transform).toBe('scale(1)')
+})
+
 test('bounds clamp against the boxes measured after the page scrolled', async () => {
   tallPage()
   fixture(`
