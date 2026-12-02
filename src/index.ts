@@ -14,4 +14,4 @@ export { arrayMove, arrayInsert, arrayRemove, arraySwap } from './utils/array'
 export { rectangleIntersection, getCenter, pointInside, getDistance, clamp } from './utils/geometry'
 
 // Version
-export const version = '1.4.0'
+export const version = '1.4.1'
