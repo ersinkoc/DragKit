@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Auto-scroll: the pointer on the first row or column of the window or a scroll
+  container (`clientY` / `clientX` equal to its top / left edge) now scrolls up / left
+  at full speed. It did not scroll at all there, while the last row and column did.
+
 ## [1.4.2] - 2026-12-02
 
 ### Documentation

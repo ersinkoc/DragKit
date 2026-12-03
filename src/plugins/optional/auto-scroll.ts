@@ -189,7 +189,8 @@ class AutoScrollImpl implements AutoScrollAPI {
     const distanceFromRight = rect.right - position.x
 
     // Vertical scrolling
-    if (distanceFromTop < this.threshold && distanceFromTop > 0) {
+    // The first row/column is inside (distance 0), like the last one (distance 1)
+    if (distanceFromTop < this.threshold && distanceFromTop >= 0) {
       const intensity = 1 - distanceFromTop / this.threshold
       amount.y = -this.calculateSpeed(intensity)
     } else if (distanceFromBottom < this.threshold && distanceFromBottom > 0) {
@@ -198,7 +199,7 @@ class AutoScrollImpl implements AutoScrollAPI {
     }
 
     // Horizontal scrolling
-    if (distanceFromLeft < this.threshold && distanceFromLeft > 0) {
+    if (distanceFromLeft < this.threshold && distanceFromLeft >= 0) {
       const intensity = 1 - distanceFromLeft / this.threshold
       amount.x = -this.calculateSpeed(intensity)
     } else if (distanceFromRight < this.threshold && distanceFromRight > 0) {

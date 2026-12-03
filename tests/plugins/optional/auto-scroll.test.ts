@@ -173,6 +173,21 @@ describe('Auto-scroll Plugin', () => {
 
       expect(scrollBySpy).not.toHaveBeenCalled()
     })
+
+    it('scrolls when the pointer is on the first row or column of the window', () => {
+      if (typeof window.scrollBy !== 'function') {
+        ;(window as any).scrollBy = vi.fn()
+      }
+      const scrollBySpy = vi.spyOn(window, 'scrollBy').mockImplementation(() => undefined)
+
+      eventHandlers['drag:move']!({ position: { x: window.innerWidth / 2, y: 0 } })
+      rafCallback!(0)
+      expect(scrollBySpy).toHaveBeenLastCalledWith(0, -10)
+
+      eventHandlers['drag:move']!({ position: { x: 0, y: window.innerHeight / 2 } })
+      rafCallback!(0)
+      expect(scrollBySpy).toHaveBeenLastCalledWith(-10, 0)
+    })
   })
 
   describe('options', () => {
