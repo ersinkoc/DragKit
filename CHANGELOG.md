@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Vue `createDragKitPlugin()` and Svelte `createDragKitStore()`: when a plugin's
+  `uninstall()` throws or rejects, `app.unmount()` / `store.destroy()` log the error with
+  `console.error` (`[dragkit] destroy failed:`). Before, the failed kernel `destroy()` was
+  left as an unhandled promise rejection, which stops a Node process (tests, SSR) by default.
+
 ## [1.4.4] - 2026-12-04
 
 ### Fixed

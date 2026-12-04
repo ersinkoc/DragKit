@@ -7,6 +7,18 @@ import { createDragKit as createKernel } from '../../kernel'
 import type { Kernel } from '../../types'
 import type { DragKitStore, DragKitState, DragKitStoreOptions } from './types'
 
+/**
+ * The kernel's `destroy()` returns a promise (typed `void` on `Kernel`) that
+ * rejects when a plugin's uninstall fails. Nothing awaits it here
+ * (unmount/destroy return void), so report the failure instead of leaving an
+ * unhandled rejection.
+ */
+function destroyKernel(kernel: Kernel): void {
+  Promise.resolve(kernel.destroy() as unknown).catch((error: unknown) => {
+    console.error('[dragkit] destroy failed:', error)
+  })
+}
+
 let globalStore: DragKitStore | null = null
 
 const idle: DragKitState = {
@@ -54,7 +66,7 @@ export function createDragKitStore(options: DragKitStoreOptions = {}): DragKitSt
 
   const ready = createKernel(options).then((created) => {
     if (destroyed) {
-      void created.destroy()
+      destroyKernel(created)
       throw new Error('DragKit store was destroyed before its kernel was ready')
     }
     kernel = created
@@ -72,7 +84,7 @@ export function createDragKitStore(options: DragKitStoreOptions = {}): DragKitSt
       destroyed = true
       unsubscribers.forEach((unsub) => unsub())
       unsubscribers.length = 0
-      void kernel?.destroy()
+      if (kernel) destroyKernel(kernel)
       kernel = null
       if (globalStore === store) globalStore = null
     },

@@ -7,6 +7,18 @@ import { createDragKit } from '../../kernel'
 import type { Kernel } from '../../types'
 import type { DragKitPluginOptions } from './types'
 
+/**
+ * The kernel's `destroy()` returns a promise (typed `void` on `Kernel`) that
+ * rejects when a plugin's uninstall fails. Nothing awaits it here
+ * (unmount/destroy return void), so report the failure instead of leaving an
+ * unhandled rejection.
+ */
+function destroyKernel(kernel: Kernel): void {
+  Promise.resolve(kernel.destroy() as unknown).catch((error: unknown) => {
+    console.error('[dragkit] destroy failed:', error)
+  })
+}
+
 export const DragKitKey: InjectionKey<Ref<Kernel | null>> = Symbol('DragKit')
 
 let globalKernel: Kernel | null = null
@@ -34,7 +46,7 @@ export function createDragKitPlugin(options: DragKitPluginOptions = {}) {
             globalKernel = null
             globalKernelRef.value = null
           }
-          void kernel.destroy()
+          destroyKernel(kernel)
         }
       }
       // Vue 3.5+ has app.onUnmount; older versions get a wrapped unmount.
@@ -51,7 +63,7 @@ export function createDragKitPlugin(options: DragKitPluginOptions = {}) {
 
       return createDragKit(options).then((kernel) => {
         if (unmounted) {
-          void kernel.destroy()
+          destroyKernel(kernel)
           return
         }
         kernelRef.value = kernel

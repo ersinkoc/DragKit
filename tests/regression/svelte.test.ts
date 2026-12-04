@@ -1,7 +1,7 @@
 /**
  * Svelte adapter regression tests: actions and stores with a real kernel.
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { get } from 'svelte/store'
 import {
   createDragKitStore,
@@ -86,5 +86,40 @@ describe('Svelte adapter', () => {
     action.destroy?.()
     await settle()
     expect(store.getKernel()!.getDraggable('item-1')).toBeUndefined()
+  })
+})
+
+// F9: a plugin whose uninstall fails left an unhandled rejection behind store.destroy()
+describe('Svelte store destroy with a failing plugin uninstall', () => {
+  it('reports the error with console.error instead of an unhandled rejection', async () => {
+    const rejections: unknown[] = []
+    const onRejection = (reason: unknown) => rejections.push(reason)
+    process.on('unhandledRejection', onRejection)
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const error = new Error('uninstall failed')
+      const failing = createDragKitStore({
+        plugins: [
+          {
+            name: 'failing-uninstall',
+            type: 'optional',
+            version: '1.0.0',
+            install() {},
+            uninstall() {
+              throw error
+            },
+          },
+        ],
+      })
+      await failing.ready
+      failing.destroy()
+      await settle()
+
+      expect(errorSpy).toHaveBeenCalledWith('[dragkit] destroy failed:', error)
+      expect(rejections).toEqual([])
+    } finally {
+      errorSpy.mockRestore()
+      process.off('unhandledRejection', onRejection)
+    }
   })
 })

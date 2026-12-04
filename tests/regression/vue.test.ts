@@ -1,7 +1,7 @@
 /**
  * Vue adapter regression tests with a real Vue app and a real kernel.
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick, type App } from 'vue'
 import {
   createDragKitPlugin,
@@ -149,6 +149,47 @@ describe('Vue adapter', () => {
       expect(tracker.active()).toEqual([])
     } finally {
       tracker.restore()
+    }
+  })
+})
+
+// F9: a plugin whose uninstall fails left an unhandled rejection behind app.unmount()
+describe('Vue app unmount with a failing plugin uninstall', () => {
+  it('reports the error with console.error instead of an unhandled rejection', async () => {
+    const rejections: unknown[] = []
+    const onRejection = (reason: unknown) => rejections.push(reason)
+    process.on('unhandledRejection', onRejection)
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const error = new Error('uninstall failed')
+      const root = document.createElement('div')
+      document.body.appendChild(root)
+      const failingApp = createApp(defineComponent({ render: () => h('div') }))
+      failingApp.use(
+        createDragKitPlugin({
+          plugins: [
+            {
+              name: 'failing-uninstall',
+              type: 'optional',
+              version: '1.0.0',
+              install() {},
+              uninstall() {
+                throw error
+              },
+            },
+          ],
+        })
+      )
+      failingApp.mount(root)
+      await flush()
+      failingApp.unmount()
+      await flush()
+
+      expect(errorSpy).toHaveBeenCalledWith('[dragkit] destroy failed:', error)
+      expect(rejections).toEqual([])
+    } finally {
+      errorSpy.mockRestore()
+      process.off('unhandledRejection', onRejection)
     }
   })
 })
