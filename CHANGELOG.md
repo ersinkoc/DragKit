@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `kernel.destroy()`: when a plugin's `uninstall()` throws or rejects, the kernel still
+  clears its event handlers, forgets every plugin and can be initialized again, then
+  rejects with that error. Before, `kernel.on()` handlers kept firing, the failing plugin
+  stayed registered and `initialize()` did nothing.
+- An error thrown by a draggable, droppable or sortable callback (`onDragEnd`, `onRemove`,
+  `onDragLeave`, ...) or a keyboard announcement no longer skips the other callbacks of the
+  same drag: a throwing `onDragEnd` skipped the drop zone's `onDrop`, and a throwing
+  `onRemove` skipped `onAdd` and `onSortEnd`. The error is logged with `console.error`
+  (`[dragkit] Error in onDragEnd:`) instead of escaping from the pointer or keyboard event.
+- A promise returned by a `kernel.on()` handler, a callback above or a React `DragProvider`
+  `onDragStart` / `onDragMove` / `onDragEnd` / `onDragCancel` that rejects is logged with
+  `console.error`. Before, it was an unhandled promise rejection, which stops a Node
+  process (tests, SSR) by default.
+- Errors from `kernel.on()` handlers and plugin hooks are logged with the `[dragkit]`
+  prefix.
+
 ## [1.4.5] - 2026-12-04
 
 ### Fixed

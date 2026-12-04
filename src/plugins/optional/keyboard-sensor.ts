@@ -17,6 +17,7 @@ import type {
 } from '../../types'
 import { getCenter } from '../../utils/geometry'
 import { directionalTarget } from './keyboard-targets'
+import { callUser } from '../../utils/callback'
 
 export interface KeyboardCodes {
   start?: string[]
@@ -152,9 +153,9 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
       originalEvent: event instanceof KeyboardEvent ? event : null,
     }
     this.kernel.emit(start)
-    draggable.options.onDragStart?.(start)
+    callUser('onDragStart', draggable.options.onDragStart, start)
 
-    this.announce(this.announcements?.onDragStart?.(draggable))
+    this.announce(callUser('announcements.onDragStart', this.announcements?.onDragStart, draggable))
   }
 
   deactivate(): void {
@@ -271,13 +272,16 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
       originalEvent,
     }
     this.kernel.emit(move)
-    draggable.options.onDragMove?.(move)
+    callUser('onDragMove', draggable.options.onDragMove, move)
 
     const droppable = this.kernel.detectCollision(draggable, position)
     const changed = droppable !== this.over
     changeDropTarget(this.kernel, move, this.over, droppable)
     this.over = droppable
-    if (changed) this.announce(this.announcements?.onDragOver?.(droppable, draggable))
+    if (changed)
+      this.announce(
+        callUser('announcements.onDragOver', this.announcements?.onDragOver, droppable, draggable)
+      )
   }
 
   private moveToTarget(direction: Position, originalEvent: KeyboardEvent): void {
@@ -304,10 +308,12 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
       originalEvent,
     }
     this.kernel.emit(move)
-    draggable.options.onDragMove?.(move)
+    callUser('onDragMove', draggable.options.onDragMove, move)
     changeDropTarget(this.kernel, move, this.over, target)
     this.over = target
-    this.announce(this.announcements?.onDragOver?.(target, draggable))
+    this.announce(
+      callUser('announcements.onDragOver', this.announcements?.onDragOver, target, draggable)
+    )
   }
 
   private drop(originalEvent: KeyboardEvent): void {
@@ -339,10 +345,18 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
       originalEvent,
     }
     this.kernel.emit(event)
-    draggable.options.onDragEnd?.(event)
-    if (droppable) droppable.options.onDrop?.({ ...event, droppable })
+    callUser('onDragEnd', draggable.options.onDragEnd, event)
+    if (droppable) callUser('onDrop', droppable.options.onDrop, { ...event, droppable })
 
-    this.announce(this.announcements?.onDragEnd?.(droppable !== null, droppable, draggable))
+    this.announce(
+      callUser(
+        'announcements.onDragEnd',
+        this.announcements?.onDragEnd,
+        droppable !== null,
+        droppable,
+        draggable
+      )
+    )
   }
 
   private validTarget(draggable: DraggableInstance): DroppableInstance | null {
@@ -372,9 +386,11 @@ class KeyboardSensorImpl implements Sensor, KeyboardSensorAPI {
       originalEvent: null,
     }
     this.kernel.emit(event)
-    draggable.options.onDragCancel?.(event)
+    callUser('onDragCancel', draggable.options.onDragCancel, event)
 
-    this.announce(this.announcements?.onDragCancel?.(draggable))
+    this.announce(
+      callUser('announcements.onDragCancel', this.announcements?.onDragCancel, draggable)
+    )
   }
 
   private createAnnouncer(): void {

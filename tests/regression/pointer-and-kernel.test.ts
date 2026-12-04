@@ -228,6 +228,32 @@ describe('pointer gesture behaviour', () => {
     expect(kernel.getActiveDraggable()?.id).toBe('a')
   })
 
+  // F11: a throwing onDragEnd escaped from the pointerup listener and skipped
+  // the drop zone's onDrop
+  it('still calls onDrop when onDragEnd throws, and reports the error', async () => {
+    kernel = await createDragKit()
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const element = card()
+    const zone = card('zone', { left: 300, top: 0, width: 100, height: 100 })
+    const error = new Error('onDragEnd failed')
+    const onDrop = vi.fn()
+    kernel.draggable(element, {
+      id: 'card',
+      onDragEnd: () => {
+        throw error
+      },
+    })
+    kernel.droppable(zone, { id: 'zone', onDrop })
+    pointer('pointerdown', element, 50, 20)
+    pointer('pointermove', document, 200, 20)
+    pointer('pointermove', document, 350, 50)
+    expect(() => pointer('pointerup', document, 350, 50)).not.toThrow()
+    expect(onDrop).toHaveBeenCalledTimes(1)
+    expect(kernel.isDragging()).toBe(false)
+    expect(errorSpy).toHaveBeenCalledWith('[dragkit] Error in onDragEnd:', error)
+    errorSpy.mockRestore()
+  })
+
   it('cancels the drag when the dragged draggable is destroyed mid-drag', async () => {
     kernel = await createDragKit()
     const tracker = trackListeners(document)

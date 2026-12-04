@@ -311,8 +311,46 @@ describe('PluginRegistry', () => {
 
     registry.runHook('afterDragEnd', event)
 
-    expect(consoleError).toHaveBeenCalled()
+    // With the package prefix (F12)
+    expect(consoleError).toHaveBeenCalledWith(
+      '[dragkit] Error in error-hook-plugin.afterDragEnd:',
+      expect.any(Error)
+    )
     consoleError.mockRestore()
+  })
+
+  // F13: a promise returned by an async hook had no rejection handler
+  it('reports a rejected promise returned by a hook instead of leaving it unhandled', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const unhandled: unknown[] = []
+    const onUnhandled = (reason: unknown) => unhandled.push(reason)
+    process.on('unhandledRejection', onUnhandled)
+    try {
+      const error = new Error('async hook failed')
+      await registry.register({
+        name: 'async-hook-plugin',
+        version: '1.0.0',
+        type: 'optional',
+        install: vi.fn(),
+        uninstall: vi.fn(),
+        hooks: {
+          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- an async hook is the case under test
+          afterSort: async () => {
+            throw error
+          },
+        },
+      })
+      registry.runHook('afterSort', {} as any)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      expect(consoleError).toHaveBeenCalledWith(
+        '[dragkit] Error in async-hook-plugin.afterSort:',
+        error
+      )
+      expect(unhandled).toEqual([])
+    } finally {
+      process.off('unhandledRejection', onUnhandled)
+      consoleError.mockRestore()
+    }
   })
 
   it('should get plugin count', async () => {

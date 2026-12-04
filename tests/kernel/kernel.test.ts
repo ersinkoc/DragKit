@@ -202,6 +202,36 @@ describe('DragKitKernel', () => {
       const pluginsAfter = kernel.listPlugins()
       expect(pluginsAfter.length).toBe(0)
     })
+
+    // F10: a failing plugin uninstall skipped the rest of destroy(): event
+    // handlers kept firing, the failing plugin stayed registered and the
+    // kernel could not be initialized again
+    it('finishes cleaning up when a plugin uninstall throws, then rejects with that error', async () => {
+      const k = await createDragKit({
+        plugins: [
+          {
+            name: 'failing',
+            version: '1.0.0',
+            type: 'optional',
+            install: () => {},
+            uninstall: () => {
+              throw new Error('uninstall failed')
+            },
+          },
+        ],
+      })
+      const handler = vi.fn()
+      k.on('sort:end', handler)
+
+      await expect(k.destroy()).rejects.toThrow('uninstall failed')
+
+      expect(k.listPlugins()).toEqual([])
+      k.emit({ type: 'sort:end' } as never)
+      expect(handler).not.toHaveBeenCalled()
+      await k.initialize()
+      expect(k.listPlugins().map((plugin) => plugin.name)).toContain('drag-manager')
+      await expect(k.destroy()).rejects.toThrow('uninstall failed')
+    })
   })
 
   describe('sensors', () => {

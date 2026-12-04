@@ -317,6 +317,70 @@ describe('DragProvider', () => {
       draggable.destroy()
     })
 
+    // F13: an async onDragEnd that rejects was left as an unhandled rejection
+    it('reports a rejecting async onDragEnd and still clears the active states', async () => {
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const unhandled: unknown[] = []
+      const onUnhandled = (reason: unknown) => unhandled.push(reason)
+      process.on('unhandledRejection', onUnhandled)
+      const error = new Error('async onDragEnd failed')
+      let kernelRef: any = null
+
+      function KernelCapture() {
+        const { kernel, activeDraggableId } = useDragKitContext()
+        kernelRef = kernel
+        return <span data-testid="active-drag">{activeDraggableId || 'none'}</span>
+      }
+
+      try {
+        render(
+          <DragProvider
+            // eslint-disable-next-line @typescript-eslint/no-misused-promises -- an async callback is the case under test
+            onDragEnd={async () => {
+              throw error
+            }}
+          >
+            <KernelCapture />
+          </DragProvider>
+        )
+        await waitFor(() => {
+          expect(kernelRef).not.toBeNull()
+        })
+        await act(async () => {})
+
+        const draggable = kernelRef.draggable(document.createElement('div'), { id: 'async-end' })
+        await act(async () => {
+          kernelRef.emit({
+            type: 'drag:start',
+            draggable,
+            position: { x: 0, y: 0 },
+            timestamp: Date.now(),
+            originalEvent: null,
+          })
+        })
+        await act(async () => {
+          kernelRef.emit({
+            type: 'drag:end',
+            draggable,
+            droppable: null,
+            position: { x: 0, y: 0 },
+            dropped: false,
+            timestamp: Date.now(),
+            originalEvent: null,
+          })
+          await new Promise((resolve) => setTimeout(resolve, 0))
+        })
+
+        expect(screen.getByTestId('active-drag').textContent).toBe('none')
+        expect(consoleSpy).toHaveBeenCalledWith('[dragkit] Error in onDragEnd:', error)
+        expect(unhandled).toEqual([])
+        draggable.destroy()
+      } finally {
+        process.off('unhandledRejection', onUnhandled)
+        consoleSpy.mockRestore()
+      }
+    })
+
     it('should call onDragCancel and clear active states on drag:cancel', async () => {
       const onDragCancel = vi.fn()
       let kernelRef: any = null

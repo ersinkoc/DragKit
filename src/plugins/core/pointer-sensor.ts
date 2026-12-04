@@ -6,6 +6,7 @@
 import type { Plugin, Kernel, Position, DraggableInstance, DroppableInstance } from '../../types'
 import { changeDropTarget } from './drop-target'
 import { clampDelta, resolveBounds, slotOf } from '../../utils/geometry'
+import { callUser } from '../../utils/callback'
 
 export const pointerSensorPlugin: Plugin & { sensor?: PointerSensor } = {
   name: 'pointer-sensor',
@@ -145,7 +146,7 @@ class PointerSensor {
       originalEvent: event,
     }
     this.kernel.emit(dragStart)
-    draggable.options.onDragStart?.(dragStart)
+    callUser('onDragStart', draggable.options.onDragStart, dragStart)
   }
 
   private keydown = (event: KeyboardEvent): void => {
@@ -222,7 +223,7 @@ class PointerSensor {
       gesture.event = originalEvent
       const move = { ...base, type: 'drag:move' as const, delta, scroll }
       this.kernel.emit(move)
-      draggable.options.onDragMove?.(move)
+      callUser('onDragMove', draggable.options.onDragMove, move)
       changeDropTarget(this.kernel, base, this.over, droppable)
       this.over = droppable
       return
@@ -234,8 +235,8 @@ class PointerSensor {
     if (moved) suppressNextClick()
     const end = { ...base, type: 'drag:end' as const, droppable, dropped: droppable !== null }
     this.kernel.emit(end)
-    draggable.options.onDragEnd?.(end)
-    if (droppable) droppable.options.onDrop?.({ ...end, droppable })
+    callUser('onDragEnd', draggable.options.onDragEnd, end)
+    if (droppable) callUser('onDrop', droppable.options.onDrop, { ...end, droppable })
   }
 
   private cancel(
@@ -261,7 +262,7 @@ class PointerSensor {
     this.finish()
     const cancel = { type: 'drag:cancel' as const, draggable, timestamp, originalEvent, reason }
     this.kernel.emit(cancel)
-    draggable.options.onDragCancel?.(cancel)
+    callUser('onDragCancel', draggable.options.onDragCancel, cancel)
   }
 
   private finish(): void {

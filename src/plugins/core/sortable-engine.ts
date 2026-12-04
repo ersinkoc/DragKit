@@ -22,6 +22,7 @@ import type {
   Unsubscribe,
 } from '../../types'
 import { getCenter, getDistance, pointInside, slotOf } from '../../utils/geometry'
+import { callUser } from '../../utils/callback'
 
 interface SortableEngineAPI {
   createSortable(container: HTMLElement, options: SortableOptions): SortableInstance
@@ -329,7 +330,7 @@ class SortableEngine implements SortableEngineAPI {
       originalEvent,
     }
     this.kernel.emit(event)
-    source.options.onSortStart?.(event)
+    callUser('onSortStart', source.options.onSortStart, event)
   }
 
   private slot(element: HTMLElement): DOMRect {
@@ -472,7 +473,7 @@ class SortableEngine implements SortableEngineAPI {
       originalEvent,
     }
     this.kernel.emit(event)
-    target.options.onSortMove?.(event)
+    callUser('onSortMove', target.options.onSortMove, event)
   }
 
   /** The dragged item must still be part of its list and the document. */
@@ -640,7 +641,7 @@ class SortableEngine implements SortableEngineAPI {
         originalEvent,
       }
       this.kernel.emit(removed)
-      source.options.onRemove?.(removed)
+      callUser('onRemove', source.options.onRemove, removed)
       const added = {
         type: 'sort:add' as const,
         sortable: target,
@@ -651,7 +652,7 @@ class SortableEngine implements SortableEngineAPI {
         originalEvent,
       }
       this.kernel.emit(added)
-      target.options.onAdd?.(added)
+      callUser('onAdd', target.options.onAdd, added)
     }
 
     const sortEnd = {
@@ -666,7 +667,7 @@ class SortableEngine implements SortableEngineAPI {
       originalEvent,
     }
     this.kernel.emit(sortEnd)
-    source.options.onSortEnd?.(sortEnd)
+    callUser('onSortEnd', source.options.onSortEnd, sortEnd)
   }
 }
 

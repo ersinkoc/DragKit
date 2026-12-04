@@ -6,6 +6,7 @@ import { useEffect, useState, useMemo } from 'react'
 import { DragKitContext, type DragKitContextValue } from './context'
 import { type DragKitKernel, createDragKit } from '../../kernel'
 import { keyboardSensor } from '../../plugins/optional/keyboard-sensor'
+import { callUser } from '../../utils/callback'
 import type {
   KernelOptions,
   DragStartEvent,
@@ -113,14 +114,14 @@ export function DragProvider({
     unsubscribers.push(
       kernel.on('drag:start', (event) => {
         setActiveDraggableId(event.draggable.id)
-        onDragStart?.(event)
+        callUser('onDragStart', onDragStart, event)
       })
     )
 
     // Drag move
     unsubscribers.push(
       kernel.on('drag:move', (event) => {
-        onDragMove?.(event)
+        callUser('onDragMove', onDragMove, event)
       })
     )
 
@@ -136,7 +137,7 @@ export function DragProvider({
       kernel.on('drag:end', (event) => {
         setActiveDraggableId(null)
         setActiveDroppableId(null)
-        onDragEnd?.(event)
+        callUser('onDragEnd', onDragEnd, event)
       })
     )
 
@@ -145,7 +146,7 @@ export function DragProvider({
       kernel.on('drag:cancel', (event) => {
         setActiveDraggableId(null)
         setActiveDroppableId(null)
-        onDragCancel?.(event)
+        callUser('onDragCancel', onDragCancel, event)
       })
     )
 

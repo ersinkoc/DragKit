@@ -302,6 +302,11 @@ Create a sortable list.
 - `onSortStart`, `onSortMove`, `onSortEnd`, `onAdd`, `onRemove` - Event callbacks
 - `onMove` - Return `false` to reject a position
 
+Errors thrown by your callbacks, `kernel.on()` handlers and plugin hooks (or a promise
+they return that rejects) are logged with `console.error` and a `[dragkit]` prefix; they
+don't stop the drag, the other callbacks or the cleanup. `kernel.destroy()` finishes
+cleaning up and then rejects with the first error thrown by a plugin's `uninstall()`.
+
 ## Collision Algorithms
 
 DragKit supports multiple collision detection algorithms:

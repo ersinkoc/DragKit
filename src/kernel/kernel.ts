@@ -352,14 +352,14 @@ export class DragKitKernel implements Kernel {
     for (const sensor of this.sensors) sensor.detach()
     this.sensors = []
 
-    // Unregister all plugins
-    await this.pluginRegistry.uninstallAll()
-
-    // Clear event bus
-    this.eventBus.clear()
-
-    // Reset state
-    this.initialized = false
+    try {
+      // Unregister all plugins (rejects with the first failing uninstall)
+      await this.pluginRegistry.uninstallAll()
+    } finally {
+      // A failing plugin uninstall must not leave listeners or state behind
+      this.eventBus.clear()
+      this.initialized = false
+    }
   }
 }
 

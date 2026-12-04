@@ -4,6 +4,7 @@
  */
 
 import type { EventType, EventHandler, DragEvent, Unsubscribe } from '../types'
+import { isPromiseLike } from '../utils/callback'
 
 type HandlerFunction = (...args: unknown[]) => void
 
@@ -47,12 +48,16 @@ export class EventBus {
     const handlers = this.handlers.get(event.type)
     if (!handlers) return
 
-    // Call each handler with error handling
+    // Call each handler with error handling (a returned promise that rejects
+    // is reported the same way)
+    const fail = (error: unknown) =>
+      console.error(`[dragkit] Error in ${event.type} handler:`, error)
     handlers.forEach((handler) => {
       try {
-        handler(event)
+        const result: unknown = handler(event)
+        if (isPromiseLike(result)) result.then(undefined, fail)
       } catch (error) {
-        console.error(`Error in ${event.type} handler:`, error)
+        fail(error)
       }
     })
   }

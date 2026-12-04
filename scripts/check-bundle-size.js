@@ -17,7 +17,8 @@ const __dirname = dirname(__filename)
 const rootDir = join(__dirname, '..')
 
 const files = [
-  { name: 'Core', path: join(rootDir, 'dist/index.js'), limit: 9 * 1024 },
+  // 9.5 KB since errors from user callbacks are reported (the core was 8.98 KB of 9 KB)
+  { name: 'Core', path: join(rootDir, 'dist/index.js'), limit: 9.5 * 1024 },
   { name: 'Plugins', path: join(rootDir, 'dist/plugins/index.js'), limit: 15 * 1024 },
   { name: 'React Adapter', path: join(rootDir, 'dist/react/index.js'), limit: 14 * 1024 },
   { name: 'Vue Adapter', path: join(rootDir, 'dist/vue/index.js'), limit: 11 * 1024 },
@@ -64,7 +65,7 @@ for (const { name, path, limit } of files) {
   }
   const size = gzipSync(Buffer.concat(paths.map((file) => readFileSync(file)))).length
   const sizeKB = (size / 1024).toFixed(2)
-  const limitKB = (limit / 1024).toFixed(0)
+  const limitKB = String(limit / 1024)
   const percentage = ((size / limit) * 100).toFixed(1)
 
   const status = size <= limit ? '✅' : '❌'

@@ -4,6 +4,7 @@
  */
 
 import type { Plugin, PluginInfo, PluginHooks, Kernel } from '../types'
+import { isPromiseLike } from '../utils/callback'
 
 interface PluginInstance {
   plugin: Plugin
@@ -120,16 +121,20 @@ export class PluginRegistry {
 
       const hook = plugin.hooks[hookName]
       if (hook) {
+        const fail = (error: unknown) =>
+          console.error(`[dragkit] Error in ${plugin.name}.${hookName}:`, error)
         try {
           // @ts-expect-error - Complex hook type inference
           result = hook(...args)
+          // A rejected promise from an async hook is reported like a throw
+          if (isPromiseLike(result)) result.then(undefined, fail)
 
           // If hook returns false, stop execution
           if (result === false) {
             return result
           }
         } catch (error) {
-          console.error(`Error in ${plugin.name}.${hookName}:`, error)
+          fail(error)
         }
       }
     }
@@ -143,11 +148,13 @@ export class PluginRegistry {
   async uninstallAll(): Promise<void> {
     // One at a time, newest first: a plugin may still use the plugins it was
     // installed on top of (core managers, sensors) while it cleans up.
-    // A failing uninstall does not stop the others; the first error is rethrown.
+    // A failing uninstall does not stop the others and its plugin is still
+    // removed (the registry ends up empty); the first error is rethrown.
     let failure: { error: unknown } | undefined
     for (const name of Array.from(this.plugins.keys()).reverse()) {
       await this.unregister(name).catch((error: unknown) => {
         failure ??= { error }
+        this.plugins.delete(name)
       })
     }
     if (failure) throw failure.error

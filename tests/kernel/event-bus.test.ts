@@ -146,13 +146,44 @@ describe('EventBus', () => {
     // Should not throw, error is caught internally
     expect(() => bus.emit(event)).not.toThrow()
 
-    // Error should be logged
-    expect(consoleSpy).toHaveBeenCalled()
+    // Error should be logged, with the package prefix (F12)
+    expect(consoleSpy).toHaveBeenCalledWith(
+      '[dragkit] Error in drag:start handler:',
+      expect.any(Error)
+    )
 
     // Normal handler should still be called
     expect(normalHandler).toHaveBeenCalledWith(event)
 
     consoleSpy.mockRestore()
+  })
+
+  // F13: a promise returned by a handler had no rejection handler
+  it('reports a rejected promise returned by a handler instead of leaving it unhandled', async () => {
+    const bus = new EventBus()
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const unhandled: unknown[] = []
+    const onUnhandled = (reason: unknown) => unhandled.push(reason)
+    process.on('unhandledRejection', onUnhandled)
+    try {
+      const error = new Error('async handler failed')
+      bus.on('drag:start', async () => {
+        throw error
+      })
+      bus.emit({
+        type: 'drag:start',
+        timestamp: Date.now(),
+        originalEvent: null,
+        draggable: {} as any,
+        position: { x: 0, y: 0 },
+      })
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      expect(consoleSpy).toHaveBeenCalledWith('[dragkit] Error in drag:start handler:', error)
+      expect(unhandled).toEqual([])
+    } finally {
+      process.off('unhandledRejection', onUnhandled)
+      consoleSpy.mockRestore()
+    }
   })
 
   it('should return handler count', () => {

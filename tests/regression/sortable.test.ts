@@ -209,6 +209,33 @@ describe('sortable list', () => {
     expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ item: 'a', index: 1, from }))
   })
 
+  // F11: a throwing callback skipped the other lists' callbacks of the same sort
+  it('still calls onAdd and onSortEnd when onRemove throws, and reports the error', async () => {
+    kernel = await createDragKit()
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const left = list(['a', 'b'], 0, 0)
+    const right = list(['x', 'y'], 300, 0)
+    const error = new Error('onRemove failed')
+    const onAdd = vi.fn()
+    const onSortEnd = vi.fn()
+    kernel.sortable(left, {
+      id: 'left',
+      items: ['a', 'b'],
+      group: 'g',
+      onRemove: () => {
+        throw error
+      },
+      onSortEnd,
+    })
+    const to = kernel.sortable(right, { id: 'right', items: ['x', 'y'], group: 'g', onAdd })
+    drag(item(left, 'a'), 400, 50)
+    expect(to.getItems()).toEqual(['x', 'a', 'y'])
+    expect(onAdd).toHaveBeenCalledTimes(1)
+    expect(onSortEnd).toHaveBeenCalledTimes(1)
+    expect(errorSpy).toHaveBeenCalledWith('[dragkit] Error in onRemove:', error)
+    errorSpy.mockRestore()
+  })
+
   it('does not transfer between lists without a shared group', async () => {
     kernel = await createDragKit()
     const left = list(['a', 'b'], 0, 0)
