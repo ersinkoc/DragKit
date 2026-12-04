@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `createDragKit()` / `configure()`: an option passed as `undefined` (forwarded unset)
+  replaced the default, so `createDragKit({ animation: undefined })` turned off the
+  default sortable animation (`200ms ease-out`) and `getOptions()` reported `undefined`.
+  `undefined` options now keep the default (in `configure()`, the current value);
+  `animation: false` still turns the animation off.
+
 ## [1.4.3] - 2026-12-03
 
 ### Fixed

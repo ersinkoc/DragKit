@@ -50,6 +50,16 @@ const defaultOptions: KernelOptions = {
 }
 
 /**
+ * `options` without its `undefined` values: an option forwarded unset keeps the
+ * default (or, in configure(), the current value) instead of erasing it.
+ */
+function definedOptions(options: Partial<KernelOptions> | undefined): Partial<KernelOptions> {
+  return Object.fromEntries(
+    Object.entries(options ?? {}).filter(([, value]) => value !== undefined)
+  )
+}
+
+/**
  * DragKit Kernel Implementation
  */
 export class DragKitKernel implements Kernel {
@@ -60,7 +70,7 @@ export class DragKitKernel implements Kernel {
   private sensors: Sensor[] = []
 
   constructor(options: Partial<KernelOptions> = {}) {
-    this.options = { ...defaultOptions, ...options }
+    this.options = { ...defaultOptions, ...definedOptions(options) }
     this.eventBus = new EventBus()
     this.pluginRegistry = new PluginRegistry()
     this.pluginRegistry.setKernel(this)
@@ -321,7 +331,7 @@ export class DragKitKernel implements Kernel {
      ============================ */
 
   configure(options: Partial<KernelOptions>): void {
-    this.options = { ...this.options, ...options }
+    this.options = { ...this.options, ...definedOptions(options) }
 
     // Update collision algorithm if changed
     if (options.collision) {

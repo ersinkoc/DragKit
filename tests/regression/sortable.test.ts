@@ -384,3 +384,37 @@ describe('sortable grid', () => {
     key(document.body, 'Escape')
   })
 })
+
+describe('kernel options passed as undefined', () => {
+  /** Transition of the neighbour that moves aside while `a` is dragged past it */
+  async function neighbourTransition(
+    options: Parameters<typeof createDragKit>[0]
+  ): Promise<string> {
+    kernel = await createDragKit(options)
+    const container = list(['a', 'b', 'c'])
+    kernel.sortable(container, { id: 'l', items: ['a', 'b', 'c'] })
+    const a = item(container, 'a')
+    const rect = a.getBoundingClientRect()
+    pointer('pointerdown', a, rect.left + 100, rect.top + 20)
+    pointer('pointermove', document, 100, 60)
+    pointer('pointermove', document, 100, 140)
+    const transition = item(container, 'b').style.transition
+    pointer('pointerup', document, 100, 140)
+    return transition
+  }
+
+  it('animation: undefined keeps the default sortable animation', async () => {
+    expect(await neighbourTransition({ animation: undefined })).toBe('transform 200ms ease-out')
+  })
+
+  it('configure() with undefined values keeps the current options', async () => {
+    kernel = await createDragKit({ animation: { duration: 100, easing: 'linear' } })
+    kernel.configure({ animation: undefined, collision: undefined })
+    expect(kernel.getOptions().animation).toEqual({ duration: 100, easing: 'linear' })
+    expect(kernel.getOptions().collision).toBe('rectangle')
+  })
+
+  it('animation: false still turns the animation off', async () => {
+    expect(await neighbourTransition({ animation: false })).toBe('')
+  })
+})
